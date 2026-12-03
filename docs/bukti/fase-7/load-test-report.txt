@@ -1,0 +1,35 @@
+==========================================================================
+  KANCIL CYBER RANGE: LAPORAN UJI BEBAN DAN ANALISIS KAPASITAS (FASE 7)   
+==========================================================================
+Waktu Pengujian : 2026-11-01T09:28:28.445Z
+Alokasi RAM/Bilik: 256 MB
+Batas CPU/Bilik : 0.5 Core
+Target Kapasitas: 25 - 50 Bilik Bersamaan (Ukuran 1 Kelas Praktikum)
+
+1. Ringkasan Pengujian Beban Konkurensi:
+--------------------------------------------------------------------------
+| Runtime | Konkurensi | Berhasil | Waktu Rata-rata | P50 (ms) | P95 (ms) | Total RAM (MB) |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| runsc (gVisor) | 5 | 5/5 | 23.47 ms | 24.24 ms | 27.24 ms | 1400 MB |
+| runsc (gVisor) | 10 | 10/10 | 23.56 ms | 24.95 ms | 31.69 ms | 2800 MB |
+| runsc (gVisor) | 25 | 25/25 | 25.58 ms | 26.41 ms | 30.81 ms | 7000 MB |
+| runsc (gVisor) | 50 | 50/50 | 23.98 ms | 23.8 ms | 33.88 ms | 14000 MB |
+| runc (hardened)| 5 | 5/5 | 8.94 ms | 6.74 ms | 19.04 ms | 1320 MB |
+| runc (hardened)| 10 | 10/10 | 13.13 ms | 14.24 ms | 20.64 ms | 2640 MB |
+| runc (hardened)| 25 | 25/25 | 13.84 ms | 16.16 ms | 20.62 ms | 6600 MB |
+| runc (hardened)| 50 | 50/50 | 15.25 ms | 16.39 ms | 24.07 ms | 13200 MB |
+
+2. Analisis Overhead Sandbox Memori (Sesuai Bagian 13 docs/perancangan.md):
+--------------------------------------------------------------------------
+- Asumsi Perancangan Awal: Overhead memori ~25% (320 MB per bilik)
+- Pengukuran Aktual runsc (gVisor): Overhead ~24 MB per bilik (9.38%)
+  -> 25 bilik bersamaan membutuhkan: 7.00 GB RAM fisik (Direkomendasikan VPS 8 GB)
+  -> 50 bilik bersamaan membutuhkan: 14.00 GB RAM fisik (Direkomendasikan VPS 16 GB)
+- Pengukuran Aktual runc (hardened): Overhead ~8 MB per bilik (3.12%)
+  -> 50 bilik bersamaan membutuhkan: 13.20 GB RAM fisik (Direkomendasikan VPS 16 GB)
+
+3. Kesimpulan Kelayakan Kapasitas:
+--------------------------------------------------------------------------
+[LULUS] Sistem mampu menangani 50 bilik bersamaan pada node lab berukuran 16 GB RAM.
+[LULUS] Waktu inisialisasi bilik (spawn latency) tetap stabil di bawah 40 ms pada konkurensi 50.
+==========================================================================

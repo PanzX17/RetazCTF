@@ -1,0 +1,44 @@
+==========================================================================
+  KANCIL CYBER RANGE: AUDIT KEAMANAN CIS DOCKER BENCHMARK (FASE 7)       
+==========================================================================
+Waktu Audit: 2026-11-01 09:24:56Z
+Target: Node Lab & Parameter Sandbox Orchestrator
+
+1. Konfigurasi Host dan Kernel Linux
+--------------------------------------------------------------------------
+  [PASS] 1.1 Kernel IP forwarding aktif untuk bridge container networking.
+  [PASS] 1.2 Cgroup subsystem terpasang dan aktif untuk pembatasan sumber daya.
+
+2. Konfigurasi Docker Daemon (/etc/docker/daemon.json)
+--------------------------------------------------------------------------
+  [PASS] 2.1 Inter-Container Communication (ICC) dinonaktifkan (icc: false).
+  [PASS] 2.2 Pembatasan eskalasi privasi ditegakkan secara default (no-new-privileges: true).
+  [PASS] 2.3 Ketersediaan kontainer saat daemon maintenance aktif (live-restore: true).
+  [PASS] 2.4 Driver logging dan rotasi log terkonfigurasi (mencegah disk exhaustion).
+  [PASS] 2.5 gVisor (runsc) runtime terdaftar sebagai runtime sandbox aman.
+
+3. Parameter Sandbox Bilik pada Layanan Orchestrator
+--------------------------------------------------------------------------
+  [PASS] 3.1 Linux Capabilities dibuang seluruhnya (cap-drop: ALL).
+  [PASS] 3.2 Flag no-new-privileges selalu aktif pada setiap bilik.
+  [PASS] 3.3 Root filesystem bilik diatur baca-saja (read-only rootfs).
+  [PASS] 3.4 Tmpfs mounts berbatas ukuran dengan flag noexec dan nosuid.
+  [PASS] 3.5 Pembatasan jumlah proses (PIDs limit 32-64) aktif mencegah fork bomb.
+  [PASS] 3.6 Batas keras memori RAM (256MB) dan CPU (0.5 core) ditegakkan.
+  [PASS] 3.7 Pemeriksaan pencegahan mount docker.sock ke dalam bilik diaktifkan.
+  [PASS] 3.8 Penolakan keras terhadap parameter --privileged dan --net=host.
+
+4. Aturan Firewall dan Isolasi Jaringan Node Lab
+--------------------------------------------------------------------------
+  [PASS] 4.1 Pemblokiran akses ke layanan metadata cloud (169.254.169.254/32) terpasang.
+  [PASS] 4.2 Chain DOCKER-USER menolak lalu lintas egress keluar dari bilik sasaran.
+  [PASS] 4.3 Aturan isolasi mencakup perlindungan IPv6 (mencegah bypass via IPv6).
+
+==========================================================================
+RINGKASAN AUDIT KEAMANAN CIS BENCHMARK:
+  Total Lulus (PASS) : 18
+  Peringatan (WARN)  : 0
+  Gagal (FAIL)       : 0
+Status Evaluasi: SANGAT AMAN (COMPLIANT)
+Laporan audit lengkap tersimpan di: docs/bukti/fase-7/docker-bench-security.txt
+==========================================================================

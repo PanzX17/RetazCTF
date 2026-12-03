@@ -1,0 +1,17 @@
+[
+  { "nama": "kosong", "teks": "", "kalimat": 0 },
+  { "nama": "hanya spasi", "teks": "   \n  ", "kalimat": 0 },
+  { "nama": "satu kalimat", "teks": "Satu kalimat saja.", "kalimat": 1 },
+  { "nama": "tiga tanda akhir berbeda", "teks": "Kalimat pertama ini. Kalimat kedua itu! Kalimat ketiga lagi?", "kalimat": 3 },
+  { "nama": "kode di antara backtick tidak memecah", "teks": "Kueri memakai `$stmt->prepare()` agar aman. Ini mencegah injeksi.", "kalimat": 2 },
+  { "nama": "angka desimal tidak memecah", "teks": "Versi 1.5 rentan. Perbarui ke versi 2.0 segera.", "kalimat": 2 },
+  { "nama": "nama berkas tidak memecah", "teks": "Berkas config.php.bak tersimpan di publik. Isinya dapat dibaca siapa saja.", "kalimat": 2 },
+  { "nama": "singkatan mis. tidak memecah", "teks": "Banyak celah, mis. injeksi dan XSS, terjadi di sini. Ini berbahaya.", "kalimat": 2 },
+  { "nama": "potongan satu kata tidak dihitung", "teks": "Ya. Tidak. Mungkin.", "kalimat": 0 },
+  { "nama": "tanpa tanda akhir tetap dihitung", "teks": "Kalimat tanpa tanda akhir tetap dihitung", "kalimat": 1 },
+  { "nama": "elipsis dihitung satu pemisah", "teks": "Tunggu... lalu lihat hasilnya. Selesai sudah.", "kalimat": 2 },
+  { "nama": "baris baru saja bukan pemisah", "teks": "Baris satu ada di sini\nBaris dua ada di sana", "kalimat": 1 },
+  { "nama": "spasi dan paragraf berlebih", "teks": "Kalimat satu.   Kalimat dua.\n\nKalimat tiga.", "kalimat": 3 },
+  { "nama": "huruf berdiakritik", "teks": "Éksploit ini berbahaya. Ünïkode tetap terbaca.", "kalimat": 2 },
+  { "nama": "tanda tanya dan seru berurutan", "teks": "Apakah ini aman?! Tentu saja tidak. Perbaiki sekarang!", "kalimat": 3 }
+]

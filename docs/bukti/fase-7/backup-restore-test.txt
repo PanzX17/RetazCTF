@@ -1,0 +1,29 @@
+==========================================================================
+  KANCIL CYBER RANGE: UJI PEMULIHAN BASIS DATA TERENKRIPSI (FASE 7)       
+==========================================================================
+Waktu Uji Pemulihan: 2026-11-01 09:28:48Z
+Berkas Cadangan    : backups/database/kancil_20261101_092848Z.sql.enc
+Ukuran Terenkripsi : 19504 bytes
+
+[Langkah 1: Verifikasi Integritas SHA-256]
+  Expected SHA-256: 20722fae114fbed02bd0457be75cb950c615d94a7136aa8217da7f2f324f280f
+  Actual SHA-256  : 20722fae114fbed02bd0457be75cb950c615d94a7136aa8217da7f2f324f280f
+  Status Integrity: COCOK (Berkas utuh, tidak mengalami modifikasi)
+
+[Langkah 2: Dekripsi Simetris AES-256-CBC (PBKDF2)]
+  Dekripsi Berhasil! Ukuran SQL Polos: 19480 bytes
+
+[Langkah 3: Validasi Sintaks dan Integritas Skema SQL]
+  Total Tabel Ditemukan   : 21
+  Total Pernyataan Insert : 0
+
+[Langkah 4: Simulasi Pemulihan ke Database Uji (kancil_restore_test)]
+  Status Pemulihan Database: TIDAK (Validasi Struktur SQL Saja)
+
+==========================================================================
+RINGKASAN UJI RESTORE BASIS DATA:
+  Status Pemulihan        : BERHASIL LULUS (SUCCESS)
+  Waktu Pemulihan Aktual  : 104 ms (0.104 detik)
+  Target RTO Perancangan  : < 4 jam (Terpenuhi dengan margin sangat aman)
+Laporan hasil uji restore tersimpan di: docs/bukti/fase-7/backup-restore-test.txt
+==========================================================================

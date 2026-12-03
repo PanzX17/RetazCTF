@@ -1,0 +1,505 @@
+/* Layar Lab. Hanya token dari globals.css dan modul.css: tanpa gradasi, blur, atau bayangan. */
+.lab-halaman {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--kertas);
+  color: var(--tinta);
+  padding: 0 16px 16px;
+  box-sizing: border-box;
+}
+.lab-halaman > .modul-langkah {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.lab-kepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--garis);
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+.lab-kepala-kiri,
+.lab-kepala-kanan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.lab-tingkat {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+.lab-status {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.lab-titik {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--tinta-2);
+  display: inline-block;
+}
+.lab-titik.is-aktif {
+  background: var(--lumut);
+  border-color: var(--lumut);
+}
+
+.lab-utama {
+  flex: 1;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 16px;
+  align-content: start;
+  box-sizing: border-box;
+}
+.lab-utama.lab-satu-zona {
+  grid-template-columns: minmax(0, 720px);
+}
+.lab-judul {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.25;
+}
+.lab-tab {
+  display: none;
+}
+
+.lab-zona {
+  border: 1px solid var(--garis);
+  border-radius: 4px;
+  background: var(--kertas-2);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lab-tugas {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--garis);
+  border-left: 3px solid var(--aksen);
+  border-radius: 4px;
+  background: var(--kertas);
+}
+.lab-tugas-posisi {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--tinta-2);
+  font-family: var(--font-mono);
+}
+
+.lab-isian {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lab-isian label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.lab-isian input {
+  min-height: 44px;
+  padding: 8px 12px;
+  font: 16px/1.5 var(--font-mono);
+  color: var(--tinta);
+  background: var(--kertas);
+  border: 1px solid var(--tinta-2);
+  border-radius: 4px;
+  box-sizing: border-box;
+  width: 100%;
+}
+.lab-isian input:disabled {
+  border-color: var(--garis);
+  color: var(--tinta-2);
+}
+.lab-petunjuk-isian {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+.lab-umpan {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.lab-umpan[data-jenis="ok"] {
+  color: var(--tinta);
+  padding-left: 8px;
+  border-left: 3px solid var(--lumut);
+}
+.lab-umpan[data-jenis="galat"] {
+  color: var(--aksen);
+  padding-left: 8px;
+  border-left: 3px solid var(--aksen);
+}
+
+.lab-fakta {
+  margin: 0;
+}
+.lab-fakta div {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+.lab-fakta dt {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+.lab-fakta dd {
+  margin: 0;
+}
+.lab-waktu {
+  font-family: var(--font-mono);
+  font-size: 20px;
+}
+.lab-bilik-aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lab-bilik-aksi .btn-secondary {
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.lab-aksi {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lab-aksi .btn-primary {
+  min-height: 48px;
+  background-color: #0369a1;
+  border-color: #075985;
+}
+.lab-aksi .btn-primary:hover:not(:disabled) {
+  background-color: #075985;
+}
+.lab-aksi .btn-primary:disabled {
+  opacity: 1;
+  background-color: var(--kertas-3);
+  border-color: var(--garis);
+  color: var(--tinta-2) !important;
+  cursor: not-allowed;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Bilah tab hanya ada bila JS aktif; tanpa JS semua zona tampil berurutan. */
+.lab-tab {
+  display: none;
+}
+.lab-js .lab-tab {
+  display: flex;
+  border: 1px solid var(--garis);
+  border-radius: 4px;
+  background: var(--kertas-2);
+  overflow: hidden;
+}
+.lab-tab button {
+  flex: 1;
+  min-height: 44px;
+  font: 600 15px var(--font-sans);
+  color: var(--tinta-2);
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+.lab-tab button[aria-selected="true"] {
+  color: var(--tinta);
+  border-bottom-color: var(--aksen);
+}
+
+/* Bantuan: petunjuk berurutan dan panel Pemandu yang polos. */
+.lab-sub2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 17px;
+}
+.lab-catatan {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tinta-2);
+}
+.lab-petunjuk-daftar {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lab-petunjuk {
+  padding: 8px 12px;
+  border: 1px solid var(--garis);
+  border-radius: 4px;
+  background: var(--kertas);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.lab-petunjuk[data-terbuka="true"] {
+  border-left: 3px solid var(--lumut);
+}
+.lab-petunjuk-kepala {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+.lab-pengurang {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+.lab-petunjuk .btn-secondary {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+.lab-petunjuk .btn-secondary:disabled {
+  color: var(--tinta-2);
+  cursor: not-allowed;
+}
+.lab-petunjuk .modul-teks {
+  font-size: 15px;
+}
+
+.lab-pemandu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--garis);
+}
+.lab-pesan {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+.lab-pesan li {
+  padding: 8px 12px;
+  border: 1px solid var(--garis);
+  border-radius: 4px;
+  background: var(--kertas);
+}
+.lab-pesan li[data-peran="assistant"] {
+  border-left: 3px solid var(--aksen);
+}
+.lab-pesan li.lab-kosong {
+  border-style: dashed;
+  color: var(--tinta-2);
+  font-size: 14px;
+}
+.lab-pengirim {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+.lab-pesan p {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lab-form-pemandu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: flex-end;
+}
+.lab-form-pemandu label {
+  flex-basis: 100%;
+}
+.lab-form-pemandu textarea {
+  flex: 1 1 220px;
+  width: auto;
+}
+.lab-form-pemandu label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.lab-form-pemandu textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  font: 16px/1.5 var(--font-sans);
+  color: var(--tinta);
+  background: var(--kertas);
+  border: 1px solid var(--tinta-2);
+  border-radius: 4px;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.lab-form-pemandu .btn-secondary {
+  min-height: 44px;
+}
+
+/* Desktop: kiri dua tab (Misi, Bantuan), Bilik selalu terlihat di kanan. */
+@media (min-width: 901px) {
+  .lab-tab button[data-tab="bilik"] {
+    display: none;
+  }
+  /* Tinggi halaman = tinggi layar. Tiap zona menggulir di dalam dirinya, jadi tombol utama selalu terlihat. */
+  .lab-js.lab-halaman {
+    height: 100vh;
+  }
+  .lab-js .lab-utama {
+    min-height: 0;
+    grid-template-areas: "judul judul" "tab bilik" "zona bilik" "aksi aksi";
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  .lab-js .lab-utama.lab-satu-zona {
+    grid-template-areas: "judul" "tab" "zona" "aksi";
+  }
+  .lab-js .lab-zona {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .lab-js .lab-judul {
+    grid-area: judul;
+  }
+  .lab-js .lab-tab {
+    grid-area: tab;
+  }
+  .lab-js .lab-zona[data-zona="misi"],
+  .lab-js .lab-zona[data-zona="bantuan"] {
+    grid-area: zona;
+  }
+  .lab-js .lab-zona[data-zona="bilik"] {
+    grid-area: bilik;
+    align-self: start;
+  }
+  .lab-js .lab-aksi {
+    grid-area: aksi;
+  }
+  .lab-js .lab-zona[data-zona="misi"]:not([data-aktif="true"]),
+  .lab-js .lab-zona[data-zona="bantuan"]:not([data-aktif="true"]) {
+    display: none;
+  }
+}
+
+/* Layar sempit: satu zona per tab, bilah tab tetap di bawah. */
+@media (max-width: 900px) {
+  .lab-utama,
+  .lab-utama.lab-satu-zona {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 64px;
+  }
+  .lab-js .lab-tab {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    border-radius: 0;
+    border-width: 1px 0 0;
+  }
+  .lab-tab button {
+    min-height: 52px;
+    border-bottom: 0;
+    border-top: 3px solid transparent;
+  }
+  .lab-tab button[aria-selected="true"] {
+    border-top-color: var(--aksen);
+  }
+  .lab-js .lab-zona:not([data-aktif="true"]) {
+    display: none;
+  }
+  .lab-fakta div {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Petunjuk yang masih tertutup memakai satu baris: judul, pengurang poin, dan tombolnya. */
+.lab-petunjuk:not([data-terbuka="true"]) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.lab-petunjuk:not([data-terbuka="true"]) .lab-catatan {
+  flex-basis: 100%;
+}
+
+/* Desktop: Bantuan dibagi dua. Daftar petunjuk menggulir di dalam dirinya, panel Pemandu selalu terlihat utuh. */
+@media (min-width: 901px) {
+  .lab-js .lab-zona[data-zona="bantuan"] {
+    overflow: hidden;
+  }
+  .lab-js .lab-zona[data-zona="bantuan"] [data-petunjuk-wadah] {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .lab-js .lab-zona[data-zona="bantuan"] .lab-pemandu {
+    flex: 1 1 0;
+    min-height: 250px;
+  }
+  .lab-js .lab-zona[data-zona="bantuan"] .lab-pesan {
+    flex: 1 1 0;
+    min-height: 52px;
+    max-height: none;
+  }
+}
+
+/* Kotak Serang (KEPUTUSAN butir 30): pilihan desktop di zona Bilik. */
+.lab-kotak {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+}
+
+.lab-kotak-pilih {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+}
+
+.lab-kotak-pilih input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--ok, #7fd1ae);
+}

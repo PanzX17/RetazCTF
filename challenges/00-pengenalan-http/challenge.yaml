@@ -1,0 +1,88 @@
+id: "00-pengenalan-http"
+version: "1.0.0"
+title: "Pengenalan: Membaca Halaman dan Mengamati Respons HTTP"
+summary: "Melatih alur kerja dasar laboratorium (amati, buat dugaan, uji) dengan memeriksa header HTTP dan komentar HTML pada portal praktikum."
+description: |
+  Selamat datang di Tantangan 0 (Pengenalan). Tantangan ini dirancang untuk melatih cara berpikir dasar dalam pengujian keamanan aplikasi web: mengamati perilaku aplikasi, menyusun dugaan, lalu mengujinya secara terukur.
+
+  Sebuah halaman portal pengumuman jadwal praktikum laboratorium sedang berjalan di bilik sasaran Anda. Pengembang meninggalkan catatan diagnostik internal pada header respons HTTP dan struktur sumber halaman HTML.
+
+  Tugas Anda:
+  1. Buka bilik sasaran untuk tantangan ini.
+  2. Periksa sumber halaman HTML dan header respons HTTP yang dikirim oleh peladen sasaran.
+  3. Temukan flag yang disematkan pada catatan diagnostik bilik, lalu kirimkan melalui formulir Kirim Flag.
+owaspCategory: "N/A (Pengenalan)"
+skillLevel: "Pemula"
+learningObjectives:
+  - code: "CPL-KK01"
+    description: "Mahasiswa mampu mengamati struktur permintaan dan respons HTTP serta membaca kode sumber klien pada aplikasi web."
+  - code: "CPL-KU02"
+    description: "Mahasiswa memahami alur kerja laboratorium RetazCTF mulai dari pembukaan bilik, penggunaan petunjuk bertahap, hingga pengiriman flag."
+prerequisites:
+  - slug: "dasar-http"
+    title: "Dasar Protokol HTTP dan Alat Pengembang Peramban"
+    summary: "Mengenal metode permintaan HTTP, kode status, header respons, serta tab Network dan Inspector pada peramban."
+image:
+  repository: "registry.kancil.local/challenges/00-pengenalan-http"
+  tag: "1.0.0"
+  digest: "sha256:0000000000000000000000000000000000000000000000000000000000000100"
+resources:
+  memoryMb: 128
+  cpuCores: 0.25
+  pidsLimit: 32
+  ttlMinutes: 60
+  readOnlyRootfs: true
+flag:
+  type: "dynamic_hmac"
+  prefix: "KANCIL"
+  # Disuntikkan orchestrator ke volume bilik; runtime/router.php membacanya. {{flag}} diganti flag bilik.
+  files:
+    - path: "/var/www/kancil/flag.txt"
+      content: "{{flag}}"
+hints:
+  - level: 1
+    tier: "konsep"
+    text: "Peramban tidak hanya menerima teks yang tampak di layar, tetapi juga metadata dalam bentuk header HTTP dan komentar HTML yang tidak dirender secara visual."
+  - level: 2
+    tier: "arah"
+    text: "Gunakan fitur Lihat Sumber Halaman (View Page Source) atau tab Jaringan (Network) pada alat pengembang peramban untuk memeriksa header X-Kancil-Diagnostik."
+  - level: 3
+    tier: "langkah"
+    text: "Buka tab Network di DevTools, muat ulang halaman bilik sasaran, klik baris dokumen utama, lalu salin nilai flag berawalan KANCIL{...} dari bagian Response Headers."
+codeAnalysis:
+  files:
+    - path: "src/index.php"
+      language: "php"
+      vulnerableLines: [12, 18]
+  exploitTestPath: "tests/exploit.spec.txt"
+  functionalTestPath: "tests/functional.spec.txt"
+referenceSolution:
+  summary: "Pemeriksaan header respons HTTP X-Kancil-Diagnostik pada rute utama mengembalikan flag bilik karena header debug belum dinonaktifkan di lingkungan produksi."
+  reproductionSteps:
+    - "Buka bilik sasaran dan jalankan permintaan GET ke alamat bilik atau buka tab Network di peramban."
+    - "Periksa header respons X-Kancil-Diagnostik yang memuat nilai flag dinamis bilik."
+    - "Kirimkan nilai flag tersebut ke formulir verifikasi RetazCTF."
+  patchSummary: "Hapus pengiriman header diagnostik internal X-Kancil-Diagnostik dan komentar HTML debug sebelum aplikasi dipublikasikan."
+
+# DRAF TINJAUAN: Kartu Serangan dan animasi di bawah ditulis oleh Claude Code (P4, sub-tahap 4).
+# Isinya konsep serangan saja, tanpa flag, jawaban, atau payload. Perlu ditinjau pemilik atau dosen sebelum dipakai mahasiswa.
+kartu_serangan:
+  target: "Portal pengumuman jadwal praktikum laboratorium."
+  celah: "Catatan diagnostik pengembang masih ikut terkirim ke pengunjung lewat header respons HTTP dan komentar pada sumber halaman."
+  cara_kerja: "Setiap respons peladen berisi lebih banyak data daripada yang tampak di layar. Header dan komentar HTML tetap sampai ke peramban, sehingga siapa pun yang membuka alat pengembang dapat membacanya."
+  keuntungan:
+    motif: [data]
+    uraian: "Informasi internal seperti nilai diagnostik dan petunjuk tentang struktur aplikasi, yang membantu penyerang menyusun serangan berikutnya."
+  pertahanan: "Matikan header dan komentar debug sebelum aplikasi dipublikasikan, dan periksa respons HTTP sebagai bagian dari pemeriksaan rilis."
+animasi:
+  pelaku: ["pengembang", "peladen", "pengunjung"]
+  langkah:
+    - dari: "pengembang"
+      ke: "peladen"
+      teks: "Pengembang menambahkan catatan diagnostik ke header respons dan komentar halaman saat menguji portal."
+    - dari: "pengunjung"
+      ke: "peladen"
+      teks: "Pengunjung membuka halaman portal seperti biasa."
+    - dari: "peladen"
+      ke: "pengunjung"
+      teks: "Peladen mengirim halaman beserta header dan komentar diagnostik yang tidak ditampilkan di layar, tetapi bisa dibaca lewat alat pengembang peramban."

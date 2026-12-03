@@ -1,0 +1,52 @@
+id: 01-sqli-auth-bypass
+versi: 1
+tingkat: 1 # 0: Pemula, 1: Dasar, 2: Menengah, 3: Mahir, 4: Ahli
+kategori: "A03:2021" # Injection
+perkiraan_menit: 20
+bilik:
+  template: sqli-login
+  umur_menit: 60
+  kotak_serang: false
+
+kartu_serangan:
+  target: Formulir login otentikasi portal inventaris laboratorium
+  celah: Penggabungan string mentah pada kueri SQL tanpa prepared statements
+  cara_kerja: Penyerang menyisipkan karakter petik tunggal dan klausa boolean OR 1=1 untuk memanipulasi klausa WHERE
+  keuntungan:
+    motif: [akses, data]
+    uraian: Berhasil login ke sesi akun administrator tanpa mengetahui kata sandi yang sah
+  pertahanan: Menerapkan kueri berparameter (Prepared Statements dengan PDO binding) dan sanitasi ketat
+
+animasi:
+  pelaku: [pengguna, aplikasi, basis_data]
+  langkah:
+    - { dari: pengguna, ke: aplikasi, teks: "Pengguna mengirimkan masukan payload ' OR 1=1 -- pada kolom nama pengguna." }
+    - { dari: aplikasi, ke: basis_data, teks: "Aplikasi menyusun string SQL kueri mentah dengan masukan tanpa parameter binding." }
+    - { dari: basis_data, ke: aplikasi, teks: "Kueri dieksekusi dan klausa WHERE selalu TRUE sehingga otentikasi berhasil dibobol." }
+
+cerita: >
+  Sebuah portal inventaris laboratorium komputer kampus baru saja diperbarui. Tim pengembang
+  diduga lupa menerapkan kueri berparameter pada skrip verifikasi kata sandi pengelola sistem.
+  Tugas Anda adalah menganalisis kelemahan ini, menembus otentikasi, dan mengamankan flag bukti.
+
+tugas:
+  - id: t1
+    pertanyaan: Karakter apa yang umum digunakan untuk memutus string literal pada sintaks SQL standar?
+    jenis: teks
+    poin: 30
+    petunjuk:
+      - { isi: "Perhatikan simbol pembungkus teks literal pada sintaks SELECT di SQL.", potongan: 10 }
+      - { isi: "Simbol petik tunggal kerap menyebabkan galat sintaks kueri jika tidak dibersihkan.", potongan: 25 }
+      - { isi: "Karakter yang digunakan adalah tanda petik tunggal (').", potongan: 40 }
+
+  - id: t2
+    pertanyaan: Dapatkan flag bukti yang muncul pada dashboard selamat datang setelah berhasil membobol login admin.
+    jenis: flag
+    poin: 70
+    petunjuk:
+      - { isi: "Bagaimana cara membuat evaluasi boolean pada klausa WHERE selalu bernilai benar?", potongan: 10 }
+      - { isi: "Gunakan klausa OR bersama perbandingan angka yang identik seperti 1=1 dan tanda komentar.", potongan: 25 }
+      - { isi: "Kirim masukan admin' OR 1=1 -- pada kolom username dengan kata sandi sembarang.", potongan: 40 }
+
+rubrik: [konsep, dampak, mitigasi]
+

@@ -1,0 +1,14 @@
+/* Katalog tantangan. Tombol utama global (#0284c7) hanya 4,10:1 dengan teks putih; di sini dipakai biru yang lebih gelap (5,9:1). */
+.data-table .btn-primary {
+  background-color: #0369a1;
+  border-color: #075985;
+}
+.data-table .btn-primary:hover:not(:disabled) {
+  background-color: #075985;
+}
+
+/* Badge "Tuntas" dan "Total Skor": teks hijau hanya 2,4:1 di atas putih. Teks memakai warna tinta, hijau dipindah ke garis tepi. */
+.stamp-badge-success {
+  color: var(--tinta);
+  border-color: var(--lumut);
+}

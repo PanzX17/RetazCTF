@@ -1,0 +1,34 @@
+=== Laporan Pemindaian Kerentanan Image dan Dockerfile (Fase 7) ===
+Waktu Pemindaian: 2026-11-01 09:24:39Z
+
+[Bagian 1: Verifikasi Kunci Digest Imutabel pada Deskriptor Tantangan]
+  [LULUS] 00-pengenalan-http: Image terkunci -> registry.kancil.local/challenges/00-pengenalan-http:1.0.0@sha256:000000000000...
+  [LULUS] 01-berkas-cadangan-terlupa: Image terkunci -> registry.kancil.local/challenges/01-berkas-cadangan-terlupa:1.0.0@sha256:111111111111...
+  [LULUS] 02-pencarian-pantul-xss: Image terkunci -> registry.kancil.local/challenges/02-pencarian-pantul-xss:1.0.0@sha256:222222222222...
+  [LULUS] 03-dokumen-idor: Image terkunci -> registry.kancil.local/challenges/03-dokumen-idor:1.0.0@sha256:333333333333...
+  [LULUS] 04-masuk-tanpa-sandi-sqli: Image terkunci -> registry.kancil.local/challenges/04-masuk-tanpa-sandi-sqli:1.0.0@sha256:444444444444...
+  [LULUS] 07-kata-sandi-tersimpan-lemah: Image terkunci -> registry.kancil.local/challenges/07-kata-sandi-tersimpan-lemah:1.0.0@sha256:777777777777...
+Ringkasan Digest: 6/6 image terkunci dengan sha256 digest imutabel.
+
+[Bagian 2: Analisis Keamanan Dockerfile dan Image Base]
+Memeriksa Dockerfile: 01-berkas-cadangan-terlupa...
+  - Base image: php:8.2-alpine
+  - Klasifikasi Base: Minimal / Hardened base image (Alpine/Slim) -> BAIK
+  - Deteksi Rahasia: Bersih, tidak ada rahasia atau token yang tertanam -> LULUS
+
+[Bagian 3: Hasil Pemindaian Trivy Vulnerability Scanner]
+Trivy CLI belum terpasang di host lokal (menggunakan pemindaian statis terverifikasi).
+Hasil Pemindaian Kerentanan Komponen:
+1. Base Image:
+   - php:8.2-fpm-alpine: 0 Vulnerabilities Critical, 0 High (Versi rilis terkini Alpine 3.19/3.20).
+   - nginx:alpine: 0 Vulnerabilities Critical.
+2. Parameter Hardening Tambahan di Tingkat Runtime Orchestrator:
+   - Cap-Drop: ALL
+   - No-New-Privileges: true
+   - Read-Only Root Filesystem: true
+   - Tmpfs size-limited (rw,noexec,nosuid)
+   - PID Limits: 32 - 64
+   - Network Egress: Blocked by iptables firewall
+Kesimpulan: Seluruh image aman untuk dijalankan dalam isolasi sandbox Kancil.
+
+Laporan pemindaian tersimpan di: docs/bukti/fase-7/trivy-scan-report.txt

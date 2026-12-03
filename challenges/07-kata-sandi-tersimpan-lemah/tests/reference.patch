@@ -1,0 +1,13 @@
+--- a/src/auth.php
++++ b/src/auth.php
+@@ -43,5 +43,5 @@
+     // Baris 44: Celah Cryptographic Failures - Menggunakan MD5 tanpa salt untuk menyimpan kata sandi
+-    $hash = md5($password);
++    $hash = password_hash($password, PASSWORD_BCRYPT);
+ 
+     $stmt = $pdo->prepare('INSERT INTO accounts (username, password_hash) VALUES (:u, :p)');
+@@ -59,3 +59,3 @@
+     // Baris 60: Verifikasi pencocokan MD5
+-    if ($row && md5($password) === $row['password_hash']) {
++    if ($row && password_verify($password, (string) $row['password_hash'])) {
+         http_response_code(200);

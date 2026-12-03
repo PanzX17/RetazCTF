@@ -1,0 +1,8 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+chdir(__DIR__ . '/apps/web');
+require __DIR__ . '/apps/web/artisan';
+

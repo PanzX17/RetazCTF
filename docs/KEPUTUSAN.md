@@ -1,0 +1,57 @@
+# Keputusan final Kancil (baca sebelum menyusun rencana apa pun)
+
+## Produk
+1. Nama: RetazCTF (sebelumnya Kancil; lihat butir 31). Istilah UI: Tantangan, Bilik, Pemandu, Ruang Tanya, Kartu Serangan, Kotak Serang.
+2. Stack: Laravel (Blade) dan MySQL. Orchestrator terpisah; hanya ia yang menyentuh Docker.
+3. Dua simpul: platform dan lab. Dashboard admin di /admin; non-admin mendapat 404.
+
+## Pembelajaran
+4. Satu modul = Pahami, Briefing, Lab, Perbaiki, Jelaskan.
+5. Tangga: T0 visual, T1 peramban, T2 Burp, T3 Kotak Serang (Kali terminal di peramban), T4 patch.
+6. Pengguna tidak menyambungkan Kali sendiri ke lab. Tidak ada VPN pada versi pertama.
+7. Satu tugas per layar. Layar lab punya tiga zona (Misi, Bilik, Bantuan) dan satu tombol utama.
+8. Tiga petunjuk per tugas. Potongan ditetapkan pembuat dalam batas admin. Default 10/25/40, mode tingkat tertinggi.
+9. Nilai dan kemajuan terpisah: selesai dengan semua petunjuk tetap membuka tugas berikutnya.
+10. Jawaban dan isi petunjuk hanya ada di server. Jawaban tugas jaringan diacak per bilik.
+
+## AI
+11. Semua panggilan AI lewat satu AiGateway. Penyedia model dapat diganti.
+12. Mentor tidak pernah menerima flag, jawaban, validator, rubrik, atau petunjuk yang belum dibuka.
+13. AI mengusulkan, manusia memutuskan. Tidak ada sanksi, penerbitan, atau perubahan nilai otomatis.
+14. Penyusun tantangan hanya membuat konten teks dan parameter di atas template bilik dari katalog.
+15. Evaluator hanya dipanggil setelah tugas selesai. Skor AI adalah saran.
+16. Isi pengguna, log, dan keluaran bilik selalu data tak tepercaya.
+17. ML dimulai dari aturan dan statistik sederhana, dan selalu ada pembanding.
+
+## Keamanan dan etika
+18. Admin: pemilik tunggal, TOTP, sesi pendek, audit berantai hash. Tanpa shell, editor kode, atau impersonation.
+19. Pemantauan diumumkan. Akses data pribadi tercatat. Isi percakapan hanya dibuka di mode darurat dengan alasan.
+20. Data penelitian diekspor ter-pseudonim.
+
+## Sengaja tidak ada
+21. Image Docker bebas dari dosen, VPN pengguna, Kali desktop penuh, papan peringkat global, logo institusi tanpa izin. Desktop Kali ringan lewat noVNC (Kotak Serang) bukan Kali desktop penuh dan diatur oleh butir 30.
+
+## Pendaftaran
+22. Pendaftaran akun tetap publik, tetapi akun baru tidak mendapat sesi sebelum email diverifikasi lewat tautan sekali pakai. Email pemilik dan email staf (`BOOTSTRAP_*`) tidak bisa didaftarkan secara publik; keduanya hanya lewat masuk Google. Masuk Google pada akun yang belum terverifikasi mengambil alih akun itu dan menghapus kata sandinya. Akun publik tanpa kelas tidak masuk ekspor data riset, yang selalu per kelas. (Keputusan pemilik K1 = B, 20 November 2026; menyimpang dari rancangan awal yang mewajibkan token kelas.)
+
+23. Masuk dengan kata sandi disediakan untuk akun yang mendaftar sendiri (K2 = B): `password_verify` selalu dijalankan (juga untuk akun yang tidak ada), kata sandi wajib dan 8 sampai 72 karakter, semua kegagalan memberi jawaban yang sama, dan percobaan dibatasi per alamat email (5 per 15 menit) dan per IP (30 per 15 menit). Akun belum terverifikasi tidak bisa masuk. Admin tidak pernah masuk dengan kata sandi: hanya Google dan TOTP. (Keputusan pemilik K2 = B, 20 November 2026.)
+
+## Jumlah tantangan
+24. MVP mengklaim 6 tantangan dengan bilik (00, 01, 02, 03, 04, 07). Menambah sampai 8 sampai 12 tantangan adalah pekerjaan lanjutan, bukan syarat MVP. (Keputusan pemilik K4 = A, dipilih lewat instruksi "jalankan saja rekomendasi terbaik", 21 November 2026; pemilik dapat membaliknya.)
+
+25. Kotak Serang (T3, terminal Kali di peramban) ditunda: ditulis sebagai pekerjaan lanjutan, bukan syarat MVP. Butir 5 dan 6 tetap berlaku sebagai arah. Jawaban acak per bilik dan First Blood ikut tertunda (T-31). (Keputusan pemilik K3 = A, dipilih lewat instruksi "sesuai rekomendasi terbaik", 21 November 2026; pemilik dapat membaliknya.) Penundaan Kotak Serang digantikan oleh butir 30.
+
+## Tampilan
+26. Identitas visual v2 berlaku hanya untuk landing dan dashboard (keputusan pemilik, 22 November 2026). Isinya ada di bagian "Identitas v2" pada `.agents/rules/desain.md` dan menggantikan aturan v1 (palet, huruf, larangan kaca, gradasi, hero, dan animasi ketik) khusus untuk dua halaman itu. Halaman lain (Tantangan, Bilik, Ruang Tanya, admin, masuk dan daftar) tetap memakai v1 sampai ada keputusan berikutnya; untuk sementara dua gaya berdampingan.
+27. Nama yang tampil di antarmuka v2 bersifat sementara dan dibaca dari satu konstanta konfigurasi. Butir 1 tetap berlaku sebagai nama produk sampai pemilik memutuskan lain.
+28. Batas yang tidak berubah oleh butir 26: hanya data nyata (tanpa testimoni, statistik, atau angka contoh), maksimal tiga blok konten per layar dan satu tugas per layar (butir 7 dan `AGENTS.md`), tanpa papan peringkat global (butir 21), tanpa CDN (font di-host sendiri), dan tanpa data sensitif di `localStorage` atau `sessionStorage`.
+29. Seluruh situs memakai satu tema hijau gelap (keputusan pemilik, 22 November 2026). Tidak ada mode terang, mode malam, saklar tema, maupun `prefers-color-scheme`; `color-scheme: dark` tetap. Butir ini menggantikan butir 26 untuk cakupan (identitas v2 kini berlaku di seluruh halaman: landing, dashboard, masuk dan daftar, admin, serta halaman v1 yang dimigrasikan bertahap) dan menggantikan pengecualian kontras mode terang pada butir 26. Butir 27 dan 28 tetap berlaku. Font serif dihapus; Inter dipakai untuk semua teks. Migrasi dikerjakan bertahap (D5.0 sampai D5.4); selama itu halaman yang belum dimigrasikan sudah gelap tetapi masih memakai tata gaya v1.
+
+## Kotak Serang
+30. Kotak Serang (T3) berupa desktop Kali ringan yang dibuka di peramban lewat noVNC, satu per mahasiswa per bilik, hanya menjangkau bilik miliknya, tanpa internet, mati bersama bilik atau setelah 15 menit menganggur, dan dibatasi jumlahnya per node lab. Butir ini menggantikan penundaan Kotak Serang di butir 25; jawaban acak per bilik dan First Blood tetap tertunda. Rancangan teknis: `docs/rancangan-kotak-serang-vnc.md`. (Permintaan dosen pembimbing; disetujui pemilik, 24 November 2026.)
+
+## Nama produk
+31. Produk resmi berganti nama dari Kancil menjadi RetazCTF (keputusan pemilik, 24 November 2026). Nama yang tampil di antarmuka, judul halaman, email, issuer TOTP, dan persona Pemandu dibaca dari `apps/web/config/identitas.php` (`IDENTITAS_NAMA`), sesuai butir 27. Identitas teknis (nama basis data, variabel env, nama paket, cookie, header, label Docker, nama image, prefix flag `KANCIL{`, perintah artisan `kancil:*`, folder `/var/www/kancil`) belum diubah dan menunggu keputusan pemilik per butir. Logo garis miring diganti ikon diamond RetazCTF (`apps/web/public/brand/retazctf-icon.png`, dirender oleh `partials/logo-v2`).
+
+## Gaya Forest Glass
+32. Tampilan diubah mengikuti `DESAIN_WEBSITE_2.md` (keputusan pemilik, 28 November 2026), hanya desain dan animasi; fitur, rute, data, dan hak akses tidak berubah. Penyimpangan yang disetujui: hanya palet gelap tanpa saklar mode malam (butir 29 tetap berlaku), huruf tetap Inter, tanpa pencarian menu Ctrl K, ikon SVG inline dan CSS biasa tanpa dependensi baru, dan grafik tanpa data nyata (termasuk grafik trafik, CPU, dan RAM di Admin SOC) dihilangkan. Nama dan logo tetap RetazCTF.

@@ -1,0 +1,542 @@
+/* ==========================================================================
+   Identitas v2: landing dan dashboard saja (docs/KEPUTUSAN.md butir 26 sampai 28,
+   .agents/rules/desain.md bagian "Identitas v2").
+   Aktif hanya di bawah [data-identitas="v2"]; halaman v1 tidak terpengaruh.
+   Semua nilai warna hanya ditulis pada baris token (--nama: nilai).
+   Satu tema gelap (KEPUTUSAN butir 29).
+   ========================================================================== */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/inter-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("/fonts/inter-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("/fonts/inter-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("/fonts/inter-latin-700-normal.woff2") format("woff2");
+}
+
+[data-identitas="v2"] {
+  color-scheme: dark;
+
+  /* Palet */
+  --green: #0b2f2a;
+  --green2: #14594d;
+  --mint: #a8f0dc;
+  --accent: #e8553a;
+  --danger: #ef4444;
+  --danger-text: #fca5a5;
+  --warn: #f59e0b;
+  --on-dark: #ffffff;
+  --on-green2: #ffffff;
+  --text: #eaf6f1;
+  --text-dim: #b4c4be;
+
+  /* Latar halaman */
+  --bg-dark-1: #0f4a42;
+  --bg-dark-2: #0a2e29;
+  --bg-dark-3: #05120f;
+  --bg-dark-4: #030908;
+
+  /* Permukaan */
+  --card: rgba(255, 255, 255, 0.06);
+  --card-line: rgba(255, 255, 255, 0.14);
+  --shadow-card: 0 10px 30px rgb(0 0 0 / 0.25);
+  --shadow-card-hover: 0 16px 36px rgb(0 0 0 / 0.35);
+
+  /* Komponen Forest Glass (DESAIN_WEBSITE_2.md Lampiran A, nilai mode gelap) */
+  --primary: #1b7a63;
+  --surface: #10221e;
+  --field: #08130f;
+  --field-line: #2f433d;
+  --field-focus: #8be3ca;
+  --field-ring: rgb(139 227 202 / 0.2);
+  --line-soft: rgb(255 255 255 / 0.14);
+  --thead: rgb(255 255 255 / 0.1);
+  --hover: rgb(255 255 255 / 0.1);
+  --track: rgb(255 255 255 / 0.1);
+  --ok-soft: rgb(168 240 220 / 0.14);
+  --ok-line: rgb(168 240 220 / 0.3);
+  --danger-soft: rgb(239 68 68 / 0.16);
+  --danger-line: rgb(239 68 68 / 0.4);
+  --warn-soft: rgb(245 158 11 / 0.16);
+  --warn-line: rgb(245 158 11 / 0.4);
+  --shadow-pop: 0 10px 15px -3px rgb(0 0 0 / 0.35);
+  --glass-nav: rgba(11, 47, 42, 0.58);
+  --glass-side: rgba(11, 47, 42, 0.88);
+  --glass-line: rgba(255, 255, 255, 0.22);
+  --glass-top: rgba(255, 255, 255, 0.5);
+  --glow-warm: rgba(232, 140, 80, 0.4);
+  --glow-mint: rgba(168, 240, 220, 0.16);
+  --on-dark-hover: rgba(255, 255, 255, 0.12);
+  --on-dark-line: rgba(255, 255, 255, 0.18);
+  --focus: var(--mint);
+  --label: var(--mint);
+
+  /* Bentuk dan gerak */
+  --radius-card: 20px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+  --radius-input: 14px;
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --ease-big: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Huruf */
+  --font-v2: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono-v2: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  font-family: var(--font-v2);
+  color: var(--text);
+}
+
+/* Latar halaman */
+[data-identitas="v2"] .v2-page {
+  min-height: 100vh;
+  background-color: var(--bg-dark-3);
+  background-image:
+    radial-gradient(
+      circle at 50% 35%,
+      var(--bg-dark-1) 0%,
+      var(--bg-dark-2) 32%,
+      var(--bg-dark-3) 65%,
+      var(--bg-dark-4) 100%
+    );
+  color: var(--text);
+}
+
+/* Tipografi */
+[data-identitas="v2"] .v2-h1 {
+  font-size: clamp(38px, 6.4vw, 76px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+[data-identitas="v2"] .v2-h2 {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+[data-identitas="v2"] .v2-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--label);
+}
+[data-identitas="v2"] .v2-dim {
+  color: var(--text-dim);
+}
+[data-identitas="v2"] .v2-mono {
+  font-family: var(--font-mono-v2);
+}
+[data-identitas="v2"] .v2-highlight {
+  color: var(--mint);
+}
+
+/* Kartu */
+[data-identitas="v2"] .v2-card {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s ease;
+}
+[data-identitas="v2"] .v2-card--lift:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Tombol dan pil */
+[data-identitas="v2"] .v2-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.25s var(--ease),
+    background-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+[data-identitas="v2"] .v2-btn:hover {
+  transform: translateY(-2px);
+}
+[data-identitas="v2"] .v2-btn--dashboard {
+  background: var(--green2);
+  color: var(--on-green2);
+}
+[data-identitas="v2"] .v2-btn--landing {
+  background: var(--mint);
+  color: var(--green);
+}
+[data-identitas="v2"] .v2-btn--ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--card-line);
+}
+[data-identitas="v2"] .v2-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* Tingkat kesulitan: selalu disertai teks tingkat, bukan warna saja. */
+[data-identitas="v2"] .v2-level--pemula,
+[data-identitas="v2"] .v2-level--dasar {
+  color: var(--mint);
+}
+[data-identitas="v2"] .v2-level--menengah {
+  color: var(--warn);
+}
+[data-identitas="v2"] .v2-level--mahir,
+[data-identitas="v2"] .v2-level--ahli {
+  color: var(--danger-text);
+}
+
+/* Efek kaca: hanya navbar landing dan sidebar dashboard. Cadangan solid lebih dulu. */
+[data-identitas="v2"] .v2-glass {
+  background: var(--green);
+  color: var(--on-dark);
+  border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-top);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  [data-identitas="v2"] .v2-glass--nav {
+    background: var(--glass-nav);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+  }
+  [data-identitas="v2"] .v2-glass--side {
+    background: var(--glass-side);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+  }
+}
+[data-identitas="v2"] .v2-glass--side {
+  background-image: linear-gradient(to top, var(--glow-warm) 0%, transparent 34%);
+}
+
+/* Fokus terlihat */
+[data-identitas="v2"] :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+[data-identitas="v2"] .v2-glass :focus-visible,
+[data-identitas="v2"] .v2-on-dark :focus-visible {
+  outline-color: var(--mint);
+}
+
+/* Logo */
+[data-identitas="v2"] .v2-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+[data-identitas="v2"] .v2-logo-shield,
+[data-identitas="v2"] .v2-logo-chevron {
+  stroke: var(--mint);
+}
+[data-identitas="v2"] .v2-logo-cursor {
+  stroke: var(--accent);
+}
+
+/* Dasar bersama (landing dan dashboard) */
+[data-identitas="v2"] *,
+[data-identitas="v2"] *::before,
+[data-identitas="v2"] *::after {
+  box-sizing: border-box;
+}
+[data-identitas="v2"] :is(h1, h2, h3, p, a, button, input, summary, li, span) {
+  font-family: inherit;
+}
+[data-identitas="v2"] :is(h1, h2, h3, p, ul, ol, li) {
+  margin: 0;
+}
+[data-identitas="v2"] :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+[data-identitas="v2"] a {
+  color: inherit;
+}
+[data-identitas="v2"] .v2-on-dark {
+  color-scheme: dark;
+  color: var(--text);
+}
+[data-identitas="v2"] .v2-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-identitas="v2"] .v2-h3 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+[data-identitas="v2"] .v2-small {
+  font-size: 13px;
+}
+
+/* Komponen dasar Forest Glass. Kartu, tabel, dan formulir tetap bersih, tanpa efek kaca. */
+[data-identitas="v2"] .v2-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line-soft);
+}
+[data-identitas="v2"] .v2-card__title {
+  font-size: 16px;
+  font-weight: 600;
+}
+[data-identitas="v2"] .v2-card__body {
+  padding: 20px;
+}
+[data-identitas="v2"] .v2-stat__label {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+[data-identitas="v2"] .v2-stat__value {
+  margin-top: 4px;
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tombol ringkas untuk formulir dan tabel; tombol pil .v2-btn tetap untuk ajakan utama. */
+[data-identitas="v2"] .v2-btn--compact {
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+[data-identitas="v2"] .v2-btn--compact:hover {
+  transform: none;
+}
+[data-identitas="v2"] .v2-btn--primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-green2);
+}
+[data-identitas="v2"] .v2-btn--primary:hover {
+  background: var(--green2);
+}
+[data-identitas="v2"] .v2-btn--secondary {
+  background: var(--hover);
+  border-color: var(--field-line);
+  color: var(--text);
+}
+[data-identitas="v2"] .v2-btn--secondary:hover {
+  background: var(--field-line);
+}
+[data-identitas="v2"] .v2-btn--danger {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  color: var(--danger-text);
+}
+[data-identitas="v2"] .v2-btn--sm {
+  min-height: 36px;
+  padding: 0 12px;
+}
+[data-identitas="v2"] .v2-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Formulir */
+[data-identitas="v2"] .v2-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+[data-identitas="v2"] .v2-hint {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+[data-identitas="v2"] .v2-error {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--danger-text);
+}
+[data-identitas="v2"] .v2-input {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-control);
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+[data-identitas="v2"] .v2-input::placeholder {
+  color: var(--text-dim);
+}
+[data-identitas="v2"] .v2-input:focus {
+  border-color: var(--field-focus);
+  box-shadow: 0 0 0 2px var(--field-ring);
+}
+
+/* Lencana status: warna selalu disertai teks. */
+[data-identitas="v2"] .v2-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--field-line);
+  border-radius: 4px;
+  background: var(--hover);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+[data-identitas="v2"] .v2-badge--ok {
+  background: var(--ok-soft);
+  border-color: var(--ok-line);
+  color: var(--mint);
+}
+[data-identitas="v2"] .v2-badge--danger {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+  color: var(--danger-text);
+}
+[data-identitas="v2"] .v2-badge--warn {
+  background: var(--warn-soft);
+  border-color: var(--warn-line);
+  color: var(--warn);
+}
+
+/* Tabel */
+[data-identitas="v2"] .v2-table-wrap {
+  overflow-x: auto;
+  border-radius: inherit;
+}
+[data-identitas="v2"] .v2-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+}
+[data-identitas="v2"] .v2-table :is(th, td) {
+  position: relative;
+  text-align: left;
+}
+[data-identitas="v2"] .v2-table th {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--thead);
+  font-weight: 500;
+  white-space: nowrap;
+}
+[data-identitas="v2"] .v2-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: top;
+}
+[data-identitas="v2"] .v2-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Popover akun */
+[data-identitas="v2"] .v2-popover {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  z-index: 50;
+  min-width: 232px;
+  margin-bottom: 8px;
+  padding: 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  text-align: left;
+}
+[data-identitas="v2"] .v2-popover__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+[data-identitas="v2"] .v2-popover__item:hover {
+  background: var(--hover);
+}
+[data-identitas="v2"] [hidden] {
+  display: none !important;
+}
+
+/* Hormati preferensi gerak: tidak ada animasi atau transisi. */
+@media (prefers-reduced-motion: reduce) {
+  [data-identitas="v2"] *,
+  [data-identitas="v2"] *::before,
+  [data-identitas="v2"] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

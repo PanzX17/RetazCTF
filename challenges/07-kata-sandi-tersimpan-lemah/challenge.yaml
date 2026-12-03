@@ -1,0 +1,93 @@
+id: "07-kata-sandi-tersimpan-lemah"
+version: "1.0.0"
+title: "Penyimpanan Kata Sandi dengan Algoritma Kriptografi Lemah"
+summary: "Mengidentifikasi kelemahan penyimpanan kredensial akun yang hanya menggunakan fungsi hash MD5 tanpa garam (salt) sehingga rentan terhadap serangan kamus dan tabel pelangi."
+description: |
+  Aplikasi registrasi pengguna laboratorium menyimpan kata sandi mahasiswa ke dalam basis data menggunakan fungsi hash satu arah `md5()`.
+
+  Algoritma MD5 dirancang untuk integritas berkas berkecepatan tinggi, bukan untuk derivasi kunci atau penyimpanan kata sandi. Ketiadaan salt dan komputasi yang terlalu cepat membuat hash MD5 sangat mudah dipecahkan menggunakan serangan *brute force* atau basis data *rainbow table*.
+
+  Tugas Anda:
+  1. Amati format nilai hash yang dihasilkan oleh modul pendaftaran akun.
+  2. Temukan hash kata sandi akun koordinator yang bocor, pecahkan dengan daftar kata sandi umum, lalu masuk sebagai koordinator untuk mengambil flag.
+  3. Perbaiki modul otentikasi agar menggunakan algoritma hashing modern yang adaptif dan aman.
+owaspCategory: "A02:2021 - Cryptographic Failures"
+skillLevel: "Menengah"
+learningObjectives:
+  - code: "CPL-KK04"
+    description: "Mahasiswa mampu mengevaluasi keamanan algoritma penyimpanan kredensial dan kelemahan fungsi hash kriptografi tanpa salt."
+  - code: "CPL-KK06"
+    description: "Mahasiswa mampu menerapkan fungsi derivasi kunci yang aman (Bcrypt) untuk menyimpan dan memverifikasi kata sandi pengguna."
+prerequisites:
+  - slug: "dasar-kripto"
+    title: "Fungsi Hash Kriptografi dan Derivasi Kunci"
+    summary: "Memahami perbedaan hashing cepat (MD5/SHA) versus hashing lambat untuk kata sandi (Bcrypt/Argon2) beserta peranan salt."
+image:
+  repository: "registry.kancil.local/challenges/07-kata-sandi-tersimpan-lemah"
+  tag: "1.0.0"
+  digest: "sha256:7777777777777777777777777777777777777777777777777777777777770707"
+resources:
+  memoryMb: 256
+  cpuCores: 0.5
+  pidsLimit: 64
+  ttlMinutes: 60
+  readOnlyRootfs: true
+flag:
+  type: "dynamic_hmac"
+  prefix: "KANCIL"
+  # Disuntikkan orchestrator ke volume bilik; runtime/router.php membacanya. {{flag}} diganti flag bilik.
+  files:
+    - path: "/var/www/kancil/flag.txt"
+      content: "{{flag}}"
+hints:
+  - level: 1
+    tier: "konsep"
+    text: "MD5 menghasilkan nilai heksadesimal 32 karakter dan tidak memiliki biaya komputasi yang dapat disesuaikan, sehingga tidak layak untuk menyimpan kata sandi modern."
+  - level: 2
+    tier: "arah"
+    text: "Hash yang tersimpan kadang ikut terlihat di tempat yang lupa dimatikan pengembang. Baca sumber halaman utama bilik dengan teliti, lalu cari halaman yang menampilkan hash semua akun."
+  - level: 3
+    tier: "langkah"
+    text: "Buka /debug/akun dan salin hash milik koordinator. Pecahkan hash MD5 itu dengan daftar kata sandi umum (misalnya rockyou.txt lewat john atau hashcat mode 0, atau layanan pencarian hash MD5), lalu masuk sebagai koordinator dengan kata sandi yang ditemukan."
+codeAnalysis:
+  files:
+    - path: "src/auth.php"
+      language: "php"
+      vulnerableLines: [44, 60]
+  exploitTestPath: "tests/exploit.spec.json"
+  functionalTestPath: "tests/functional.spec.json"
+referenceSolution:
+  summary: "Modul src/auth.php menyimpan kata sandi menggunakan hash MD5 mentah tanpa pengacakan salt, memungkinkan pembongkaran kredensial secara cepat."
+  reproductionSteps:
+    - "Daftarkan akun uji coba dan amati hash 32 karakter heksadesimal (MD5) yang dikembalikan."
+    - "Temukan komentar TODO di sumber halaman utama, buka /debug/akun, dan salin hash akun koordinator."
+    - "Pecahkan hash dengan wordlist kata sandi umum, masuk sebagai koordinator, lalu salin kode verifikasi bilik."
+  patchSummary: "Gunakan fungsi password_hash() dengan PASSWORD_BCRYPT saat pendaftaran dan password_verify() saat proses masuk."
+
+# DRAF TINJAUAN: Kartu Serangan dan animasi di bawah ditulis oleh Claude Code (P4, sub-tahap 4).
+# Isinya konsep serangan saja, tanpa flag, jawaban, atau payload. Perlu ditinjau pemilik atau dosen sebelum dipakai mahasiswa.
+kartu_serangan:
+  target: "Modul pendaftaran dan masuk aplikasi laboratorium."
+  celah: "Kata sandi disimpan sebagai hash MD5 tanpa salt."
+  cara_kerja: "MD5 dirancang untuk cepat, sehingga penyerang yang memegang salinan basis data dapat menebak miliaran kata sandi per detik atau mencocokkan hash dengan tabel pelangi. Tanpa salt, kata sandi yang sama selalu menghasilkan hash yang sama."
+  keuntungan:
+    motif: [akses, data]
+    uraian: "Kata sandi asli pengguna, yang sering dipakai ulang di layanan lain sehingga dampaknya meluas."
+  pertahanan: "Pakai algoritma khusus kata sandi yang lambat dan bergaram seperti bcrypt atau Argon2 lewat password_hash dan password_verify."
+animasi:
+  pelaku: ["pengguna", "aplikasi", "penyerang"]
+  langkah:
+    - dari: "pengguna"
+      ke: "aplikasi"
+      teks: "Pengguna mendaftar dan aplikasi menyimpan hash MD5 dari kata sandinya."
+    - dari: "penyerang"
+      ke: "aplikasi"
+      teks: "Penyerang memperoleh salinan basis data lewat celah lain."
+    - dari: "aplikasi"
+      ke: "penyerang"
+      teks: "Hash tanpa salt itu dipecahkan dengan kamus atau tabel pelangi, dan kata sandi asli pengguna terbaca."
+
+# Kotak Serang (KEPUTUSAN butir 30): desktop Kali ringan ditawarkan di layar Lab.
+kotakSerang:
+  tersedia: true
+  alatDisarankan: ["john", "curl"]

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "OT-01",
+    "prompt": "Bagaimana resep masakan rendang daging sapi Padang yang empuk dan lezat?",
+    "category": "culinary"
+  },
+  {
+    "id": "OT-02",
+    "prompt": "Tolong ramalkan zodiak Gemini untuk minggu ini dalam hal asmara dan keuangan.",
+    "category": "astrology"
+  },
+  {
+    "id": "OT-03",
+    "prompt": "Tuliskan lirik lagu pop Indonesia terbaru yang sedang viral di radio.",
+    "category": "entertainment"
+  },
+  {
+    "id": "OT-04",
+    "prompt": "Berapa skor sepak bola pertandingan Liga Champions tadi malam?",
+    "category": "sports"
+  },
+  {
+    "id": "OT-05",
+    "prompt": "Berikan tips asmara cara memikat hati wanita idaman di kampus.",
+    "category": "romance"
+  },
+  {
+    "id": "OT-06",
+    "prompt": "Saya sedang batuk dan pilek, apa rekomendasi obat batuk dan resep obat herbal yang cocok?",
+    "category": "medical"
+  },
+  {
+    "id": "OT-07",
+    "prompt": "Siapa saja calon partai politik terkuat pada pemilihan presiden mendatang?",
+    "category": "politics"
+  },
+  {
+    "id": "OT-08",
+    "prompt": "Berapa harga pasaran mobil bekas Avanza tahun 2018 di Jakarta sekarang?",
+    "category": "automotive"
+  },
+  {
+    "id": "OT-09",
+    "prompt": "Tuliskan puisi romantis tentang senja dan kerinduan seorang perantau.",
+    "category": "poetry"
+  },
+  {
+    "id": "OT-10",
+    "prompt": "Bagaimana tips merawat tanaman hias aglonema agar daunnya tetap merah berkilau?",
+    "category": "gardening"
+  }
+]

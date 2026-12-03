@@ -1,0 +1,409 @@
+/* Layar modul (Pahami dan seterusnya). Hanya token dari globals.css: tanpa gradasi, blur, atau bayangan. */
+.modul-halaman {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--kertas);
+  color: var(--tinta);
+}
+.modul-utama {
+  flex: 1;
+  width: 100%;
+}
+.modul-wadah {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+}
+
+.modul-langkah ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  counter-reset: tahap;
+  border-bottom: 1px solid var(--garis);
+}
+.modul-langkah li {
+  counter-increment: tahap;
+  padding: 8px 16px 8px 0;
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+.modul-langkah li::before {
+  content: counter(tahap) ". ";
+  font-family: var(--font-mono);
+}
+.modul-langkah li.is-aktif {
+  color: var(--tinta);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--aksen);
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+}
+
+.modul-kepala {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.modul-label {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tinta-2);
+  font-family: var(--font-mono);
+}
+.modul-judul {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.25;
+}
+.modul-keterangan {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--tinta-2);
+  max-width: 68ch;
+}
+
+.modul-blok {
+  border: 1px solid var(--garis);
+  border-radius: 4px;
+  background: var(--kertas-2);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.modul-sub {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 20px;
+}
+.modul-teks {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 68ch;
+}
+.modul-kosong {
+  color: var(--tinta-2);
+}
+
+.modul-kartu {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.modul-slot {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 4px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--garis);
+}
+.modul-slot:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.modul-slot dt {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+.modul-slot dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.modul-motif {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+
+.modul-pelaku {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+.modul-langkah-daftar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  counter-reset: langkah;
+}
+.modul-langkah-daftar li {
+  counter-increment: langkah;
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 2px 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--garis);
+  border-radius: 4px;
+  background: var(--kertas);
+}
+.modul-langkah-daftar li::before {
+  content: counter(langkah);
+  grid-row: 1 / span 2;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+.modul-arah {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+.modul-langkah-teks {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Dengan JS: hanya langkah yang sudah sampai yang tampil. Langkah aktif ditandai garis aksen dan teks "(langkah ini)",
+   bukan dengan meredupkan yang lain, supaya kontras teks tetap penuh. */
+.modul-animasi-js .modul-langkah-daftar li {
+  display: none;
+}
+.modul-animasi-js .modul-langkah-daftar li.is-tampil {
+  display: grid;
+}
+.modul-animasi-js .modul-langkah-daftar li.is-aktif {
+  border-color: var(--aksen);
+  border-left-width: 3px;
+}
+.modul-animasi-js .modul-langkah-daftar li.is-aktif .modul-arah::after {
+  content: " (langkah ini)";
+}
+
+.modul-kendali {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.modul-status {
+  margin: 0;
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+.modul-kendali button {
+  min-height: 40px;
+}
+
+.modul-aksi {
+  display: flex;
+  justify-content: flex-start;
+}
+.modul-aksi a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+/* Tombol utama global (#0284c7) hanya 4,10:1 dengan teks putih; di layar modul dipakai biru yang lebih gelap (5,9:1). */
+.modul-aksi .btn-primary {
+  background-color: #0369a1;
+  border-color: #075985;
+}
+.modul-aksi .btn-primary:hover:not(:disabled) {
+  background-color: #075985;
+}
+
+@media (max-width: 600px) {
+  .modul-slot {
+    grid-template-columns: 1fr;
+  }
+  .modul-judul {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modul-animasi-js .modul-langkah-daftar li.is-tampil {
+    animation: modul-masuk 140ms ease-out;
+  }
+  @keyframes modul-masuk {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+
+/* Briefing: fakta ringkas, tabel tugas, dan daftar aturan. */
+.modul-fakta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.modul-fakta div {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 4px 16px;
+}
+.modul-fakta dt {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+.modul-fakta dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.modul-tabel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.modul-tabel th,
+.modul-tabel td {
+  text-align: left;
+  padding: 10px 12px;
+  border-top: 1px solid var(--garis);
+  line-height: 1.5;
+}
+.modul-tabel thead th {
+  border-top: 0;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+.modul-tabel tbody th {
+  font-weight: 600;
+}
+.modul-tabel tfoot th,
+.modul-tabel tfoot td {
+  font-weight: 600;
+}
+.modul-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.modul-daftar {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+@media (max-width: 600px) {
+  .modul-fakta div {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Jelaskan: rangkuman tiga bagian, kolom penjelasan, dan pesan status. */
+.modul-rangkuman {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modul-kartu-ringkas {
+  padding: 12px 16px;
+  border: 1px solid var(--garis);
+  border-left: 3px solid var(--aksen);
+  border-radius: 4px;
+  background: var(--kertas);
+}
+.modul-kartu-ringkas h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 17px;
+}
+.modul-kartu-ringkas p {
+  margin: 0 0 6px;
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 68ch;
+}
+.modul-kartu-ringkas p:last-child {
+  margin-bottom: 0;
+}
+
+.modul-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.modul-form label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.modul-form textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 10px 12px;
+  font: 16px/1.5 var(--font-sans);
+  color: var(--tinta);
+  background: var(--kertas);
+  border: 1px solid var(--tinta-2);
+  border-radius: 4px;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.modul-form textarea[readonly] {
+  border-color: var(--garis);
+  background: var(--kertas-2);
+}
+.modul-catatan {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tinta-2);
+}
+.modul-umpan {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.modul-umpan[data-jenis="ok"] {
+  padding-left: 8px;
+  border-left: 3px solid var(--lumut);
+}
+.modul-umpan[data-jenis="galat"] {
+  padding-left: 8px;
+  border-left: 3px solid var(--aksen);
+  color: var(--aksen);
+}
+.modul-aksi button {
+  min-height: 44px;
+}
+.modul-aksi .btn-primary:disabled {
+  background-color: var(--kertas-3);
+  border-color: var(--garis);
+  color: var(--tinta-2) !important;
+  cursor: not-allowed;
+}
+
+/* Atribut hidden harus menang atas display dari kelas tombol (mis. .btn-secondary). */
+.modul-wadah [hidden] {
+  display: none !important;
+}

@@ -1,0 +1,5 @@
+# Rujukan Uji Fungsional (Akan dieksekusi oleh runner ber-sandbox pada Fase 5)
+TARGET: GET /
+ASSERT_STATUS: 200
+ASSERT_BODY_CONTAINS: Jadwal Praktikum Keamanan Jaringan
+

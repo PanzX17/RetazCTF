@@ -1,0 +1,425 @@
+/*
+ * Intro RetazCTF: animasi akses pertama (varian "penuh") dan transisi pasca-login (varian "singkat").
+ * Semua custom property dibatasi pada #loader agar tidak menimpa token tema situs
+ * (--green, --mint, --accent, dan lainnya). Font dimuat dari /fonts, tanpa CDN.
+ */
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("/fonts/inter-latin-700-normal.woff2") format("woff2");
+}
+
+html.retaz-intro-aktif,
+html.retaz-intro-aktif body {
+  overflow: hidden;
+}
+
+#loader {
+  --bg: #060b14;
+  --cyan: #06b6d4;
+  --green: #00ff88;
+  --hot: #ff2e63;
+  --dim: #3b4a63;
+  --txt: #8fa3bf;
+  --logo: clamp(150px, 26vmin, 260px);
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  font-family: var(--mono);
+  color: #f8fafc;
+}
+#loader *,
+#loader *::before,
+#loader *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+#loader #curtain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#loader #edge {
+  filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.8));
+}
+
+#loader .scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 120px;
+  top: -120px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(6, 182, 212, 0.07) 60%,
+    rgba(6, 182, 212, 0.22) 98%,
+    transparent
+  );
+  animation: retaz-scan 3.2s linear infinite;
+  transition: opacity 0.2s;
+}
+@keyframes retaz-scan {
+  to {
+    top: 100%;
+  }
+}
+
+#loader .hud {
+  position: absolute;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--dim);
+  text-transform: uppercase;
+  transition: opacity 0.25s;
+}
+#loader .hud.tl {
+  top: 28px;
+  left: 32px;
+}
+#loader .hud.tr {
+  top: 28px;
+  right: 32px;
+  text-align: right;
+}
+#loader .hud.bl {
+  bottom: 28px;
+  left: 32px;
+}
+#loader .corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--dim);
+  transition: opacity 0.25s;
+}
+#loader .corner.tl {
+  top: 14px;
+  left: 18px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+#loader .corner.tr {
+  top: 14px;
+  right: 18px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+#loader .corner.bl {
+  bottom: 14px;
+  left: 18px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+#loader .corner.br {
+  bottom: 14px;
+  right: 18px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+/* #stage menutupi layar: elemen ber-transform (shake) menjadi containing block anak absolute. */
+#loader #stage {
+  position: absolute;
+  inset: 0;
+}
+
+#loader #logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--logo);
+  height: var(--logo);
+  margin: calc(var(--logo) / -2) 0 0 calc(var(--logo) / -2);
+  overflow: visible;
+}
+#loader #logo svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+#loader .gl {
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+#loader .gl.r {
+  color: var(--hot);
+}
+#loader .gl.c {
+  color: #22d3ee;
+}
+
+#loader.lock #logo svg {
+  animation: retaz-impact 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+#loader.lock #stage {
+  animation: retaz-shake 0.38s steps(2) both;
+}
+#loader.lock .gl.r {
+  animation: retaz-gl-r 0.3s steps(1) both;
+}
+#loader.lock .gl.c {
+  animation: retaz-gl-c 0.3s steps(1) both;
+}
+@keyframes retaz-impact {
+  0% {
+    transform: scale(0.88);
+    filter: drop-shadow(0 0 0 rgba(0, 255, 136, 0));
+  }
+  35% {
+    transform: scale(1.07);
+    filter: drop-shadow(0 0 30px rgba(0, 255, 136, 0.9));
+  }
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 12px rgba(0, 255, 136, 0.35));
+  }
+}
+@keyframes retaz-shake {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-5px, 2px);
+  }
+  50% {
+    transform: translate(4px, -3px);
+  }
+  75% {
+    transform: translate(-2px, 1px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes retaz-gl-r {
+  0% {
+    opacity: 0.9;
+    transform: translate(-1.6px, 0.4px);
+  }
+  25% {
+    transform: translate(1.4px, -0.6px);
+  }
+  50% {
+    transform: translate(-0.8px, 0.8px);
+  }
+  75% {
+    transform: translate(1px, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes retaz-gl-c {
+  0% {
+    opacity: 0.9;
+    transform: translate(1.6px, -0.4px);
+  }
+  25% {
+    transform: translate(-1.4px, 0.6px);
+  }
+  50% {
+    transform: translate(0.8px, -0.8px);
+  }
+  75% {
+    transform: translate(-1px, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/* Wordmark "Retaz [CTF]": huruf naik bergantian, lalu kotak CTF terbuka dari kiri. */
+#loader #wm {
+  --huruf-jeda: 0.25s;
+  --huruf-langkah: 90ms;
+  --tag-jeda: 0.8s;
+
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--logo) / 2 + 48px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(32px, 6vmin, 52px);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#loader #wm .huruf {
+  display: inline-block;
+  animation: retaz-huruf 0.6s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+  animation-delay: calc(var(--huruf-jeda) + var(--i) * var(--huruf-langkah));
+}
+#loader #wm .tag {
+  margin-left: 0.4em;
+  padding: 0.12em 0.4em;
+  border: 2px solid var(--cyan);
+  border-radius: 0.22em;
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 0.58em;
+  letter-spacing: 0.12em;
+  animation: retaz-tag 0.5s cubic-bezier(0.65, 0, 0.35, 1) var(--tag-jeda) both;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+#loader #wm .tag span {
+  display: inline-block;
+  animation: retaz-ketik 0.4s steps(3) calc(var(--tag-jeda) + 0.3s) both;
+}
+#loader.granted #wm .tag {
+  color: var(--green);
+  border-color: var(--green);
+  box-shadow: 0 0 16px rgba(0, 255, 136, 0.45);
+}
+/* Transisi pasca-login hanya sekitar 1 detik sebelum wipe, jadi urutannya dipadatkan. */
+#loader[data-varian="singkat"] #wm {
+  --huruf-jeda: 0s;
+  --huruf-langkah: 40ms;
+  --tag-jeda: 0.25s;
+}
+@keyframes retaz-huruf {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes retaz-tag {
+  from {
+    opacity: 0;
+    clip-path: inset(-20px 100% -20px -20px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-20px);
+  }
+}
+@keyframes retaz-ketik {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Tombol Lewati: terlihat sejak awal, target sentuh minimal 40 px, ring fokus --cyan. */
+#loader .lewati {
+  position: absolute;
+  right: 28px;
+  bottom: 20px;
+  min-width: 88px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--dim);
+  border-radius: 8px;
+  background: rgba(6, 11, 20, 0.7);
+  color: var(--txt);
+  font: 700 12px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    opacity 0.25s;
+}
+#loader .lewati:hover {
+  color: #f8fafc;
+  border-color: var(--cyan);
+}
+#loader .lewati:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+#loader.wipe #stage,
+#loader.wipe .hud,
+#loader.wipe .corner,
+#loader.wipe .scan,
+#loader.wipe .lewati {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+#loader.wipe .lewati {
+  pointer-events: none;
+}
+#loader.wipe #logo svg {
+  transform: scale(1.18);
+  transition:
+    transform 0.35s,
+    opacity 0.3s;
+  opacity: 0;
+}
+
+/*
+ * Animasi masuk konten setelah event retaz:ready. Hanya aktif saat intro berjalan
+ * (kelas retaz-tunggu dipasang oleh /js/retaz-intro.js); navigasi biasa tidak memutarnya.
+ */
+html.retaz-tunggu
+  :is(.v2-nav-wrap, .v2-side, #main-content > *, [data-reveal]) {
+  opacity: 0;
+}
+html.retaz-siap [data-reveal] {
+  animation: retaz-naik 0.7s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+  animation-delay: calc(var(--reveal-i, 0) * 60ms);
+}
+@keyframes retaz-naik {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #loader {
+    display: none;
+  }
+  html.retaz-tunggu
+    :is(.v2-nav-wrap, .v2-side, #main-content > *, [data-reveal]) {
+    opacity: 1;
+  }
+  html.retaz-siap [data-reveal] {
+    animation: none;
+  }
+}

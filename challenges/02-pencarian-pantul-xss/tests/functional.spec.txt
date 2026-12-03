@@ -1,0 +1,5 @@
+# Rujukan Uji Fungsional (Fase 5)
+TARGET: GET /cari.php?q=Jadwal
+ASSERT_STATUS: 200
+ASSERT_BODY_CONTAINS: Hasil pencarian untuk kata kunci: Jadwal
+

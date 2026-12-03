@@ -1,0 +1,60 @@
+# Lingkungan pengembangan. Tidak ada kata sandi di berkas ini: isi lewat variabel lingkungan (lihat .env.example),
+# misalnya `export KANCIL_DB_PASSWORD=...` sebelum `docker compose up`. Semua port hanya terbuka di 127.0.0.1.
+#
+# - mariadb              : basis data platform (Laravel). Pengganti LAMPP bila ingin dev berbasis kontainer.
+#                          Port 3307 agar tidak bentrok dengan MySQL LAMPP di 3306.
+# - postgres-orchestrator: penyimpanan status bilik milik orchestrator (node lab, terpisah dari platform).
+#                          Opsional: tanpa POSTGRES_ORCHESTRATOR_URL, orchestrator memakai memori.
+# - caddy                : reverse proxy.
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: kancil-mariadb-dev
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: kancil
+      MARIADB_USER: kancil
+      MARIADB_PASSWORD: ${KANCIL_DB_PASSWORD:?isi KANCIL_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${KANCIL_DB_ROOT_PASSWORD:?isi KANCIL_DB_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - kancil_mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-orchestrator:
+    image: postgres:16-alpine
+    container_name: kancil-postgres-orchestrator-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kancil
+      POSTGRES_PASSWORD: ${KANCIL_ORCHESTRATOR_DB_PASSWORD:?isi KANCIL_ORCHESTRATOR_DB_PASSWORD}
+      POSTGRES_DB: kancil_orchestrator
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - kancil_orchestrator_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kancil -d kancil_orchestrator"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: kancil-caddy-dev
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  kancil_mariadb:
+  kancil_orchestrator_pgdata:

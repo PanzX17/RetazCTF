@@ -1,0 +1,18 @@
+{
+  "testName": "Uji Fungsionalitas Pengambilan Dokumen Sah",
+  "entrypoint": "src/dokumen.php",
+  "request": {
+    "method": "GET",
+    "query": {
+      "doc_id": "104"
+    },
+    "headers": {
+      "X-User-Id": "204"
+    }
+  },
+  "assertions": {
+    "type": "functional_preservation",
+    "requiredStatus": 200,
+    "requiredPatterns": ["Lembar Evaluasi Praktikum Mahasiswa"]
+  }
+}

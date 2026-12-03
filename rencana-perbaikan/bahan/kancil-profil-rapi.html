@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kancil – Laboratorium Virtual Keamanan Siber</title>
+<meta name="description" content="Laboratorium virtual keamanan siber berbahasa Indonesia untuk mahasiswa: serang, tanya Pemandu, lalu perbaiki kodenya.">
+<meta name="color-scheme" content="light dark">
+<script>
+  /* Tandai JS aktif lebih awal supaya animasi tidak menyembunyikan konten bila JS gagal. */
+  document.documentElement.classList.add('js');
+  try {
+    var t = localStorage.getItem('color-scheme');
+    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+</script>
+<style>
+/* ==========================================================================
+   1. TOKEN
+   Nama token mengikuti proyek (kertas, tinta, garis, aksen, lumut).
+   Satu aksen saja. Skala jarak 4 px.
+   ========================================================================== */
+:root {
+  --kertas:      #F6F8FB;
+  --kertas-2:    #EEF2F8;
+  --permukaan:   #FFFFFF;
+  --tinta:       #0E1A2F;
+  --tinta-2:     #46546C;
+  --garis:       #D7DFEB;
+  --aksen:       #1B5FD6;
+  --aksen-tinta: #FFFFFF;
+  --aksen-dim:   rgba(27, 95, 214, .10);
+  --lumut:       #157A4C;
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+  --r-1: 6px;  --r-2: 10px; --r-3: 14px;
+  --lebar: 1120px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --kertas:      #0C1424;
+    --kertas-2:    #101A2E;
+    --permukaan:   #121C30;
+    --tinta:       #E8EDF7;
+    --tinta-2:     #9FABC2;
+    --garis:       #24304A;
+    --aksen:       #5B9BFF;
+    --aksen-tinta: #08101F;
+    --aksen-dim:   rgba(91, 155, 255, .14);
+    --lumut:       #4FD08A;
+  }
+}
+:root[data-theme="dark"] {
+  --kertas:      #0C1424;
+  --kertas-2:    #101A2E;
+  --permukaan:   #121C30;
+  --tinta:       #E8EDF7;
+  --tinta-2:     #9FABC2;
+  --garis:       #24304A;
+  --aksen:       #5B9BFF;
+  --aksen-tinta: #08101F;
+  --aksen-dim:   rgba(91, 155, 255, .14);
+  --lumut:       #4FD08A;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+
+/* ==========================================================================
+   2. DASAR
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--kertas);
+  color: var(--tinta);
+  font: 400 17px/1.65 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+code { font-family: var(--font-mono); font-size: .92em; }
+:focus-visible { outline: 2px solid var(--aksen); outline-offset: 3px; border-radius: var(--r-1); }
+
+.skip-link {
+  position: absolute; left: var(--s-4); top: -100px; z-index: 100;
+  padding: var(--s-2) var(--s-4); border-radius: var(--r-1);
+  background: var(--aksen); color: var(--aksen-tinta); font-weight: 600; text-decoration: none;
+}
+.skip-link:focus { top: var(--s-3); }
+
+.wadah { width: 100%; max-width: var(--lebar); margin-inline: auto; padding-inline: var(--s-5); }
+.bagian { padding-block: var(--s-9); }
+.bagian--alt { background: var(--kertas-2); border-block: 1px solid var(--garis); }
+.mono { font-family: var(--font-mono); }
+
+.kepala { max-width: 640px; margin-bottom: var(--s-7); }
+.kepala h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+.kepala p { margin-top: var(--s-3); color: var(--tinta-2); }
+.label {
+  display: block; margin-bottom: var(--s-3);
+  font: 600 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--aksen);
+}
+
+/* ==========================================================================
+   3. TOMBOL
+   ========================================================================== */
+.tombol {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: 44px; padding: var(--s-2) var(--s-5);
+  border: 1px solid transparent; border-radius: var(--r-2);
+  font: 600 15px/1.2 var(--font-sans); text-decoration: none; cursor: pointer;
+  transition: background-color .15s var(--ease), border-color .15s var(--ease), transform .15s var(--ease);
+}
+.tombol:active { transform: translateY(1px); }
+.tombol--utama { background: var(--aksen); color: var(--aksen-tinta); }
+.tombol--utama:hover { background: color-mix(in srgb, var(--aksen) 88%, var(--tinta)); }
+.tombol--pinggir { background: transparent; color: var(--tinta); border-color: var(--garis); }
+.tombol--pinggir:hover { background: var(--kertas-2); border-color: var(--tinta-2); }
+.tombol--kecil { min-height: 40px; padding: var(--s-1) var(--s-4); font-size: 14px; }
+.tombol svg { transition: transform .2s var(--ease); }
+.tombol--utama:hover svg { transform: translateX(3px); }
+
+/* ==========================================================================
+   4. KEPALA HALAMAN
+   ========================================================================== */
+.atas {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--kertas) 92%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--garis);
+}
+.atas__isi { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); min-height: 64px; }
+.merek { display: inline-flex; align-items: center; gap: var(--s-3); text-decoration: none; }
+.merek__tanda {
+  display: grid; place-items: center; width: 36px; height: 36px;
+  border: 1px solid var(--garis); border-radius: var(--r-2); background: var(--permukaan); color: var(--aksen);
+}
+.merek__nama { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.merek__lab  { font: 600 11px/1 var(--font-mono); letter-spacing: .08em; color: var(--tinta-2); text-transform: uppercase; }
+
+.menu { display: flex; align-items: center; gap: var(--s-1); }
+.menu a {
+  padding: var(--s-2) var(--s-3); border-radius: var(--r-1);
+  font-size: 15px; font-weight: 500; color: var(--tinta-2); text-decoration: none;
+  transition: color .15s, background-color .15s;
+}
+.menu a:hover { color: var(--tinta); background: var(--kertas-2); }
+.aksi { display: flex; align-items: center; gap: var(--s-2); }
+
+.tema {
+  display: grid; place-items: center; width: 40px; height: 40px;
+  border: 1px solid var(--garis); border-radius: var(--r-2);
+  background: transparent; color: var(--tinta-2); cursor: pointer;
+  transition: color .15s, background-color .15s;
+}
+.tema:hover { color: var(--tinta); background: var(--kertas-2); }
+.tema .ikon-matahari { display: none; }
+:root[data-theme="dark"] .tema .ikon-bulan { display: none; }
+:root[data-theme="dark"] .tema .ikon-matahari { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tema .ikon-bulan { display: none; }
+  :root:not([data-theme="light"]) .tema .ikon-matahari { display: block; }
+}
+
+/* Menu ponsel: <details>, tanpa JS */
+.menu-ponsel { display: none; position: relative; }
+.menu-ponsel summary {
+  display: grid; place-items: center; width: 40px; height: 40px; list-style: none; cursor: pointer;
+  border: 1px solid var(--garis); border-radius: var(--r-2); color: var(--tinta);
+}
+.menu-ponsel summary::-webkit-details-marker { display: none; }
+.menu-ponsel nav {
+  position: absolute; right: 0; top: calc(100% + var(--s-2)); min-width: 220px; padding: var(--s-2);
+  background: var(--permukaan); border: 1px solid var(--garis); border-radius: var(--r-3);
+  display: flex; flex-direction: column;
+}
+.menu-ponsel nav a { padding: var(--s-3); border-radius: var(--r-1); text-decoration: none; font-weight: 500; }
+.menu-ponsel nav a:hover { background: var(--kertas-2); }
+
+/* ==========================================================================
+   5. HERO
+   ========================================================================== */
+.hero { padding-block: var(--s-9) var(--s-9); }
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s-8); align-items: center; }
+.hero h1 {
+  font-size: clamp(36px, 5vw, 56px); line-height: 1.08; font-weight: 700; letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.hero__desk { margin-top: var(--s-5); max-width: 520px; font-size: 18px; color: var(--tinta-2); }
+.hero__aksi { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-6); }
+
+/* Panel contoh bilik: datar, tanpa glow, tanpa tombol palsu ala jendela */
+.panel { margin: 0; border: 1px solid var(--garis); border-radius: var(--r-3); background: var(--permukaan); overflow: hidden; }
+.panel__bar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--garis);
+  font: 500 12.5px/1 var(--font-mono); color: var(--tinta-2);
+}
+.status { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--lumut); font-weight: 600; }
+.status::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor;
+  animation: denyut 2.4s ease-out infinite;
+}
+@keyframes denyut {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+  70%  { box-shadow: 0 0 0 8px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.panel__baris { display: grid; grid-template-columns: 28px 1fr auto; gap: var(--s-3); align-items: start; padding: var(--s-4); }
+.panel__baris + .panel__baris { border-top: 1px solid var(--garis); }
+.panel__no { font: 600 12px/1.9 var(--font-mono); color: var(--aksen); }
+.panel__judul { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.panel__ket { margin-top: var(--s-1); font-size: 13.5px; line-height: 1.5; color: var(--tinta-2); }
+.panel__nilai { font: 600 12.5px/1.9 var(--font-mono); color: var(--tinta-2); white-space: nowrap; }
+.panel__nilai--ok { color: var(--lumut); }
+.panel__kaki { padding: var(--s-3) var(--s-4); border-top: 1px solid var(--garis); background: var(--kertas-2); font-size: 12.5px; color: var(--tinta-2); }
+
+/* ==========================================================================
+   6. ALUR (3 langkah)
+   ========================================================================== */
+.alur { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); counter-reset: langkah; }
+.alur__item { position: relative; padding-top: var(--s-5); border-top: 1px solid var(--garis); }
+.alur__item::before {
+  content: ""; position: absolute; left: 0; top: -1px; width: 0; height: 2px; background: var(--aksen);
+  transition: width .7s var(--ease) .25s;
+}
+.alur__item.is-in::before, html:not(.js) .alur__item::before { width: 48px; }
+.alur__no { font: 600 13px/1 var(--font-mono); color: var(--aksen); }
+.alur__item h3 { margin-top: var(--s-3); font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; }
+.alur__item p { margin-top: var(--s-2); color: var(--tinta-2); font-size: 16px; }
+
+/* ==========================================================================
+   7. JAMINAN (daftar dua kolom, tanpa kartu)
+   ========================================================================== */
+.jaminan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-8); row-gap: 0; }
+.jaminan__item { padding-block: var(--s-5); border-top: 1px solid var(--garis); }
+.jaminan__item h3 { font-size: 18px; line-height: 1.35; font-weight: 700; }
+.jaminan__item p { margin-top: var(--s-2); color: var(--tinta-2); font-size: 16px; }
+
+/* ==========================================================================
+   8. AKORDION (dipakai tantangan dan FAQ)
+   ========================================================================== */
+.akordion { border-top: 1px solid var(--garis); }
+.akordion details { border-bottom: 1px solid var(--garis); }
+.akordion summary {
+  display: grid; grid-template-columns: auto 1fr auto; gap: var(--s-4); align-items: center;
+  padding: var(--s-4) var(--s-2); list-style: none; cursor: pointer;
+  font-size: 17px; font-weight: 600; line-height: 1.4;
+  transition: background-color .15s;
+}
+.akordion summary::-webkit-details-marker { display: none; }
+.akordion summary:hover { background: var(--kertas-2); }
+.akordion--faq summary { grid-template-columns: 1fr auto; }
+.akordion summary .tag {
+  min-width: 52px; font: 600 12px/1 var(--font-mono); letter-spacing: .04em; color: var(--tinta-2);
+}
+.akordion summary svg { color: var(--tinta-2); transition: transform .25s var(--ease); }
+.akordion details[open] summary svg { transform: rotate(180deg); }
+.akordion__isi { padding: 0 var(--s-2) var(--s-5); max-width: 760px; color: var(--tinta-2); font-size: 16px; }
+.akordion--tantangan .akordion__isi { padding-left: calc(52px + var(--s-4) + var(--s-2)); }
+.akordion details[open] .akordion__isi { animation: buka .3s var(--ease); }
+@keyframes buka { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.rinci { margin: var(--s-4) 0 var(--s-5); display: grid; gap: var(--s-2); }
+.rinci div { display: grid; grid-template-columns: 88px 1fr; gap: var(--s-3); }
+.rinci dt { font-weight: 600; color: var(--tinta); }
+.rinci dd { margin: 0; }
+.kategori { display: inline-block; margin-bottom: var(--s-2); font: 500 12.5px/1.4 var(--font-mono); color: var(--tinta-2); }
+
+.bagian__kaki { margin-top: var(--s-6); }
+.tautan { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 600; color: var(--aksen); text-decoration: none; }
+.tautan:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ==========================================================================
+   9. AJAKAN
+   ========================================================================== */
+.ajakan {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-6); flex-wrap: wrap;
+  padding: var(--s-7); border: 1px solid var(--garis); border-radius: var(--r-3); background: var(--permukaan);
+}
+.ajakan h2 { font-size: clamp(24px, 2.6vw, 32px); line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+.ajakan p { margin-top: var(--s-2); color: var(--tinta-2); max-width: 520px; }
+.ajakan__aksi { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+
+/* ==========================================================================
+   10. KAKI HALAMAN
+   ========================================================================== */
+.kaki { border-top: 1px solid var(--garis); padding-block: var(--s-8) var(--s-6); }
+.kaki__grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: var(--s-7); }
+.kaki__ket { margin-top: var(--s-3); max-width: 340px; font-size: 14.5px; color: var(--tinta-2); }
+.kaki h3 { font: 600 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--tinta); }
+.kaki ul { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; gap: var(--s-3); }
+.kaki li a { font-size: 14.5px; color: var(--tinta-2); text-decoration: none; transition: color .15s; }
+.kaki li a:hover { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
+.kaki__bawah {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3);
+  margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--garis);
+  font-size: 13.5px; color: var(--tinta-2);
+}
+
+/* ==========================================================================
+   11. ANIMASI MASUK (hanya bila JS aktif; konten tetap terlihat tanpa JS)
+   ========================================================================== */
+.js [data-reveal] {
+  opacity: 0; transform: translateY(12px);
+  transition: opacity .6s var(--ease), transform .6s var(--ease);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* ==========================================================================
+   12. RESPONSIF
+   ========================================================================== */
+@media (max-width: 960px) {
+  .hero__grid { grid-template-columns: 1fr; gap: var(--s-7); }
+  .kaki__grid { grid-template-columns: 1fr 1fr; gap: var(--s-6); }
+  .kaki__grid > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .menu { display: none; }
+  .menu-ponsel { display: block; }
+  .aksi .tombol--pinggir { display: none; }
+}
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .wadah { padding-inline: var(--s-4); }
+  .bagian, .hero { padding-block: var(--s-8); }
+  .kepala { margin-bottom: var(--s-6); }
+  .alur, .jaminan { grid-template-columns: 1fr; }
+  .alur { gap: var(--s-5); }
+  .jaminan { column-gap: 0; }
+  .ajakan { padding: var(--s-5); }
+  .akordion--tantangan .akordion__isi { padding-left: var(--s-2); }
+  .akordion--tantangan summary { grid-template-columns: 1fr auto; }
+  .akordion--tantangan summary .tag { grid-column: 1 / -1; }
+  .rinci div { grid-template-columns: 1fr; gap: 0; }
+  .panel__baris { grid-template-columns: 24px 1fr; }
+  .panel__nilai { grid-column: 2; }
+}
+@media (max-width: 380px) { .merek__lab { display: none; } }
+
+/* ==========================================================================
+   13. GERAK DIKURANGI
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js [data-reveal] { opacity: 1; transform: none; }
+  .alur__item::before { width: 48px; }
+}
+</style>
+</head>
+<body>
+<a href="#utama" class="skip-link">Lewati ke konten utama</a>
+
+<!-- ============================ KEPALA ============================ -->
+<header class="atas">
+  <div class="wadah atas__isi">
+    <a href="/" class="merek" aria-label="Kancil Lab, beranda">
+      <span class="merek__tanda" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+      </span>
+      <span class="merek__nama">kancil</span>
+      <span class="merek__lab">lab</span>
+    </a>
+
+    <nav class="menu" aria-label="Navigasi utama">
+      <a href="/belajar">Belajar</a>
+      <a href="/tantangan" data-open-auth-modal="mahasiswa">Tantangan</a>
+      <a href="/ruang-tanya" data-open-auth-modal="mahasiswa">Ruang Tanya</a>
+      <a href="/dosen" data-open-auth-modal="dosen">Mentor</a>
+      <a href="/aturan-main" data-open-auth-modal="mahasiswa">Aturan Main</a>
+    </nav>
+
+    <div class="aksi">
+      <button type="button" class="tema" data-testid="theme-toggle" aria-label="Ganti tema tampilan" title="Ganti tema tampilan">
+        <svg class="ikon-bulan" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="ikon-matahari" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <a href="/masuk" class="tombol tombol--pinggir tombol--kecil" data-testid="nav-login-btn" data-open-auth-modal="mahasiswa">Masuk</a>
+      <a href="/daftar" class="tombol tombol--utama tombol--kecil" data-testid="nav-register-btn">Daftar</a>
+      <details class="menu-ponsel">
+        <summary aria-label="Buka menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Navigasi ponsel">
+          <a href="/belajar">Belajar</a>
+          <a href="/tantangan" data-open-auth-modal="mahasiswa">Tantangan</a>
+          <a href="/ruang-tanya" data-open-auth-modal="mahasiswa">Ruang Tanya</a>
+          <a href="/dosen" data-open-auth-modal="dosen">Mentor</a>
+          <a href="/aturan-main" data-open-auth-modal="mahasiswa">Aturan Main</a>
+          <a href="/masuk" data-open-auth-modal="mahasiswa">Masuk</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="utama">
+
+  <!-- ============================ HERO ============================ -->
+  <section class="hero">
+    <div class="wadah hero__grid">
+      <div>
+        <h1 data-reveal>Laboratorium virtual keamanan siber berbahasa Indonesia.</h1>
+        <p class="hero__desk" data-reveal style="--i:1">
+          Latihan keamanan aplikasi web di bilik yang terisolasi, dengan Pemandu AI yang memberi petunjuk tanpa membocorkan jawaban, dan pemeriksaan otomatis untuk perbaikan kode Anda.
+        </p>
+        <div class="hero__aksi" data-reveal style="--i:2">
+          <a href="/daftar" class="tombol tombol--utama" data-testid="hero-register-btn">
+            Daftar dengan token kelas
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="/masuk" class="tombol tombol--pinggir" data-testid="hero-login-btn" data-open-auth-modal="mahasiswa">Masuk akun kampus</a>
+        </div>
+      </div>
+
+      <figure class="panel" data-reveal aria-label="Contoh tampilan satu sesi latihan">
+        <div class="panel__bar">
+          <span>bilik-04</span>
+          <span class="status">Bilik aktif</span>
+        </div>
+        <div class="panel__baris">
+          <span class="panel__no">01</span>
+          <div>
+            <div class="panel__judul">Serang</div>
+            <div class="panel__ket">Sasaran: <code>04-masuk-tanpa-sandi-sqli</code></div>
+          </div>
+          <span class="panel__nilai">gVisor</span>
+        </div>
+        <div class="panel__baris">
+          <span class="panel__no">02</span>
+          <div>
+            <div class="panel__judul">Tanya Pemandu</div>
+            <div class="panel__ket">Petunjuk tingkat 1 dari 3: arah, bukan jawaban</div>
+          </div>
+          <span class="panel__nilai">−10%</span>
+        </div>
+        <div class="panel__baris">
+          <span class="panel__no">03</span>
+          <div>
+            <div class="panel__judul">Perbaiki dan buktikan</div>
+            <div class="panel__ket">Serangan ditolak · fitur normal tetap jalan</div>
+          </div>
+          <span class="panel__nilai panel__nilai--ok">LOLOS</span>
+        </div>
+        <figcaption class="panel__kaki">Contoh tampilan. Flag dihitung unik per mahasiswa.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============================ ALUR ============================ -->
+  <section class="bagian bagian--alt" id="alur">
+    <div class="wadah">
+      <div class="kepala" data-reveal>
+        <span class="label">Cara kerja</span>
+        <h2>Menyerang dulu, lalu memperbaiki.</h2>
+        <p>Setiap tantangan menuntut siklus penuh: temukan celahnya, pahami penyebabnya, tutup lewat kode.</p>
+      </div>
+      <div class="alur">
+        <article class="alur__item" data-reveal style="--i:0">
+          <span class="alur__no">01</span>
+          <h3>Serang di bilik</h3>
+          <p>Buka bilik, temukan celah pada aplikasi rentan yang berjalan di lingkungan terisolasi, lalu kirim flag.</p>
+        </article>
+        <article class="alur__item" data-reveal style="--i:1">
+          <span class="alur__no">02</span>
+          <h3>Tanya Pemandu</h3>
+          <p>Buntu? Minta petunjuk bertingkat. Pemandu mengarahkan cara berpikir, tidak memberi jawaban.</p>
+        </article>
+        <article class="alur__item" data-reveal style="--i:2">
+          <span class="alur__no">03</span>
+          <h3>Perbaiki dan buktikan</h3>
+          <p>Tulis patch. Pemeriksa otomatis menguji dua hal: serangan harus gagal, fitur normal harus tetap berjalan.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ JAMINAN ============================ -->
+  <section class="bagian" id="jaminan">
+    <div class="wadah">
+      <div class="kepala" data-reveal>
+        <span class="label">Dirancang aman dan adil</span>
+        <h2>Aman untuk jaringan kampus, adil untuk semua mahasiswa.</h2>
+      </div>
+      <div class="jaminan">
+        <div class="jaminan__item" data-reveal style="--i:0">
+          <h3>Bilik terisolasi</h3>
+          <p>Setiap bilik berjalan di kontainer gVisor tanpa akses internet keluar dan dengan filesystem baca-saja. Latihan tetap berada di dalam lab.</p>
+        </div>
+        <div class="jaminan__item" data-reveal style="--i:1">
+          <h3>Flag unik per mahasiswa</h3>
+          <p>Flag dihitung dengan HMAC untuk tiap mahasiswa dan tiap bilik, sehingga jawaban teman tidak bisa disalin.</p>
+        </div>
+        <div class="jaminan__item" data-reveal style="--i:2">
+          <h3>Pemandu yang tidak membocorkan</h3>
+          <p>Petunjuk tiga tingkat (konsep, arah, langkah) dengan pengurangan skor 10%, 25%, dan 40%. Flag dan solusi tidak pernah masuk ke prompt AI.</p>
+        </div>
+        <div class="jaminan__item" data-reveal style="--i:3">
+          <h3>Catatan audit</h3>
+          <p>Percobaan, durasi bilik, dan pengajuan patch dicatat tanpa bisa diedit dari aplikasi, jadi dosen menilai berdasarkan data.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ TANTANGAN ============================ -->
+  <section class="bagian bagian--alt" id="tantangan">
+    <div class="wadah">
+      <div class="kepala" data-reveal>
+        <span class="label">Contoh tantangan</span>
+        <h2>Celah yang sering muncul di dunia nyata.</h2>
+        <p>Setiap tantangan dipetakan ke kategori OWASP Top 10. Buka satu untuk melihat dampak dan cara menutupnya.</p>
+      </div>
+
+      <div class="akordion akordion--tantangan" data-reveal>
+        <details open>
+          <summary>
+            <span class="tag">A03</span>
+            <span>Masuk tanpa kata sandi (SQL Injection)</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="akordion__isi">
+            <span class="kategori">A03:2021 · Injection</span>
+            <p>Parameter formulir masuk digabung langsung ke kueri basis data tanpa prepared statement.</p>
+            <dl class="rinci">
+              <div><dt>Dampak</dt><dd>Penyerang melewati pemeriksaan kata sandi dan mengambil alih akun, termasuk akun administrator.</dd></div>
+              <div><dt>Mitigasi</dt><dd>Pakai prepared statement dan jangan menyambung string ke dalam kueri.</dd></div>
+            </dl>
+            <a href="/tantangan/04-masuk-tanpa-sandi-sqli" class="tombol tombol--utama tombol--kecil">Coba tantangan</a>
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="tag">A01</span>
+            <span>Dokumen milik orang lain (IDOR)</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="akordion__isi">
+            <span class="kategori">A01:2021 · Broken Access Control</span>
+            <p>Endpoint berkas hanya memeriksa nomor id, bukan siapa yang meminta.</p>
+            <dl class="rinci">
+              <div><dt>Dampak</dt><dd>Pengguna lain dapat mengunduh dokumen yang bukan miliknya.</dd></div>
+              <div><dt>Mitigasi</dt><dd>Periksa kepemilikan objek di sisi server pada setiap permintaan.</dd></div>
+            </dl>
+            <a href="/tantangan/03-dokumen-idor" class="tombol tombol--utama tombol--kecil">Coba tantangan</a>
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="tag">A03</span>
+            <span>Pencarian yang memantulkan skrip (Reflected XSS)</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="akordion__isi">
+            <span class="kategori">A03:2021 · Injection</span>
+            <p>Kata kunci pencarian ditampilkan kembali ke halaman tanpa di-encode.</p>
+            <dl class="rinci">
+              <div><dt>Dampak</dt><dd>Skrip penyerang berjalan di peramban korban: token sesi bisa dicuri atau tindakan dipalsukan.</dd></div>
+              <div><dt>Mitigasi</dt><dd>Encode keluaran sesuai konteks, misalnya <code>htmlspecialchars</code> dengan <code>ENT_QUOTES | ENT_SUBSTITUTE</code>, dan terapkan CSP.</dd></div>
+            </dl>
+            <a href="/tantangan/02-pencarian-pantul-xss" class="tombol tombol--utama tombol--kecil">Coba tantangan</a>
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="tag">A05</span>
+            <span>Berkas cadangan yang tertinggal</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="akordion__isi">
+            <span class="kategori">A05:2021 · Security Misconfiguration</span>
+            <p>Berkas <code>.bak</code>, <code>.old</code>, dan <code>.orig</code> di document root disajikan sebagai teks biasa.</p>
+            <dl class="rinci">
+              <div><dt>Dampak</dt><dd>Kredensial basis data dan kunci API terbaca oleh siapa saja.</dd></div>
+              <div><dt>Mitigasi</dt><dd>Simpan konfigurasi di luar web root dan tolak ekstensi cadangan di peladen web.</dd></div>
+            </dl>
+            <a href="/tantangan/01-berkas-cadangan-terlupa" class="tombol tombol--utama tombol--kecil">Coba tantangan</a>
+          </div>
+        </details>
+
+        <details>
+          <summary>
+            <span class="tag">A02</span>
+            <span>Kata sandi disimpan dengan hash lemah</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="akordion__isi">
+            <span class="kategori">A02:2021 · Cryptographic Failures</span>
+            <p>Kata sandi di-hash dengan MD5 atau SHA-1 tanpa salt.</p>
+            <dl class="rinci">
+              <div><dt>Dampak</dt><dd>Bila basis data bocor, kata sandi dapat dibongkar dalam hitungan detik dengan rainbow table.</dd></div>
+              <div><dt>Mitigasi</dt><dd>Gunakan fungsi hash adaptif seperti bcrypt (<code>password_hash</code>) atau Argon2id.</dd></div>
+            </dl>
+            <a href="/tantangan/07-kata-sandi-tersimpan-lemah" class="tombol tombol--utama tombol--kecil">Coba tantangan</a>
+          </div>
+        </details>
+      </div>
+
+      <p class="bagian__kaki" data-reveal>
+        <a href="/tantangan" class="tautan" data-open-auth-modal="mahasiswa">Lihat semua tantangan
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================ FAQ ============================ -->
+  <section class="bagian" id="faq">
+    <div class="wadah">
+      <div class="kepala" data-reveal>
+        <span class="label">Tanya jawab</span>
+        <h2>Pertanyaan yang sering diajukan</h2>
+      </div>
+
+      <div class="akordion akordion--faq" data-reveal>
+        <details open>
+          <summary><span>Apa bedanya Kancil dengan platform CTF biasa?</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="akordion__isi">CTF biasa berhenti saat flag ditemukan. Kancil menuntut siklus penuh dari menyerang sampai bertahan: setelah menemukan celah, mahasiswa menganalisis kode sumber, menulis patch, dan membuktikan perbaikannya lolos pengujian otomatis di sandbox.</div>
+        </details>
+        <details>
+          <summary><span>Aman atau tidak melakukan simulasi serangan di jaringan kampus?</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="akordion__isi">Platform dirancang dengan dua simpul terpisah: simpul web dan simpul lab. Setiap bilik berjalan di kontainer dengan runtime gVisor (runsc), firewall yang memblokir akses internet keluar, dan filesystem baca-saja. Latihan hanya boleh dilakukan terhadap target yang disediakan Kancil.</div>
+        </details>
+        <details>
+          <summary><span>Bagaimana Pemandu AI membantu tanpa memberi kunci jawaban?</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="akordion__isi">Pemandu membimbing secara sokratik dalam tiga tingkat: pemahaman konsep, petunjuk arah, lalu langkah teknis. Flag dan kunci jawaban tidak pernah dimasukkan ke prompt model, dan keluaran difilter secara otomatis untuk menahan respons terlarang.</div>
+        </details>
+        <details>
+          <summary><span>Bagaimana skor dan pengurangan karena petunjuk dihitung?</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="akordion__isi">Skor akhir <code>S = P × (1 − d_hint) + A</code>. P adalah poin eksploitasi dasar, d_hint adalah pengurangan karena petunjuk (10% untuk petunjuk 1, 25% untuk petunjuk 2, 40% untuk petunjuk 3), dan A adalah poin tambahan bila verifikasi patch lolos.</div>
+        </details>
+        <details>
+          <summary><span>Siapa yang boleh mendaftar?</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="akordion__isi">Mahasiswa dan pengajar di perguruan tinggi. Akun mahasiswa memerlukan email kampus yang terverifikasi dan token kelas dari dosen pengampu mata kuliah keamanan siber.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ AJAKAN ============================ -->
+  <section class="bagian bagian--alt">
+    <div class="wadah">
+      <div class="ajakan" data-reveal>
+        <div>
+          <h2>Mulai praktikum keamanan siber.</h2>
+          <p>Daftar dengan token kelas dari dosen Anda, atau masuk untuk melanjutkan sesi di bilik.</p>
+        </div>
+        <div class="ajakan__aksi">
+          <a href="/daftar" class="tombol tombol--utama">Daftar dengan token kelas</a>
+          <a href="/masuk" class="tombol tombol--pinggir" data-open-auth-modal="mahasiswa">Masuk</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============================ KAKI ============================ -->
+<footer class="kaki">
+  <div class="wadah">
+    <div class="kaki__grid">
+      <div>
+        <a href="/" class="merek" aria-label="Kancil Lab, beranda">
+          <span class="merek__tanda" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span class="merek__nama">kancil</span>
+          <span class="merek__lab">lab</span>
+        </a>
+        <p class="kaki__ket">Laboratorium virtual keamanan siber berbahasa Indonesia. Proyek riset tugas akhir.</p>
+      </div>
+      <nav aria-label="Platform">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="/">Profil</a></li>
+          <li><a href="/belajar">Belajar dan kurikulum</a></li>
+          <li><a href="/tantangan" data-open-auth-modal="mahasiswa">Katalog tantangan</a></li>
+          <li><a href="/placement-quiz" data-open-auth-modal="mahasiswa">Placement quiz</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Panduan dan kebijakan">
+        <h3>Panduan</h3>
+        <ul>
+          <li><a href="/aturan-main" data-open-auth-modal="mahasiswa">Aturan main dan integritas</a></li>
+          <li><a href="/aturan-main" data-open-auth-modal="mahasiswa">Persetujuan penelitian</a></li>
+          <li><a href="/banding" data-open-auth-modal="mahasiswa">Prosedur banding akun</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Akses">
+        <h3>Akses</h3>
+        <ul>
+          <li><a href="/masuk" data-open-auth-modal="mahasiswa">Masuk</a></li>
+          <li><a href="/daftar">Daftar akun baru</a></li>
+          <li><a href="/dosen/masuk">Portal dosen dan mentor</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="kaki__bawah">
+      <span>© 2026 Laboratorium Keamanan Siber Kampus</span>
+      <span>Tantangan mengacu pada OWASP Top 10 (2021)</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Tema: kunci localStorage "color-scheme" sama dengan versi lama. */
+  function sistem() { return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+  function aktif()  { return root.getAttribute('data-theme') || sistem(); }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-testid="theme-toggle"]')) return;
+    var target = aktif() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', target);
+    try { localStorage.setItem('color-scheme', target); } catch (err) {}
+  });
+
+  /* Muncul saat terlihat, sekali saja. */
+  var items = document.querySelectorAll('[data-reveal]');
+  if (reduce || !('IntersectionObserver' in window)) {
+    items.forEach(function (el) { el.classList.add('is-in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-in');
+        io.unobserve(en.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>

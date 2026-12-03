@@ -1,0 +1,198 @@
+/* Layar Perbaiki. Memakai gaya Lab (lab.css) dan token dari globals.css: tanpa gradasi, blur, atau bayangan. */
+.pb-utama {
+  flex: 1;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 12px 16px;
+  align-content: start;
+  box-sizing: border-box;
+}
+.pb-aksi {
+  grid-column: 1 / -1;
+}
+.pb-kepala-zona {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pb-nama-berkas {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+.pb-berkas {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pb-berkas label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.pb-berkas select {
+  min-height: 44px;
+  padding: 6px 10px;
+  font: 14px var(--font-mono);
+  color: var(--tinta);
+  background: var(--kertas);
+  border: 1px solid var(--tinta-2);
+  border-radius: 4px;
+}
+
+/* Editor: nomor baris dan kolom teks memakai tinggi baris yang sama supaya sejajar. */
+.pb-editor {
+  flex: 1;
+  min-height: 260px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  border: 1px solid var(--tinta-2);
+  border-radius: 4px;
+  background: var(--kertas);
+  overflow: hidden;
+}
+.pb-nomor,
+.pb-teks {
+  margin: 0;
+  padding: 8px 0;
+  font: 14px/21px var(--font-mono);
+  tab-size: 4;
+}
+.pb-nomor {
+  padding: 8px 10px;
+  text-align: right;
+  color: var(--tinta-2);
+  background: var(--kertas-3);
+  border-right: 1px solid var(--garis);
+  overflow: hidden;
+  user-select: none;
+}
+.pb-teks {
+  padding: 8px 12px;
+  color: var(--tinta);
+  background: var(--kertas);
+  border: 0;
+  resize: none;
+  white-space: pre;
+  overflow: auto;
+  min-width: 0;
+}
+.pb-teks:focus-visible {
+  outline: 2px solid var(--aksen);
+  outline-offset: -2px;
+}
+
+.pb-diff {
+  flex: 1;
+  min-height: 80px;
+  margin: 0;
+  padding: 8px 12px;
+  font: 13px/20px var(--font-mono);
+  background: var(--kertas);
+  border: 1px solid var(--garis);
+  border-radius: 4px;
+  overflow: auto;
+  white-space: pre;
+  tab-size: 4;
+}
+.pb-diff span {
+  display: block;
+}
+.pb-diff .pb-tambah {
+  background: color-mix(in srgb, var(--lumut) 18%, transparent);
+}
+.pb-diff .pb-hapus {
+  background: color-mix(in srgb, var(--aksen) 14%, transparent);
+}
+.pb-diff .pb-hunk {
+  color: var(--tinta-2);
+}
+.pb-diff:focus-visible {
+  outline: 2px solid var(--aksen);
+}
+
+.pb-uji {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pb-uji li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 8px 12px;
+  border: 1px solid var(--garis);
+  border-radius: 4px;
+  background: var(--kertas);
+}
+.pb-uji li[data-hasil="lulus"] {
+  border-left: 3px solid var(--lumut);
+}
+.pb-uji li[data-hasil="gagal"] {
+  border-left: 3px solid var(--aksen);
+}
+.pb-poin {
+  margin: 0;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+/* Desktop: tinggi halaman = tinggi layar. Kode di kiri, Perubahan dan Hasil di kanan, tiap zona menggulir sendiri. */
+@media (min-width: 901px) {
+  .pb-halaman {
+    height: 100vh;
+  }
+  .pb-utama {
+    min-height: 0;
+    grid-template-areas: "judul judul" "kode perubahan" "kode hasil" "aksi aksi";
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .pb-utama .lab-judul {
+    grid-area: judul;
+  }
+  .pb-kode {
+    grid-area: kode;
+  }
+  .pb-perubahan {
+    grid-area: perubahan;
+  }
+  .pb-hasil {
+    grid-area: hasil;
+  }
+  .pb-aksi {
+    grid-area: aksi;
+  }
+  .pb-utama .lab-zona {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+/* Layar sempit: tiga blok berurutan, tombol utama menempel di dasar layar. */
+@media (max-width: 900px) {
+  .pb-utama {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 8px;
+  }
+  .pb-editor {
+    min-height: 300px;
+    max-height: 60vh;
+  }
+  .pb-aksi {
+    position: sticky;
+    bottom: 0;
+    padding: 8px 0;
+    background: var(--kertas);
+    border-top: 1px solid var(--garis);
+  }
+}

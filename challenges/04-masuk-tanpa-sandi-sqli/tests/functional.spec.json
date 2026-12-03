@@ -1,0 +1,16 @@
+{
+  "testName": "Uji Fungsionalitas Login Pengguna Sah",
+  "entrypoint": "src/login.php",
+  "request": {
+    "method": "POST",
+    "body": {
+      "username": "mahasiswa",
+      "password": "mhsPass2026"
+    }
+  },
+  "assertions": {
+    "type": "functional_preservation",
+    "requiredStatus": 200,
+    "requiredPatterns": ["Autentikasi berhasil: Selamat datang, mahasiswa"]
+  }
+}

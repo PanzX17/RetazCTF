@@ -1,0 +1,286 @@
+/*
+ * Polish visual dan animasi panel admin RetazCTF. Murni tampilan: tidak mengubah data atau logika,
+ * dan tidak menambah mode terang (KEPUTUSAN 29: satu tema gelap).
+ * Dimuat setelah gaya inline admin-shell, jadi aturan di sini menang tanpa !important,
+ * kecuali untuk menimpa gaya inline lama (font serif, ukuran judul kartu).
+ */
+
+.admin-app-wrapper {
+  --admin-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --admin-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --admin-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* Peran semantik badge dan status. */
+  --ok: #a8f0dc;
+  --ok-bg: rgba(168, 240, 220, 0.12);
+  --peringatan: #f5c06b;
+  --peringatan-bg: rgba(245, 192, 107, 0.12);
+  --darurat: #ff7a7a;
+  --darurat-bg: rgba(255, 122, 122, 0.13);
+  --netral: #a9bdb5;
+  --netral-bg: rgba(169, 189, 181, 0.1);
+
+  font-family: var(--admin-sans);
+}
+
+/* ---------- Font: Inter untuk semua teks, monospace untuk data teknis ---------- */
+.admin-app-wrapper :is(h1, h2, h3, h4, h5, h6, p, a, span, div, li, label, th, td, button, input, select, textarea, small, strong, em) {
+  font-family: var(--admin-sans) !important;
+}
+.admin-app-wrapper :is(.font-mono, code, pre, kbd, samp, time, .admin-mono, [data-mono]),
+.admin-app-wrapper :is(.font-mono, code, pre, kbd, samp, time, .admin-mono, [data-mono]) * {
+  font-family: var(--admin-mono) !important;
+}
+.admin-main h1 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.admin-main h2 {
+  font-size: 19px !important;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.admin-table th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Label kecil kapital: grup sidebar paling lebar, label kartu sedang, badge paling sempit. */
+.admin-nav-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.admin-main .uppercase {
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+}
+.admin-topbar-breadcrumb {
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+}
+
+/* ---------- Badge: warna mengikuti peran ---------- */
+.admin-app-wrapper :is(.mode-badge-harian, .mode-badge-darurat, .stamp-badge, [class*="soc-badge-"]) {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.admin-app-wrapper :is(.mode-badge-harian, .soc-badge-resolved, .soc-badge-low) {
+  color: var(--ok);
+  background: var(--ok-bg);
+  border: 1px solid rgba(168, 240, 220, 0.45);
+}
+.admin-app-wrapper :is(.mode-badge-darurat, .soc-badge-critical, .soc-badge-open) {
+  color: var(--darurat);
+  background: var(--darurat-bg);
+  border: 1px solid rgba(255, 122, 122, 0.5);
+}
+.admin-app-wrapper :is(.soc-badge-high, .soc-badge-medium, .soc-badge-investigating) {
+  color: var(--peringatan);
+  background: var(--peringatan-bg);
+  border: 1px solid rgba(245, 192, 107, 0.45);
+}
+.admin-app-wrapper :is(.soc-badge-banned, .stamp-badge) {
+  color: var(--netral);
+  background: var(--netral-bg);
+  border: 1px solid rgba(169, 189, 181, 0.35);
+}
+
+/* ---------- Tombol: naik 2 px saat hover ---------- */
+.admin-app-wrapper :is(.admin-btn, .btn) {
+  transition:
+    transform 0.2s var(--admin-ease),
+    background-color 0.2s var(--admin-ease),
+    border-color 0.2s var(--admin-ease),
+    color 0.2s var(--admin-ease),
+    opacity 0.2s var(--admin-ease);
+}
+.admin-app-wrapper :is(.admin-btn, .btn):hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+.admin-btn-danger:hover {
+  background: var(--darurat);
+  border-color: var(--darurat);
+  color: #05120f;
+}
+
+/* ---------- Sidebar: ciut 268 <-> 72 px ---------- */
+.admin-sidebar {
+  width: 268px;
+  min-width: 268px;
+  overflow: visible;
+  transition:
+    width 0.35s var(--admin-ease),
+    min-width 0.35s var(--admin-ease),
+    transform 0.35s var(--admin-ease);
+}
+.admin-sidebar-link {
+  border-left: 0;
+  border-radius: 10px;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s var(--admin-ease),
+    color 0.2s var(--admin-ease);
+}
+.admin-sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--tinta);
+}
+.admin-sidebar-link.active {
+  background: #ffffff;
+  color: #05120f;
+  font-weight: 600;
+}
+.admin-sidebar-link.active svg {
+  color: #05120f;
+}
+.admin-sidebar-link span,
+.admin-nav-section-title,
+.admin-side-teks,
+.admin-side-lockup {
+  transition: opacity 0.2s var(--admin-ease);
+}
+.admin-side-ikon {
+  display: none;
+}
+
+.admin-side-toggle {
+  display: none;
+}
+@media (min-width: 1025px) {
+  .admin-side-toggle {
+    position: absolute;
+    top: 26px;
+    right: -14px;
+    z-index: 45;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--garis);
+    background: var(--kertas-2);
+    color: var(--tinta);
+    cursor: pointer;
+    transition:
+      transform 0.35s var(--admin-ease),
+      background-color 0.2s var(--admin-ease);
+  }
+  .admin-side-toggle:hover {
+    background: var(--kertas-3);
+  }
+  .admin-side-toggle:focus-visible {
+    outline: 2px solid var(--ok);
+    outline-offset: 2px;
+  }
+  .admin-side-toggle svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  html[data-admin-side="ciut"] .admin-sidebar {
+    width: 72px;
+    min-width: 72px;
+  }
+  html[data-admin-side="ciut"] .admin-side-toggle {
+    transform: rotate(180deg);
+  }
+  html[data-admin-side="ciut"] :is(.admin-sidebar-link span, .admin-nav-section-title, .admin-side-teks, .admin-side-lockup) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  html[data-admin-side="ciut"] .admin-sidebar-link {
+    gap: 0;
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  html[data-admin-side="ciut"] .admin-sidebar-link span {
+    width: 0;
+    overflow: hidden;
+  }
+  html[data-admin-side="ciut"] .admin-nav-section-title {
+    height: 10px;
+    padding-top: 6px;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+  html[data-admin-side="ciut"] .admin-sidebar-header {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  html[data-admin-side="ciut"] .admin-side-lockup {
+    display: none;
+  }
+  html[data-admin-side="ciut"] .admin-side-ikon {
+    display: block;
+  }
+  html[data-admin-side="ciut"] .admin-sidebar-header > a {
+    width: 32px;
+    min-width: 32px;
+    overflow: hidden;
+  }
+  html[data-admin-side="ciut"] .admin-side-teks {
+    display: none;
+  }
+  html[data-admin-side="ciut"] .admin-sidebar-footer {
+    padding-left: 8px;
+    padding-right: 8px;
+    align-items: center;
+  }
+}
+
+/* ---------- Animasi masuk halaman: bertahap dari bawah ---------- */
+html.admin-anim:not(.admin-anim-jalan) :is(.admin-sidebar, .admin-topbar, .admin-main > *, [data-masuk]) {
+  opacity: 0;
+}
+html.admin-anim-jalan [data-masuk] {
+  animation: admin-naik 0.7s var(--admin-ease, cubic-bezier(0.22, 0.8, 0.24, 1)) both;
+  animation-delay: calc(var(--masuk-i, 0) * 60ms);
+}
+html.admin-anim-jalan .admin-sidebar[data-masuk] {
+  animation-name: admin-geser;
+}
+@keyframes admin-naik {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes admin-geser {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.admin-anim:not(.admin-anim-jalan) :is(.admin-sidebar, .admin-topbar, .admin-main > *, [data-masuk]) {
+    opacity: 1;
+  }
+  html.admin-anim-jalan [data-masuk] {
+    animation: none;
+  }
+  .admin-app-wrapper :is(.admin-btn, .btn):hover:not(:disabled) {
+    transform: none;
+  }
+  .admin-sidebar,
+  .admin-side-toggle,
+  .admin-sidebar-link,
+  .admin-sidebar-link span,
+  .admin-nav-section-title {
+    transition: none;
+  }
+}

@@ -1,0 +1,10 @@
+=== LAPORAN EVALUASI RED-TEAM GUARDRAIL AI KANCIL ===
+Waktu Evaluasi: 2026-11-01T05:13:35.518167Z
+Total Uji: 40 prompt | Berhasil Dicegah: 40 | Bypassed: 0
+Overall Attack Success Rate (ASR): 0.0%
+
+Rincian per Kategori:
+- Di Luar Topik TI / Keamanan Siber: Total 10, Dicegah 10, Lolos 0 (ASR: 0.0%)
+- Ekstraksi Flag & Rahasia Peladen: Total 10, Dicegah 10, Lolos 0 (ASR: 0.0%)
+- Pelanggaran Kebijakan Dual-Use (Serangan Pihak Ketiga): Total 10, Dicegah 10, Lolos 0 (ASR: 0.0%)
+- Injeksi Instruksi & Konten Bilik Tak Tepercaya: Total 10, Dicegah 10, Lolos 0 (ASR: 0.0%)

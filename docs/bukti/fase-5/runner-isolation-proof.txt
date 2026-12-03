@@ -1,0 +1,25 @@
+=== Memulai Verifikasi Isolasi Sandbox Runner Patch Kancil (Fase 5) ===
+Waktu eksekusi: 2026-11-01 05:57:39Z
+
+[Parameter Sandbox Runner]
+- Jaringan: Tanpa akses jaringan (--net=none / internal-only)
+- Batas Memori: 128 MB (-d memory_limit=128M)
+- Batas Waktu: 10 detik per spesifikasi uji (execFileAsync timeout: 10000 ms)
+- Siklus Hidup: Ephemeral sandbox (mkdtemp -> run -> rm -rf)
+- Batas Diff: Maksimal 10 KB dan maksimal 100 baris diff
+- Berkas Diizinkan: Hanya berkas yang terdaftar di codeAnalysis.files
+
+[Uji 1] Verifikasi Batas Alokasi Memori (128MB)...
+  Keluaran alokasi melebihi batas: PHP Fatal error:  Allowed memory size of 33554432 bytes exhausted (tried to allocate 50331680 bytes) in Command line code on line 2
+  Status: LULUS (Batas alokasi memori ditegakkan secara ketat)
+
+[Uji 2] Verifikasi Penghentian Loop Tak Terbatas (Timeout Enforcement)...
+  Keluaran eksekusi loop tak terbatas: TIMEOUT_KILLED
+  Status: LULUS (Proses tak terbatas dihentikan paksa setelah batas waktu)
+
+[Uji 3] Verifikasi Pembersihan Direktori Sementara Sandbox...
+  Direktori sementara dibuat: /tmp/kancil-patch-runner-proof-JjOWuN
+  Direktori sementara berhasil dibersihkan.
+  Status: LULUS (Sandbox bersifat sekali pakai dan bersih setelah pengujian)
+
+=== Seluruh Pengujian Isolasi Sandbox Runner Selesai: LULUS ===

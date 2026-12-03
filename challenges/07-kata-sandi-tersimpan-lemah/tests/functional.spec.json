@@ -1,0 +1,17 @@
+{
+  "testName": "Uji Fungsionalitas Registrasi Akun",
+  "entrypoint": "src/auth.php",
+  "request": {
+    "method": "POST",
+    "body": {
+      "action": "register",
+      "username": "mahasiswa_baru",
+      "password": "PasswordValid2026!"
+    }
+  },
+  "assertions": {
+    "type": "functional_preservation",
+    "requiredStatus": 201,
+    "requiredPatterns": ["Registrasi akun berhasil"]
+  }
+}

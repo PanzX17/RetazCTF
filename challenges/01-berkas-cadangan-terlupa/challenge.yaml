@@ -1,0 +1,98 @@
+id: "01-berkas-cadangan-terlupa"
+version: "1.0.0"
+title: "Berkas Cadangan Konfigurasi yang Terlupa"
+summary: "Menemukan berkas salinan cadangan (.bak) di direktori web publik yang tidak sengaja menyajikan isi konfigurasi rahasia dalam teks biasa."
+description: |
+  Tim pengembang portal inventaris laboratorium baru saja melakukan pembaruan konfigurasi basis data secara manual di peladen. Sebelum menyunting berkas konfigurasi utama, administrator membuat salinan cadangan di direktori yang sama agar mudah dipulihkan bila terjadi kesalahan.
+
+  Sayangnya, peladen web hanya mengeksekusi berkas berekstensi `.php`, sedangkan berkas dengan ekstensi cadangan disajikan langsung sebagai teks biasa kepada siapa saja yang meminta URL-nya.
+
+  Tugas Anda:
+  1. Amati struktur halaman dan petunjuk penamaan berkas konfigurasi pada aplikasi inventaris.
+  2. Temukan berkas cadangan konfigurasi yang tertinggal di direktori publik.
+  3. Ambil flag dari konstanta rahasia di dalam berkas tersebut dan kirimkan pada formulir penilaian.
+owaspCategory: "A05:2021 - Security Misconfiguration"
+skillLevel: "Dasar"
+learningObjectives:
+  - code: "CPL-KK02"
+    description: "Mahasiswa mampu mengidentifikasi kesalahan konfigurasi peladen web yang mengekspos berkas cadangan atau artefak pengembangan."
+  - code: "CPL-KK05"
+    description: "Mahasiswa mampu mengamankan konfigurasi peladen web dan memisahkan berkas konfigurasi dari direktori publik (document root)."
+prerequisites:
+  - slug: "dasar-http"
+    title: "Dasar Protokol HTTP dan Struktur Direktori Web"
+    summary: "Memahami bagaimana peladen web memetakan path URL ke sistem berkas dan perbedaan berkas yang dieksekusi versus berkas statis."
+  - slug: "dasar-linux"
+    title: "Manajemen Berkas dan Izin Akses di Linux"
+    summary: "Mengenal konvensi berkas cadangan (.bak, .old, ~) dan pengaturan hak akses direktori web."
+image:
+  repository: "registry.kancil.local/challenges/01-berkas-cadangan-terlupa"
+  tag: "1.0.0"
+  digest: "sha256:1111111111111111111111111111111111111111111111111111111111110101"
+resources:
+  memoryMb: 256
+  cpuCores: 0.5
+  pidsLimit: 64
+  ttlMinutes: 60
+  readOnlyRootfs: true
+flag:
+  type: "dynamic_hmac"
+  prefix: "KANCIL"
+  # Berkas yang disuntikkan orchestrator ke bilik ini saja. {{flag}} diganti flag bilik.
+  # Berkas masuk ke volume /var/www/kancil; router.php menyajikannya di /config.php.bak.
+  files:
+    - path: "/var/www/kancil/config.php.bak"
+      content: |
+        <?php
+        // Berkas cadangan otomatis sebelum pemeliharaan sistem
+        define('DB_HOST', 'localhost');
+        define('DB_USER', 'inventory_user');
+        define('DB_PASS', 'p4ssw0rd_inv_2026');
+        define('KANCIL_APP_SECRET', '{{flag}}');
+hints:
+  - level: 1
+    tier: "konsep"
+    text: "Ketika berkas PHP disalin dengan ekstensi lain seperti .bak atau .old di dalam document root, peladen web tidak lagi memprosesnya lewat interpreter PHP melainkan mengirim isi mentahnya."
+  - level: 2
+    tier: "arah"
+    text: "Perhatikan pesan komentar atau catatan versi pada halaman utama yang menyebut berkas config.php baru saja dicadangkan sebelum pemeliharaan."
+  - level: 3
+    tier: "langkah"
+    text: "Akses URL /config.php.bak pada bilik sasaran untuk mengunduh isi sumber konfigurasi dan membaca nilai variabel KANCIL_APP_SECRET yang berisi flag."
+codeAnalysis:
+  files:
+    - path: "src/nginx-site.conf"
+      language: "nginx"
+      vulnerableLines: [14, 15]
+  exploitTestPath: "tests/exploit.spec.txt"
+  functionalTestPath: "tests/functional.spec.txt"
+referenceSolution:
+  summary: "Berkas /config.php.bak berada di dalam document root publik dan tidak diblokir oleh aturan lokasi peladen web, sehingga kode sumber PHP beserta rahasia di dalamnya dapat diunduh langsung."
+  reproductionSteps:
+    - "Akses halaman utama aplikasi inventaris dan amati rujukan pemeliharaan berkas konfigurasi."
+    - "Kirim permintaan HTTP GET ke /config.php.bak."
+    - "Salin flag dari konstanta KANCIL_APP_SECRET di dalam respons teks."
+  patchSummary: "Hapus berkas cadangan dari direktori publik, pindahkan berkas konfigurasi ke luar document root, dan tambahkan aturan blokir untuk ekstensi .bak/.old/.swp pada konfigurasi Nginx."
+
+# DRAF TINJAUAN: Kartu Serangan dan animasi di bawah ditulis oleh Claude Code (P4, sub-tahap 4).
+# Isinya konsep serangan saja, tanpa flag, jawaban, atau payload. Perlu ditinjau pemilik atau dosen sebelum dipakai mahasiswa.
+kartu_serangan:
+  target: "Portal inventaris laboratorium."
+  celah: "Salinan cadangan berkas konfigurasi tertinggal di direktori web publik dan disajikan sebagai teks biasa."
+  cara_kerja: "Peladen hanya menjalankan berkas berekstensi tertentu. Berkas dengan ekstensi lain dikirim apa adanya kepada siapa saja yang meminta alamatnya, dan nama berkas cadangan umumnya mudah ditebak dari pola penamaan yang lazim."
+  keuntungan:
+    motif: [data, akses]
+    uraian: "Rahasia aplikasi di dalam konfigurasi, misalnya kredensial basis data atau kunci internal, yang bisa dipakai untuk mengambil alih layanan."
+  pertahanan: "Jangan menyimpan salinan di direktori publik, letakkan konfigurasi di luar document root, dan blokir ekstensi cadangan pada konfigurasi peladen."
+animasi:
+  pelaku: ["administrator", "peladen web", "penyerang"]
+  langkah:
+    - dari: "administrator"
+      ke: "peladen web"
+      teks: "Administrator menyalin berkas konfigurasi menjadi salinan cadangan di folder web yang sama sebelum menyuntingnya."
+    - dari: "penyerang"
+      ke: "peladen web"
+      teks: "Penyerang menebak nama berkas salinan dari pola penamaan yang lazim, lalu memintanya lewat alamat web."
+    - dari: "peladen web"
+      ke: "penyerang"
+      teks: "Peladen tidak menjalankan berkas berekstensi cadangan, jadi isinya dikirim sebagai teks lengkap dengan rahasia konfigurasi."

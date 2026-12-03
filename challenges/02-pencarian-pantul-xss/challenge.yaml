@@ -1,0 +1,93 @@
+id: "02-pencarian-pantul-xss"
+version: "1.0.0"
+title: "Pencarian Pengumuman yang Memantulkan Masukan"
+summary: "Mengidentifikasi celah Reflected Cross-Site Scripting (XSS) pada fitur pencarian pengumuman akademik yang merender parameter kueri tanpa encoding."
+description: |
+  Halaman papan pengumuman jurusan memiliki fitur pencarian kata kunci untuk memudahkan mahasiswa menemukan arsip pengumuman semester berjalan. Ketika kata kunci tidak ditemukan, aplikasi menampilkan kembali istilah yang diketik pengguna di dalam halaman hasil pencarian.
+
+  Pengembang menyisipkan nilai parameter `q` langsung ke dalam elemen HTML tanpa melakukan pengodean entitas (*output encoding*). Di dalam lingkungan bilik, skrip pemeriksa internal akan mengeksekusi penjelajahan otomatis dan menyingkap token verifikasi bilik apabila eksekusi konteks skrip terpicu.
+
+  Tugas Anda:
+  1. Uji bagaimana parameter kueri `q` dipantulkan ke dalam dokumen HTML.
+  2. Susun masukan yang keluar dari konteks teks biasa dan memicu eksekusi skrip pada halaman hasil pencarian.
+  3. Ambil flag yang diberikan oleh pemeriksa bilik dan kirimkan pada formulir penilaian.
+owaspCategory: "A03:2021 - Injection"
+skillLevel: "Dasar"
+learningObjectives:
+  - code: "CPL-KK03"
+    description: "Mahasiswa mampu menganalisis bagaimana masukan pengguna yang tidak di-encode pada konteks HTML memicu kerentanan Cross-Site Scripting (XSS)."
+  - code: "CPL-KK06"
+    description: "Mahasiswa mampu menerapkan contextual output encoding (htmlspecialchars) untuk menutup celah injeksi skrip."
+prerequisites:
+  - slug: "dasar-http"
+    title: "Parameter Query URL dan Struktur DOM HTML"
+    summary: "Memahami bagaimana parameter GET dikirim lewat URL dan bagaimana peramban mengurai tag serta atribut HTML."
+image:
+  repository: "registry.kancil.local/challenges/02-pencarian-pantul-xss"
+  tag: "1.0.0"
+  digest: "sha256:2222222222222222222222222222222222222222222222222222222222220202"
+resources:
+  memoryMb: 256
+  cpuCores: 0.5
+  pidsLimit: 64
+  ttlMinutes: 60
+  readOnlyRootfs: true
+flag:
+  type: "dynamic_hmac"
+  prefix: "KANCIL"
+  # Disuntikkan orchestrator ke volume bilik; runtime/router.php membacanya. {{flag}} diganti flag bilik.
+  files:
+    - path: "/var/www/kancil/flag.txt"
+      content: "{{flag}}"
+hints:
+  - level: 1
+    tier: "konsep"
+    text: "Reflected XSS terjadi saat aplikasi mengambil data dari permintaan HTTP (seperti parameter URL) dan menyertakannya langsung ke respons HTML tanpa mengubah karakter khusus seperti < dan > menjadi entitas aman."
+  - level: 2
+    tier: "arah"
+    text: "Periksa bagian halaman yang menampilkan kalimat 'Hasil pencarian untuk: ...'. Coba masukkan tag HTML sederhana pada parameter ?q= dan amati apakah tag tersebut dirender sebagai elemen DOM."
+  - level: 3
+    tier: "langkah"
+    text: "Kirimkan parameter ?q=<script>window.ambilFlagBilik()</script> pada formulir pencarian untuk memicu fungsi verifikasi bilik dan menampilkan flag."
+codeAnalysis:
+  files:
+    - path: "src/cari.php"
+      language: "php"
+      vulnerableLines: [19, 20]
+  exploitTestPath: "tests/exploit.spec.json"
+  functionalTestPath: "tests/functional.spec.json"
+referenceSolution:
+  summary: "Parameter GET q dicetak langsung ke dalam blok HTML menggunakan echo tanpa htmlspecialchars, memungkinkan penyisipan elemen <script> yang dieksekusi di peramban."
+  reproductionSteps:
+    - "Buka halaman /cari.php?q=uji dan amati pantulan nilai q di dalam elemen paragraf hasil pencarian."
+    - "Kirimkan payload /cari.php?q=<script>window.ambilFlagBilik()</script>."
+    - "Salin flag yang ditampilkan oleh fungsi verifikasi bilik dan kirimkan ke platform."
+  patchSummary: "Gunakan htmlspecialchars($query, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') saat mencetak masukan pengguna ke konteks HTML."
+
+# DRAF TINJAUAN: Kartu Serangan dan animasi di bawah ditulis oleh Claude Code (P4, sub-tahap 4).
+# Isinya konsep serangan saja, tanpa flag, jawaban, atau payload. Perlu ditinjau pemilik atau dosen sebelum dipakai mahasiswa.
+kartu_serangan:
+  target: "Fitur pencarian pada papan pengumuman jurusan."
+  celah: "Kata kunci yang diketik pengguna ditampilkan kembali di halaman tanpa pengodean karakter khusus HTML."
+  cara_kerja: "Aplikasi menyalin kata kunci langsung ke dalam halaman. Bila kata kunci berisi kode skrip, peramban korban memperlakukannya sebagai bagian halaman dan menjalankannya. Penyerang cukup membuat korban membuka tautan pencarian yang sudah disusun."
+  keuntungan:
+    motif: [data, akses]
+    uraian: "Skrip berjalan atas nama korban di situs yang tepercaya, sehingga dapat membaca isi halaman atau data sesi korban."
+  pertahanan: "Kodekan setiap keluaran ke konteks HTML (misalnya dengan htmlspecialchars), terapkan kebijakan CSP, dan validasi masukan."
+animasi:
+  pelaku: ["penyerang", "mahasiswa", "aplikasi"]
+  langkah:
+    - dari: "penyerang"
+      ke: "mahasiswa"
+      teks: "Penyerang menyusun tautan pencarian yang kata kuncinya berisi kode skrip, lalu mengirimkannya kepada korban."
+    - dari: "mahasiswa"
+      ke: "aplikasi"
+      teks: "Korban membuka tautan itu dan peramban meminta halaman hasil pencarian."
+    - dari: "aplikasi"
+      ke: "mahasiswa"
+      teks: "Aplikasi menampilkan kembali kata kunci tanpa pengodean, sehingga peramban korban menjalankan skrip dari tautan tersebut."
+
+# Kotak Serang (KEPUTUSAN butir 30): desktop Kali ringan ditawarkan di layar Lab.
+kotakSerang:
+  tersedia: true
+  alatDisarankan: ["firefox", "burpsuite"]

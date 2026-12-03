@@ -1,0 +1,9 @@
+--- a/src/login.php
++++ b/src/login.php
+@@ -67,4 +67,4 @@
+ // Baris 68: Celah SQL Injection - Menggabungkan string masukan langsung tanpa prepared statement
+-$sql = "SELECT id, username, role FROM users WHERE username = '{$username}' AND password = '{$password}'";
+-$stmt = $pdo->query($sql);
++$stmt = $pdo->prepare('SELECT id, username, role FROM users WHERE username = :u AND password = :p');
++$stmt->execute(['u' => $username, 'p' => $password]);
+  $user = $stmt ? $stmt->fetch() : null;

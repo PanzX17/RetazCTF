@@ -1,0 +1,32 @@
+{
+  "name": "@kancil/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "/usr/bin/php8.4 artisan serve --host=127.0.0.1 --port=3000",
+    "build": "/usr/bin/php8.4 artisan route:cache && /usr/bin/php8.4 artisan view:cache && /usr/bin/php8.4 artisan route:clear && /usr/bin/php8.4 artisan view:clear",
+    "start": "/usr/bin/php8.4 artisan serve --host=127.0.0.1 --port=3000",
+    "test": "/usr/bin/php8.4 artisan test && vitest run",
+    "test:e2e": "playwright test",
+    "db:migrate": "/usr/bin/php8.4 artisan migrate --force",
+    "db:seed": "/usr/bin/php8.4 artisan db:seed --force",
+    "build:admin-css": "tailwindcss -c tailwind.config.js -i resources/css/admin.css -o public/css/admin.css --minify",
+    "build:admin-chart": "node -e \"require('fs').copyFileSync('node_modules/chart.js/dist/chart.umd.js','public/js/chart.umd.js')\"",
+    "build:admin": "pnpm run build:admin-css && pnpm run build:admin-chart"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.1.0",
+    "@fontsource/ibm-plex-sans": "^5.1.1",
+    "@fontsource/newsreader": "^5.1.0",
+    "@kancil/shared": "workspace:*",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "@types/node": "^20.17.10",
+    "chart.js": "^4.6.1",
+    "tailwindcss": "^3.4.19",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,96 @@
+id: "03-dokumen-idor"
+version: "1.0.0"
+title: "Dokumen Transkrip Milik Pengguna Lain"
+summary: "Menguji celah Insecure Direct Object Reference (IDOR) pada fitur unduhan arsip catatan akademik yang tidak memeriksa pemilik dokumen di peladen."
+description: |
+  Layanan arsip dokumen praktikum mengizinkan mahasiswa yang sudah masuk untuk melihat lembar evaluasi praktikum miliknya melalui parameter nomor dokumen pada URL.
+
+  Aplikasi telah memeriksa apakah pengguna memiliki sesi login yang aktif, tetapi lupa memverifikasi apakah nomor dokumen yang diminta benar-benar dimiliki oleh pengguna yang sedang masuk tersebut.
+
+  Tugas Anda:
+  1. Amati bagaimana tautan melihat dokumen praktikum membentuk parameter pengenal dokumen.
+  2. Uji apakah peladen memvalidasi kepemilikan objek ketika parameter pengenal diubah ke dokumen milik koordinator laboratorium.
+  3. Temukan flag pada catatan evaluasi rahasia koordinator dan kirimkan melalui formulir Kirim Flag.
+owaspCategory: "A01:2021 - Broken Access Control"
+skillLevel: "Dasar"
+learningObjectives:
+  - code: "CPL-KK04"
+    description: "Mahasiswa mampu membedakan antara otentikasi (siapa pengguna) dan otorisasi tingkat objek (apakah pengguna berhak mengakses sumber daya tersebut)."
+  - code: "CPL-KK07"
+    description: "Mahasiswa mampu memperbaiki celah IDOR dengan menambahkan pemeriksaan pemilik objek (owner_id) pada kueri maupun logika pengendali di peladen."
+prerequisites:
+  - slug: "dasar-http"
+    title: "Sesi HTTP dan Parameter Pengenal Sumber Daya"
+    summary: "Memahami bagaimana aplikasi web mengaitkan sesi pengguna dengan parameter ID pada permintaan GET/POST."
+  - slug: "dasar-sql"
+    title: "Kueri Relasional dengan Klausa Kepemilikan"
+    summary: "Memahami penyaringan baris tabel menggunakan klausa WHERE id = ? AND user_id = ?."
+image:
+  repository: "registry.kancil.local/challenges/03-dokumen-idor"
+  tag: "1.0.0"
+  digest: "sha256:3333333333333333333333333333333333333333333333333333333333330303"
+resources:
+  memoryMb: 256
+  cpuCores: 0.5
+  pidsLimit: 64
+  ttlMinutes: 60
+  readOnlyRootfs: true
+flag:
+  type: "dynamic_hmac"
+  prefix: "KANCIL"
+  # Disuntikkan orchestrator ke volume bilik; runtime/router.php membacanya. {{flag}} diganti flag bilik.
+  files:
+    - path: "/var/www/kancil/flag.txt"
+      content: "{{flag}}"
+hints:
+  - level: 1
+    tier: "konsep"
+    text: "Celah IDOR muncul ketika aplikasi hanya mengandalkan nomor ID yang dikirim pengguna untuk mengambil data dari basis data tanpa memeriksa apakah ID tersebut milik pengguna yang sedang aktif."
+  - level: 2
+    tier: "arah"
+    text: "Perhatikan parameter doc_id pada URL saat Anda membuka dokumen evaluasi milik sendiri (misalnya doc_id=104). Nomor dokumen dibuat berurutan mulai dari 100."
+  - level: 3
+    tier: "langkah"
+    text: "Ubah parameter URL menjadi /dokumen.php?doc_id=100 untuk mengakses dokumen arsip koordinator laboratorium yang memuat flag bilik Anda."
+codeAnalysis:
+  files:
+    - path: "src/dokumen.php"
+      language: "php"
+      vulnerableLines: [49, 50]
+  exploitTestPath: "tests/exploit.spec.json"
+  functionalTestPath: "tests/functional.spec.json"
+referenceSolution:
+  summary: "Kueri pengambilan dokumen di src/dokumen.php hanya menyaring berdasarkan kolom id tanpa memeriksa kolom owner_user_id, sehingga pengguna terotentikasi mana pun dapat membaca dokumen milik pengguna lain."
+  reproductionSteps:
+    - "Masuk sebagai mahasiswa peserta praktikum dan buka dokumen evaluasi pribadi pada /dokumen.php?doc_id=104."
+    - "Ubah nilai parameter menjadi /dokumen.php?doc_id=100."
+    - "Baca isi catatan arsip koordinator dan salin flag ke formulir penilaian RetazCTF."
+  patchSummary: "Sertakan pemeriksaan kepemilikan objek pada kueri berparameter (WHERE id = :doc_id AND owner_user_id = :current_user_id) dan kembalikan kode status HTTP 403 bila pemilik tidak cocok."
+
+# DRAF TINJAUAN: Kartu Serangan dan animasi di bawah ditulis oleh Claude Code (P4, sub-tahap 4).
+# Isinya konsep serangan saja, tanpa flag, jawaban, atau payload. Perlu ditinjau pemilik atau dosen sebelum dipakai mahasiswa.
+kartu_serangan:
+  target: "Layanan arsip dokumen evaluasi praktikum."
+  celah: "Peladen memeriksa bahwa pengguna sudah masuk, tetapi tidak memeriksa bahwa dokumen yang diminta benar-benar miliknya."
+  cara_kerja: "Nomor dokumen dikirim sebagai parameter di alamat. Karena pemilik dokumen tidak diperiksa, mengubah nomor itu saja sudah cukup untuk membaca dokumen milik orang lain."
+  keuntungan:
+    motif: [data]
+    uraian: "Dokumen pribadi atau rahasia pengguna lain, termasuk catatan yang seharusnya hanya dibaca koordinator."
+  pertahanan: "Periksa kepemilikan objek di server pada setiap permintaan, kembalikan status 403 bila tidak cocok, dan gunakan pengenal yang sulit ditebak sebagai lapisan tambahan."
+animasi:
+  pelaku: ["mahasiswa", "aplikasi arsip", "koordinator"]
+  langkah:
+    - dari: "mahasiswa"
+      ke: "aplikasi arsip"
+      teks: "Mahasiswa masuk dan membuka dokumen evaluasinya sendiri. Nomor dokumen tampak pada alamat halaman."
+    - dari: "mahasiswa"
+      ke: "aplikasi arsip"
+      teks: "Mahasiswa mengganti nomor itu dengan nomor dokumen lain, misalnya milik koordinator."
+    - dari: "aplikasi arsip"
+      ke: "mahasiswa"
+      teks: "Aplikasi hanya memeriksa status masuk, bukan pemilik dokumen, lalu menyerahkan dokumen koordinator."
+
+# Kotak Serang (KEPUTUSAN butir 30): desktop Kali ringan ditawarkan di layar Lab.
+kotakSerang:
+  tersedia: true
+  alatDisarankan: ["burpsuite", "curl"]

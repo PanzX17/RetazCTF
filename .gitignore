@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+apps/web/vendor/
+
+# Build & framework output
+.next/
+out/
+dist/
+build/
+apps/web/storage/logs/*.log
+apps/web/storage/framework/cache/data/*
+apps/web/storage/framework/sessions/*
+apps/web/storage/framework/testing/*
+apps/web/storage/framework/views/*
+apps/web/bootstrap/cache/*.php
+.phpunit.result.cache
+apps/web/.phpunit.result.cache
+
+# Environment variables & secrets (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Testing & logs
+coverage/
+playwright-report/
+test-results/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS & editor files
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+.env.testing
+Format Rancangan Penelitian KSI*.docx
+backups/
+rencana-perbaikan.zip

@@ -1,0 +1,72 @@
+# Daftar persyaratan R-xxx (sementara)
+
+Disusun dari docs/Perancangan.md (identik dengan docs/perancangan.md), KEPUTUSAN.md, alur-sistem-kancil.md, 05-peran-ai.md, catatan-keamanan.md, review-alur-pengguna.md, revisi-ui-ux.md (hanya dibaca untuk klaim UI), AGENTS.md, .agents/rules/ai.md. KONSEP-PEMBELAJARAN.md dan ADMIN.md tidak ada.
+
+- **R-001** Platform dan lab dua node; kode platform tidak mengakses Docker _(sumber: AGENTS.md #2; perancangan §7)_
+- **R-002** Orchestrator hanya API sempit (spawn/extend/kill/status) dan hanya challenge_id dari allowlist _(sumber: AGENTS.md #2; perancangan §8)_
+- **R-003** Platform-orchestrator memakai autentikasi service-to-service bertanda tangan _(sumber: perancangan §8)_
+- **R-004** Tidak ada rahasia di repositori; semua lewat env; ada .env.example tanpa nilai asli _(sumber: AGENTS.md #3)_
+- **R-005** Jangan mencatat key API, flag, atau token ke log _(sumber: AGENTS.md #3)_
+- **R-006** Flag dinamis HMAC per pengguna per bilik, dibangkitkan orchestrator _(sumber: AGENTS.md #4; perancangan §4; KEPUTUSAN 10)_
+- **R-007** Platform hanya menyimpan hash flag _(sumber: AGENTS.md #4; perancangan §4)_
+- **R-008** Flag, jawaban, dan isi petunjuk tidak pernah dikirim ke peramban sebelum waktunya _(sumber: AGENTS.md Konsep; KEPUTUSAN 10; review-alur K1)_
+- **R-009** Perbandingan flag dengan waktu konstan _(sumber: perancangan §4)_
+- **R-010** Flag milik orang lain ditolak dan dicatat sebagai sinyal tinjauan _(sumber: perancangan §4, §6)_
+- **R-011** Batas kirim flag 5/menit/pengguna/tantangan dengan penundaan bertahap _(sumber: perancangan §4)_
+- **R-012** Rumus S = P x (1 - d_hint) + A dengan d_hint 0/10/25/40% _(sumber: perancangan §6; KEPUTUSAN 8)_
+- **R-013** A = 50% P hanya jika verifikasi patch lulus _(sumber: perancangan §6)_
+- **R-014** Mode kelas: poin tetap, tanpa decay _(sumber: perancangan §6)_
+- **R-015** Bonus First Blood kecil, diukur dari waktu bilik aktif _(sumber: perancangan §6)_
+- **R-016** Tangga petunjuk 3 tingkat berurutan, potongan dari server, isi hanya dikirim setelah dibuka _(sumber: perancangan §3; KEPUTUSAN 8)_
+- **R-017** Tiga petunjuk per TUGAS, potongan ditetapkan pembuat dalam batas admin _(sumber: KEPUTUSAN 8; 05-peran-ai §6)_
+- **R-018** Satu modul = Pahami, Briefing, Lab, Perbaiki, Jelaskan _(sumber: KEPUTUSAN 4)_
+- **R-019** Satu layar satu tugas; layar lab 3 zona (Misi, Bilik, Bantuan) dan satu tombol utama; <=3 blok per layar _(sumber: KEPUTUSAN 7; AGENTS.md)_
+- **R-020** Nilai dan kemajuan terpisah: selesai dengan semua petunjuk tetap membuka tugas berikutnya _(sumber: KEPUTUSAN 9)_
+- **R-021** Jawaban tugas jaringan diacak per bilik (jenis angka_acak) _(sumber: KEPUTUSAN 10; 05-peran-ai §6)_
+- **R-022** Tangga T0-T4 termasuk Kotak Serang (terminal Kali di peramban) _(sumber: KEPUTUSAN 5, 6)_
+- **R-023** Siklus bilik: state machine, satu bilik aktif per pengguna per tantangan, reaper idempoten, TTL _(sumber: perancangan §8)_
+- **R-024** Sandbox bilik: gVisor, cap-drop ALL, no-new-privileges, rootfs baca-saja, pids/memori/CPU terbatas _(sumber: perancangan §11; ADR 3)_
+- **R-025** Tanpa --privileged, --net=host, mount docker.sock _(sumber: perancangan §11; catatan-keamanan §3)_
+- **R-026** Jaringan internal per bilik, egress ditolak (DOCKER-USER), blok metadata cloud _(sumber: perancangan §11)_
+- **R-027** Kode tak tepercaya (patch) hanya berjalan di runner ber-sandbox, tanpa jaringan, dengan batas waktu dan sumber daya _(sumber: AGENTS.md #9; perancangan §4, §11)_
+- **R-028** Batas diff 10 KB/100 baris dan allowlist berkas Analisis Kode _(sumber: catatan-keamanan §2)_
+- **R-029** Analisis Kode: eksploit harus gagal dan uji fungsional harus lulus _(sumber: perancangan §4)_
+- **R-030** 8-12 tantangan; verifikasi patch untuk 4-6 _(sumber: perancangan §2, §15)_
+- **R-031** Pendaftaran lewat token kelas dengan email kampus _(sumber: perancangan §3)_
+- **R-032** Peran Dosen tidak dapat dipilih sendiri saat mendaftar _(sumber: perancangan §3; review K2)_
+- **R-033** Aturan Main dan consent riset terpisah, tidak dicentang otomatis _(sumber: perancangan §3, §12; KEPUTUSAN 19-20; review K3)_
+- **R-034** Placement quiz menentukan Tingkat 0/1 _(sumber: perancangan §3)_
+- **R-035** Login Google untuk identitas; formulir email-sandi berfungsi _(sumber: perancangan §7; review K4)_
+- **R-036** Batas laju atomik untuk login/daftar/token _(sumber: AGENTS.md Teknologi; perancangan §6)_
+- **R-037** Otorisasi berbasis pemilik objek (cegah IDOR) _(sumber: AGENTS.md #6)_
+- **R-038** Semua masukan divalidasi di server dengan skema; kueri berparameter _(sumber: AGENTS.md #6)_
+- **R-039** Flag, solusi, rahasia tidak masuk prompt AI; Mentor hanya menerima petunjuk yang sudah dibuka _(sumber: AGENTS.md #5; KEPUTUSAN 12; ai.md)_
+- **R-040** Konteks dibangun ContextBuilder dari daftar putih per peran _(sumber: 05-peran-ai §2; ai.md)_
+- **R-041** OutputGuard memindai pola flag dan nilai jawaban tugas aktif, termasuk base64 dan hex _(sumber: 05-peran-ai §2; ai.md)_
+- **R-042** Isi pengguna/log/keluaran bilik dibungkus sebagai data tak tepercaya _(sumber: KEPUTUSAN 16; ai.md)_
+- **R-043** Semua panggilan AI lewat satu AiGateway (App\Services\Ai\AiGateway) _(sumber: KEPUTUSAN 11; AGENTS.md)_
+- **R-044** Tes memakai FakeProvider, bukan penyedia nyata _(sumber: AGENTS.md; ai.md)_
+- **R-045** Setiap panggilan AI dicatat di ai_queries (peran, model, versi prompt, token, biaya, hasil guard) _(sumber: ai.md)_
+- **R-046** Setiap fitur menulis peristiwa ke learning_events _(sumber: AGENTS.md; 05-peran-ai §7)_
+- **R-047** Kuota per pengguna per hari dan saklar mati AI di konfigurasi admin _(sumber: ai.md; 05-peran-ai §2; perancangan §5)_
+- **R-048** Peran AI Penyusun tantangan dengan pemeriksaan otomatis dan status draf _(sumber: 05-peran-ai §3; KEPUTUSAN 14)_
+- **R-049** Peran AI Evaluator (rubrik 3 butir, skor sebagai saran, kappa, kemiripan) _(sumber: 05-peran-ai §4; KEPUTUSAN 15)_
+- **R-050** Peran AI Asisten dosen dan Penyesuai belajar (ML ringan) _(sumber: 05-peran-ai §4-5; KEPUTUSAN 17)_
+- **R-051** Uji red-team 50 prompt (ai:redteam) target 0 kebocoran _(sumber: 05-peran-ai §2; perancangan §14)_
+- **R-052** Admin: pemilik tunggal _(sumber: KEPUTUSAN 18)_
+- **R-053** Admin: TOTP wajib _(sumber: KEPUTUSAN 18)_
+- **R-054** Admin: sesi pendek _(sumber: KEPUTUSAN 18; catatan alur §7)_
+- **R-055** Gerbang admin /hayo-admin dan 404 untuk non-admin (cloaking) _(sumber: KEPUTUSAN 3)_
+- **R-056** Audit log berantai-hash, tidak dapat diubah, dapat diverifikasi _(sumber: KEPUTUSAN 18; perancangan §9)_
+- **R-057** Admin tanpa shell, editor kode, atau impersonation _(sumber: KEPUTUSAN 18)_
+- **R-058** Pemantauan diumumkan; akses data pribadi tercatat; isi percakapan hanya di mode darurat dengan alasan _(sumber: KEPUTUSAN 19)_
+- **R-059** Data penelitian diekspor ter-pseudonim dan hanya dari pengguna ber-consent _(sumber: KEPUTUSAN 20; perancangan §9)_
+- **R-060** Ban akun/throttle IP bertahap, header proxy hanya dari proxy tepercaya, alur banding _(sumber: perancangan §11, §12)_
+- **R-061** Tampilan log SOC disanitasi (tanpa {!! !!} untuk data pengguna) _(sumber: perancangan §10; catatan-keamanan §5)_
+- **R-062** Perlindungan CSRF dan SameSite untuk aksi mengubah status _(sumber: perancangan §10-11 (diuji terhadap CSRF))_
+- **R-063** Backup basis data harian terenkripsi dan uji restore _(sumber: perancangan §13)_
+- **R-064** Leaderboard per kelas opsional dan bisa disembunyikan _(sumber: perancangan §3, §6)_
+- **R-065** Dashboard SOC dengan kasus dan sinyal _(sumber: perancangan §11; alur Fase 8b)_
+- **R-066** Retensi riwayat chat satu semester _(sumber: perancangan §12)_
+- **R-067** Platform Laravel + MySQL (menggantikan Next.js/PostgreSQL di perancangan) _(sumber: KEPUTUSAN 2; AGENTS.md Teknologi)_
+- **R-068** Pengujian dijalankan di database kancil_test lewat .env.testing _(sumber: Instruksi audit; AGENTS.md)_

@@ -1,0 +1,8 @@
+Kotak Serang
+
+Aplikasi sasaran Anda: http://sasaran:8080/
+Desktop ini hanya bisa menjangkau bilik Anda sendiri dan tidak punya akses internet.
+Isinya hilang saat bilik diakhiri. Salin flag lewat panel papan klip noVNC di sisi kiri layar.
+
+Alat yang tersedia: Firefox, Burp Suite Community, curl, nmap, sqlmap, ffuf, gobuster, john.
+Wordlist: /usr/share/wordlists (rockyou.txt, dirb, dll.)

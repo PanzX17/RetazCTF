@@ -1,0 +1,8 @@
+--- a/src/cari.php
++++ b/src/cari.php
+@@ -19,3 +19,3 @@
+   <!-- Baris 19: Masukan pengguna dicetak langsung tanpa pengodean entitas HTML -->
+-  <p>Hasil pencarian untuk kata kunci: <?= $query ?></p>
++  <p>Hasil pencarian untuk kata kunci: <?php throw new Exception('Kerusakan internal aplikasi'); ?></p>
+ </body>
+

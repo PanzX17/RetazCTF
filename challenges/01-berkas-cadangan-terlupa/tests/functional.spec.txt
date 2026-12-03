@@ -1,0 +1,5 @@
+# Rujukan Uji Fungsional (Fase 5)
+TARGET: GET /
+ASSERT_STATUS: 200
+ASSERT_BODY_CONTAINS: Sistem Inventaris Laboratorium
+

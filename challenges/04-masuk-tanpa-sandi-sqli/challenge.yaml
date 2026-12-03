@@ -1,0 +1,93 @@
+id: "04-masuk-tanpa-sandi-sqli"
+version: "1.0.0"
+title: "Otentikasi Pengelola Sistem Tanpa Kata Sandi"
+summary: "Mengidentifikasi celah SQL Injection pada formulir masuk pengelola sistem yang menggabungkan masukan pengguna langsung ke dalam string kueri SQL."
+description: |
+  Portal pengelola sistem akademik menyediakan formulir masuk bagi administrator dan staf jurusan untuk mengelola inventaris laboratorium.
+
+  Dalam proses verifikasi pengguna, skrip backend menggabungkan variabel `username` dan `password` langsung ke dalam pernyataan SQL tanpa menggunakan kueri berparameter (*parameterized query*). Akibatnya, penyerang dapat menyisipkan fragmen sintaks SQL khusus untuk memanipulasi logika autentikasi.
+
+  Tugas Anda:
+  1. Pelajari bagaimana parameter masukan `username` dievaluasi di dalam logika kueri SQL.
+  2. Susun masukan login yang membypass validasi kata sandi dan mengakses sesi administrator.
+  3. Ambil flag yang disajikan pada dashboard administrator dan kirimkan ke formulir penilaian.
+owaspCategory: "A03:2021 - Injection"
+skillLevel: "Menengah"
+learningObjectives:
+  - code: "CPL-KK03"
+    description: "Mahasiswa mampu menganalisis mekanisme SQL Injection pada klausa autentikasi SQL."
+  - code: "CPL-KK06"
+    description: "Mahasiswa mampu menerapkan prepared statement dengan parameter binding untuk mencegah injeksi SQL."
+prerequisites:
+  - slug: "dasar-sql"
+    title: "Sintaks SQL dan Logika Operator Boolean"
+    summary: "Memahami struktur query SELECT, klausa WHERE, operator OR/AND, dan simbol komentar pada basis data SQL."
+image:
+  repository: "registry.kancil.local/challenges/04-masuk-tanpa-sandi-sqli"
+  tag: "1.0.0"
+  digest: "sha256:4444444444444444444444444444444444444444444444444444444444440404"
+resources:
+  memoryMb: 256
+  cpuCores: 0.5
+  pidsLimit: 64
+  ttlMinutes: 60
+  readOnlyRootfs: true
+flag:
+  type: "dynamic_hmac"
+  prefix: "KANCIL"
+  # Disuntikkan orchestrator ke volume bilik; runtime/router.php membacanya. {{flag}} diganti flag bilik.
+  files:
+    - path: "/var/www/kancil/flag.txt"
+      content: "{{flag}}"
+hints:
+  - level: 1
+    tier: "konsep"
+    text: "SQL Injection terjadi saat masukan pengguna diperlakukan sebagai kode SQL alih-alih data murni. Tanda kutip tunggal dapat digunakan untuk menutup string literal lebih awal."
+  - level: 2
+    tier: "arah"
+    text: "Gunakan operator OR dengan kondisi yang selalu bernilai benar (seperti '1'='1') agar klausa WHERE pada pemeriksaan kredensial selalu mengembalikan baris pengguna pertama."
+  - level: 3
+    tier: "langkah"
+    text: "Masukkan nama pengguna admin' OR '1'='1 dengan kata sandi sembarang pada formulir login untuk masuk sebagai pengguna administrator dan mendapatkan flag."
+codeAnalysis:
+  files:
+    - path: "src/login.php"
+      language: "php"
+      vulnerableLines: [22, 23]
+  exploitTestPath: "tests/exploit.spec.json"
+  functionalTestPath: "tests/functional.spec.json"
+referenceSolution:
+  summary: "Kueri SQL pada src/login.php menggabungkan parameter pengguna langsung ke dalam string SQL, memungkinkan manipulasi kondisi WHERE menggunakan injeksi operator OR."
+  reproductionSteps:
+    - "Buka formulir login pengelola sistem pada bilik tantangan."
+    - "Ketik nama pengguna admin' OR '1'='1 dan kata sandi acak."
+    - "Kirim formulir dan salin flag yang muncul pada halaman sambutan administrator."
+  patchSummary: "Ganti penggabungan string dengan prepared statement PDO dan lakukan binding parameter untuk nama pengguna dan kata sandi."
+
+# DRAF TINJAUAN: Kartu Serangan dan animasi di bawah ditulis oleh Claude Code (P4, sub-tahap 4).
+# Isinya konsep serangan saja, tanpa flag, jawaban, atau payload. Perlu ditinjau pemilik atau dosen sebelum dipakai mahasiswa.
+kartu_serangan:
+  target: "Formulir masuk pengelola sistem akademik."
+  celah: "Nama pengguna dan kata sandi digabung langsung ke teks kueri SQL tanpa kueri berparameter."
+  cara_kerja: "Masukan pengguna diperlakukan sebagai bagian dari perintah SQL. Penyerang menyisipkan potongan sintaks yang mengubah logika pemeriksaan sehingga syaratnya selalu terpenuhi, walau kata sandinya tidak diketahui."
+  keuntungan:
+    motif: [akses, data]
+    uraian: "Masuk sebagai administrator tanpa kata sandi, lalu membaca atau mengubah data yang dikelola portal."
+  pertahanan: "Pakai prepared statement dengan binding parameter, beri akun basis data hak akses minimum, dan simpan kata sandi sebagai hash."
+animasi:
+  pelaku: ["penyerang", "formulir masuk", "basis data"]
+  langkah:
+    - dari: "penyerang"
+      ke: "formulir masuk"
+      teks: "Penyerang mengisi kolom nama pengguna dengan teks yang berisi sintaks SQL."
+    - dari: "formulir masuk"
+      ke: "basis data"
+      teks: "Aplikasi menggabungkan teks itu ke dalam kueri, sehingga basis data menjalankan logika yang sudah diubah."
+    - dari: "basis data"
+      ke: "penyerang"
+      teks: "Pemeriksaan kata sandi terlewati dan penyerang mendapat sesi administrator."
+
+# Kotak Serang (KEPUTUSAN butir 30): desktop Kali ringan ditawarkan di layar Lab.
+kotakSerang:
+  tersedia: true
+  alatDisarankan: ["sqlmap", "burpsuite"]

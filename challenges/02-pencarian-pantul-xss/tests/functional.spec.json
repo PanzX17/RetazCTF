@@ -1,0 +1,15 @@
+{
+  "testName": "Uji Fungsionalitas Pencarian",
+  "entrypoint": "src/cari.php",
+  "request": {
+    "method": "GET",
+    "query": {
+      "q": "Jadwal"
+    }
+  },
+  "assertions": {
+    "type": "functional_preservation",
+    "requiredStatus": 200,
+    "requiredPatterns": ["Hasil pencarian untuk kata kunci: Jadwal"]
+  }
+}

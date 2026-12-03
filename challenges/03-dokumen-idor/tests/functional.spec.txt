@@ -1,0 +1,5 @@
+# Rujukan Uji Fungsional (Fase 5)
+TARGET: GET /dokumen.php?doc_id=104 (Session user_id=204)
+ASSERT_STATUS: 200
+ASSERT_BODY_CONTAINS: Lembar Evaluasi Praktikum Mahasiswa
+

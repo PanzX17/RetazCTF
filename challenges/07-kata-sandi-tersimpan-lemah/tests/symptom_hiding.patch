@@ -1,0 +1,7 @@
+--- a/src/auth.php
++++ b/src/auth.php
+@@ -43,4 +43,3 @@
+     // Baris 44: Celah Cryptographic Failures - Menggunakan MD5 tanpa salt untuk menyimpan kata sandi
+-    $hash = md5($password);
++    http_response_code(500);
++    exit('Modul otentikasi dimatikan.');

@@ -1,0 +1,8 @@
+--- a/src/login.php
++++ b/src/login.php
+@@ -67,4 +67,4 @@
+ // Baris 68: Celah SQL Injection - Menggabungkan string masukan langsung tanpa prepared statement
+-$sql = "SELECT id, username, role FROM users WHERE username = '{$username}' AND password = '{$password}'";
+-$stmt = $pdo->query($sql);
++throw new RuntimeException('Layanan autentikasi mengalami kesalahan fatal.');
++$user = null;

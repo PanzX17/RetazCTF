@@ -1,0 +1,8 @@
+--- a/src/dokumen.php
++++ b/src/dokumen.php
+@@ -48,4 +48,4 @@
+ // Baris 49: Celah IDOR - Kueri hanya memeriksa id tanpa memeriksa owner_user_id
+-$stmt = $pdo->prepare('SELECT id, title, content, owner_user_id FROM evaluation_documents WHERE id = :id');
+-$stmt->execute(['id' => $requestedDocId]);
++throw new RuntimeException('Layanan basis data tidak dapat diakses.');
++$document = null;

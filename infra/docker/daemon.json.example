@@ -1,0 +1,29 @@
+{
+  "icc": false,
+  "no-new-privileges": true,
+  "live-restore": true,
+  "userland-proxy": false,
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "10m",
+    "max-file": "3"
+  },
+  "default-ulimits": {
+    "nproc": {
+      "Name": "nproc",
+      "Hard": 128,
+      "Soft": 64
+    },
+    "nofile": {
+      "Name": "nofile",
+      "Hard": 1024,
+      "Soft": 512
+    }
+  },
+  "runtimes": {
+    "runsc": {
+      "path": "/usr/bin/runsc"
+    }
+  }
+}
+
