@@ -9,11 +9,12 @@
 set -Eeuo pipefail
 trap 'echo "GAGAL di baris $LINENO." >&2' ERR
 
-# --- Sesuaikan tiga baris ini kalau perlu ---
+# --- Sesuaikan baris ini kalau perlu ---
 VPS_USER="root"
 VPS_HOST="217.217.46.142"
+VPS_PORT="20266"
 VPS_PATH="/var/www/retazctf"
-# ---------------------------------------------
+# ----------------------------------------
 
 cd "$(git rev-parse --show-toplevel)"
 BRANCH="$(git branch --show-current)"
@@ -64,7 +65,7 @@ echo "--- Deploy ke VPS ($VPS_HOST) ---"
 echo "Commit yang akan tayang:"
 git log -1 --oneline
 echo
-ssh "$VPS_USER@$VPS_HOST" "cd '$VPS_PATH' && echo '--- git pull di VPS ---' && git pull && echo && echo '--- menjalankan deploy.sh ---' && ./deploy.sh"
+ssh -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" "cd '$VPS_PATH' && echo '--- git pull di VPS ---' && git pull && echo && echo '--- menjalankan deploy.sh ---' && ./deploy.sh"
 
 echo
 echo "=================================================="
