@@ -24,7 +24,7 @@
         <p class="modul-label"><a href="/dosen/kuis">Kembali ke daftar kuis</a></p>
         <h1 class="modul-judul">{{ $quiz ? 'Ubah kuis' : 'Kuis baru' }}</h1>
         @if ($quiz)
-          <p class="modul-keterangan">Status: {{ $quiz['statusLabel'] }}.@if ($quiz['status'] === 'published') Setelah disimpan, mahasiswa tidak melihat kuis ini sampai admin menyetujuinya lagi.@endif</p>
+          <p class="modul-keterangan">Status: {{ $quiz['statusLabel'] }}.@if ($quiz['status'] === 'published') {{ $reviewRequired ? 'Setelah disimpan, mahasiswa tidak melihat kuis ini sampai admin menyetujuinya lagi.' : 'Menyimpan sebagai draf akan menyembunyikan kuis ini dari mahasiswa.' }}@endif</p>
           @if ($quiz['reviewNote'])
             <p class="modul-keterangan">Catatan admin: {{ $quiz['reviewNote'] }}</p>
           @endif
@@ -121,7 +121,7 @@
 
             <div style="display: flex; gap: 8px; flex-wrap: wrap">
               <button type="submit" name="aksi" value="draf" class="btn-secondary">Simpan draf</button>
-              <button type="submit" name="aksi" value="ajukan" class="btn-primary">Simpan dan ajukan tinjauan</button>
+              <button type="submit" name="aksi" value="ajukan" class="btn-primary">{{ $reviewRequired ? 'Simpan dan ajukan tinjauan' : 'Simpan dan terbitkan' }}</button>
             </div>
           </section>
         </form>

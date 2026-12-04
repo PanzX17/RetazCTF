@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AdminChallengeController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminQuizReviewController;
 use App\Http\Controllers\AdminSupervisorController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\PartnerManagementController;
@@ -57,6 +58,10 @@ Route::group(['prefix' => '{adminPath}', 'where' => ['adminPath' => AdminLoginPa
         Route::post('/tantangan/{id}/status', [AdminChallengeController::class, 'status'])->name('admin.challenges.status');
         Route::post('/tantangan/{id}/delete', [AdminChallengeController::class, 'destroy'])->name('admin.challenges.delete');
         Route::get('/tantangan/{id}/export-yaml', [AdminChallengeController::class, 'exportYaml'])->name('admin.challenges.export-yaml');
+        Route::get('/tinjauan', [AdminQuizReviewController::class, 'index'])->name('admin.reviews.index');
+        Route::post('/tinjauan/kewajiban', [AdminQuizReviewController::class, 'requirement'])->name('admin.reviews.requirement');
+        Route::get('/tinjauan/{id}', [AdminQuizReviewController::class, 'show'])->name('admin.reviews.show');
+        Route::post('/tinjauan/{id}', [AdminQuizReviewController::class, 'decide'])->name('admin.reviews.decide');
         Route::get('/tampilan/mitra', [PartnerManagementController::class, 'index'])->name('admin.partners.index');
         Route::post('/tampilan/mitra/section', [PartnerManagementController::class, 'updateSection'])->name('admin.partners.section');
         Route::post('/tampilan/mitra', [PartnerManagementController::class, 'store'])->name('admin.partners.store');

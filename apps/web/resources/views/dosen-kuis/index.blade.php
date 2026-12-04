@@ -15,7 +15,7 @@
       <header class="modul-kepala">
         <p class="modul-label"><a href="/dosen">Kembali ke Dasbor Dosen</a></p>
         <h1 class="modul-judul">Kuis kelas</h1>
-        <p class="modul-keterangan">Kuis hanya terlihat oleh mahasiswa kelas yang Anda pilih, setelah disetujui admin.</p>
+        <p class="modul-keterangan">Kuis hanya terlihat oleh mahasiswa kelas yang Anda pilih, {{ $reviewRequired ? 'setelah disetujui admin' : 'setelah diterbitkan' }}.</p>
       </header>
 
       <section class="modul-blok" aria-labelledby="judul-daftar">
@@ -41,7 +41,7 @@
             <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px">
               <a href="/dosen/kuis/{{ $quiz->id }}/ubah" class="btn-secondary btn-sm">Ubah</a>
               @foreach (array_filter([
-                  'ajukan' => $quiz->status === 'draft' ? 'Ajukan tinjauan' : null,
+                  'ajukan' => $quiz->status === 'draft' ? ($reviewRequired ? 'Ajukan tinjauan' : 'Terbitkan') : null,
                   'draf' => $quiz->status !== 'draft' ? 'Jadikan draf' : null,
                   'arsip' => $quiz->status !== 'archived' ? 'Arsipkan' : null,
               ]) as $aksi => $label)

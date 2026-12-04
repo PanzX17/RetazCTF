@@ -424,6 +424,12 @@
           </svg>
           <span>Tantangan &amp; AI Generator</span>
         </a>
+        <a href="{{ \App\Support\AdminLoginPath::base() }}/tinjauan" class="admin-sidebar-link {{ request()->is(\App\Support\AdminLoginPath::pattern('tinjauan*')) ? 'active' : '' }}">
+          <svg class="w-4 h-4" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7 3h10a2 2 0 012 2v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z" />
+          </svg>
+          <span>Tinjauan Kuis</span>
+        </a>
 
         {{-- Grup: Operasi Keamanan SOC --}}
         <div class="admin-nav-section-title">Operasi Keamanan</div>
@@ -532,6 +538,8 @@
               MANAJEMEN PENGGUNA &amp; DOSEN
             @elseif(request()->is(\App\Support\AdminLoginPath::pattern('tantangan*')))
               MANAJEMEN TANTANGAN &amp; AI GENERATOR
+            @elseif(request()->is(\App\Support\AdminLoginPath::pattern('tinjauan*')))
+              TINJAUAN KUIS DOSEN
             @elseif(request()->is(\App\Support\AdminLoginPath::pattern('tampilan*')))
               PENGATURAN TAMPILAN MITRA
             @elseif(request()->is(\App\Support\AdminLoginPath::pattern('audit*')))

@@ -97,7 +97,7 @@ class LecturerQuizFormTest extends TestCase
         $this->as_($this->mine['token'])->getJson('/api/challenges/'.$this->quiz()->id)->assertNotFound();
         $event = DB::table('learning_events')->where('event_type', 'kuis_diajukan')->sole();
         $this->assertSame($this->quiz()->id, $event->challenge_id);
-        $this->assertEquals(['jumlah_tugas' => 3, 'jumlah_kelas' => 1], json_decode($event->payload_json, true));
+        $this->assertEquals(['jumlah_tugas' => 3, 'jumlah_kelas' => 1, 'tanpa_tinjauan' => false], json_decode($event->payload_json, true));
     }
 
     public function test_only_a_lecturer_gets_in(): void

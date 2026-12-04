@@ -58,7 +58,7 @@ class ChallengeContentService
             $this->assertPublishable(array_map(static fn (array $t): array => [
                 'type' => $t['type'],
                 'has_key' => trim((string) ($t['expected_answer'] ?? '')) !== '',
-            ], $tasks), $status);
+            ], $tasks), isset($columns['lecturer_id']));
         }
 
         $card = $this->attackCard($data);
@@ -153,7 +153,7 @@ class ChallengeContentService
             $this->assertPublishable(array_map(static fn (array $t, ?string $key): array => [
                 'type' => $t['type'],
                 'has_key' => $key !== null,
-            ], $tasks, $keys), $status);
+            ], $tasks, $keys), $challenge->lecturer_id !== null);
         }
 
         $card = $this->attackCard($data);
@@ -190,12 +190,12 @@ class ChallengeContentService
      *
      * @param  array<int, array{type: string, has_key: bool}>  $tasks
      */
-    public function assertPublishable(array $tasks, string $status = 'published'): void
+    public function assertPublishable(array $tasks, bool $lecturerQuiz = false): void
     {
         foreach ($tasks as $t) {
             if (! in_array($t['type'], ['teks', 'text'], true) || ! $t['has_key']) {
                 throw ValidationException::withMessages([
-                    'tasks' => $status === 'review'
+                    'tasks' => $lecturerQuiz
                         ? 'Setiap tugas harus punya kunci jawaban sebelum kuis diajukan.'
                         : 'Tantangan berstatus Terbit hanya boleh berisi tugas jenis teks yang punya kunci jawaban. Tugas flag atau angka acak membutuhkan bilik, jadi simpan sebagai Draf.',
                 ]);

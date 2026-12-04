@@ -112,6 +112,7 @@
           <option value="">Semua Status</option>
           <option value="published" {{ $statusFilter === 'published' ? 'selected' : '' }}>Terbit</option>
           <option value="draft" {{ $statusFilter === 'draft' ? 'selected' : '' }}>Draf</option>
+          <option value="review" {{ $statusFilter === 'review' ? 'selected' : '' }}>Menunggu tinjauan</option>
           <option value="archived" {{ $statusFilter === 'archived' ? 'selected' : '' }}>Arsip</option>
         </select>
 
@@ -158,7 +159,7 @@
               <tr class="hover:bg-slate-900/50 transition-colors">
                 <td class="py-3.5 px-4">
                   <div class="font-bold text-white text-sm">{{ $c->title }}</div>
-                  <div class="text-[11px] font-mono text-slate-400 mt-0.5">{{ $c->id }}</div>
+                  <div class="text-[11px] font-mono text-slate-400 mt-0.5">{{ $c->id }}@if ($c->lecturer_id !== null) · Kuis dosen @endif</div>
                   <div class="text-[11px] text-slate-400 mt-1 line-clamp-1 max-w-md">{{ $c->summary }}</div>
                 </td>
                 <td class="py-3.5 px-4 font-mono text-[11px]">
@@ -196,6 +197,10 @@
                       <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                       Draf
                     </span>
+                  @elseif ($c->status === 'review')
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-sky-950/60 text-sky-300 border border-sky-800">
+                      Menunggu tinjauan
+                    </span>
                   @else
                     <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">
                       Arsip
@@ -212,6 +217,19 @@
                       </svg>
                     </a>
 
+                    @if ($c->lecturer_id !== null)
+                      @if ($c->status === 'review')
+                        <a href="{{ route('admin.reviews.show', $c->id) }}"
+                           class="px-2 py-1 text-[11px] text-slate-200 bg-slate-800 border border-slate-700 rounded">Tinjau</a>
+                      @endif
+                      @if ($c->status !== 'archived')
+                        <form action="{{ route('admin.challenges.status', $c->id) }}" method="POST" class="inline">
+                          @csrf
+                          <input type="hidden" name="status" value="archived">
+                          <button type="submit" class="px-2 py-1 text-[11px] text-slate-200 bg-slate-800 border border-slate-700 rounded">Arsipkan</button>
+                        </form>
+                      @endif
+                    @else
                     <a href="/tantangan/{{ $c->id }}" target="_blank" rel="noopener"
                        class="p-1.5 text-slate-400 hover:text-emerald-300 bg-slate-800 border border-slate-700 rounded transition-colors"
                        title="Buka Pratinjau Bilik Praktikum">
@@ -219,8 +237,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                       </svg>
                     </a>
+                    @endif
 
-                    @unless (app(\App\Services\ChallengeDescriptorService::class)->isRepositoryChallengeId($c->id))
+                    @unless ($c->lecturer_id !== null || app(\App\Services\ChallengeDescriptorService::class)->isRepositoryChallengeId($c->id))
                     <a href="{{ route('admin.challenges.edit', $c->id) }}"
                        class="px-2 py-1 text-[11px] text-slate-200 bg-slate-800 border border-slate-700 rounded">Ubah</a>
                     @foreach (['published' => 'Terbitkan', 'draft' => 'Jadikan draf', 'archived' => 'Arsipkan'] as $next => $label)

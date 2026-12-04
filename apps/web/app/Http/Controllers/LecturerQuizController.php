@@ -8,6 +8,7 @@ use App\Services\AuthService;
 use App\Services\ChallengeContentService;
 use App\Services\ChallengeDescriptorService;
 use App\Services\LearningEventService;
+use App\Services\QuizReviewPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
@@ -31,7 +32,8 @@ class LecturerQuizController extends Controller
     public function __construct(
         private readonly AuthService $auth,
         private readonly ChallengeContentService $content,
-        private readonly LearningEventService $events
+        private readonly LearningEventService $events,
+        private readonly QuizReviewPolicy $policy
     ) {}
 
     public function index(Request $request): View
@@ -52,6 +54,7 @@ class LecturerQuizController extends Controller
             'quizzes' => $quizzes,
             'classNames' => $classNames,
             'labels' => self::STATUS_LABELS,
+            'reviewRequired' => $this->policy->isRequired(),
         ]);
     }
 
@@ -95,7 +98,7 @@ class LecturerQuizController extends Controller
             $this->assertNoGradedClassRemoved($id, $data['classes']);
 
             DB::transaction(function () use ($quiz, $id, $data, $status): void {
-                $this->content->update($quiz, $data, $status, ['review_note' => $status === 'review' ? null : $quiz->review_note]);
+                $this->content->update($quiz, $data, $status, ['review_note' => $status === 'draft' ? $quiz->review_note : null]);
                 $this->assignClasses($id, $data['classes']);
             });
         } catch (ValidationException $e) {
@@ -112,7 +115,7 @@ class LecturerQuizController extends Controller
         $quiz = $this->ownQuiz($lecturerId, $quizId);
         $id = (string) $quiz->id;
         $action = $request->validate(['aksi' => 'required|string|in:ajukan,draf,arsip'])['aksi'];
-        $changes = ['status' => ['ajukan' => 'review', 'draf' => 'draft', 'arsip' => 'archived'][$action]];
+        $changes = ['status' => ['ajukan' => $this->policy->submittedStatus(), 'draf' => 'draft', 'arsip' => 'archived'][$action]];
 
         if ($action === 'ajukan') {
             $problem = $this->whyNotSubmittable($quiz);
@@ -207,7 +210,7 @@ class LecturerQuizController extends Controller
 
         $data['tasks'] = array_values($data['tasks']);
 
-        return [$data, $data['aksi'] === 'ajukan' ? 'review' : 'draft'];
+        return [$data, $data['aksi'] === 'ajukan' ? $this->policy->submittedStatus() : 'draft'];
     }
 
     private function whyNotSubmittable(object $quiz): ?string
@@ -252,16 +255,18 @@ class LecturerQuizController extends Controller
 
     private function saved(string $lecturerId, string $quizId, string $status): RedirectResponse
     {
-        if ($status === 'review') {
+        if ($status === 'review' || $status === 'published') {
             $this->events->record($lecturerId, 'kuis_diajukan', $quizId, payload: [
                 'jumlah_tugas' => DB::table('tasks')->where('challenge_id', $quizId)->count(),
                 'jumlah_kelas' => DB::table('challenge_classes')->where('challenge_id', $quizId)->count(),
+                'tanpa_tinjauan' => $status === 'published',
             ]);
         }
 
         return redirect('/dosen/kuis')->with('success', [
             'draft' => 'Kuis disimpan sebagai draf.',
             'review' => 'Kuis diajukan untuk ditinjau admin.',
+            'published' => 'Kuis diterbitkan untuk kelas yang dipilih.',
             'archived' => 'Kuis diarsipkan.',
         ][$status]);
     }
@@ -291,6 +296,7 @@ class LecturerQuizController extends Controller
 
         return view('dosen-kuis.form', [
             'user' => $this->user,
+            'reviewRequired' => $this->policy->isRequired(),
             'quiz' => $quizData,
             'classes' => $this->ownClasses($lecturerId),
             'owaspCategories' => ChallengeDescriptorService::OWASP_2021_CATEGORIES,

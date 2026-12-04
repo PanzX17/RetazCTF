@@ -270,8 +270,9 @@ class AdminChallengeController extends Controller
      */
     public function status(Request $request, string $id): RedirectResponse
     {
-        $challenge = $this->editableChallenge($id);
         $status = $request->validate(['status' => 'required|string|in:published,draft,archived'])['status'];
+        // A lecturer quiz can only be archived here; publishing it goes through the review page.
+        $challenge = $this->editableChallenge($id, allowLecturerQuiz: $status === 'archived');
 
         if ($status === 'published') {
             try {
@@ -314,11 +315,12 @@ class AdminChallengeController extends Controller
         return response($view->withErrors($e->validator)->render(), 422);
     }
 
-    private function editableChallenge(string $id): object
+    private function editableChallenge(string $id, bool $allowLecturerQuiz = false): object
     {
         $challenge = DB::table('challenges')->where('id', $id)->first();
         abort_if(
-            $challenge === null || $challenge->descriptor_json === null || $this->descriptors->isRepositoryChallengeId($id),
+            $challenge === null || $challenge->descriptor_json === null || $this->descriptors->isRepositoryChallengeId($id)
+                || ($challenge->lecturer_id !== null && ! $allowLecturerQuiz),
             404
         );
 
@@ -356,6 +358,7 @@ class AdminChallengeController extends Controller
             return redirect()->route('admin.challenges.index')
                 ->with('error', 'Tantangan bawaan tidak bisa dihapus dari panel.');
         }
+        abort_if($challenge->lecturer_id !== null, 404);
         if ($this->content->hasStudentActivity($id)) {
             return redirect()->route('admin.challenges.index')
                 ->with('error', 'Tantangan ini sudah dikerjakan mahasiswa, jadi tidak bisa dihapus. Arsipkan saja.');
