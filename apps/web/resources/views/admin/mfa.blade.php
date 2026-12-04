@@ -83,7 +83,14 @@
       </div>
 
       <div style="margin-top: 14px;">
-        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+        @if (config('admin.trusted_device_days') > 0)
+        <label class="text-xs" style="display: flex; gap: 8px; align-items: center; margin-bottom: 14px;">
+          <input type="checkbox" name="percaya" value="1" />
+          Percayai perangkat ini {{ config('admin.trusted_device_days') }} hari. Jangan centang di komputer bersama.
+        </label>
+      @endif
+
+      <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
           Verifikasi dan Masuk ke Dashboard
         </button>
       </div>

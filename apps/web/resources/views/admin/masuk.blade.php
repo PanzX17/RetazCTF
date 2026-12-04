@@ -29,13 +29,13 @@
         Masuk Portal Administratif
       </h1>
       <p class="text-body text-muted" style="font-size: 14.5px; line-height: 1.55; margin: 0;">
-        Subdomain ini terisolasi dan hanya dapat diakses oleh satu email pemilik sistem yang terdaftar secara sah.
+        Halaman ini hanya untuk satu email pemilik sistem. Tidak ada pendaftaran.
       </p>
     </div>
 
     @if ($initialError)
       <div class="notice-box notice-error" style="margin-bottom: 20px;">
-        <strong>Akses ditolak: </strong>
+        <strong>Perhatian: </strong>
         <span>{{ $initialError }}</span>
       </div>
     @endif

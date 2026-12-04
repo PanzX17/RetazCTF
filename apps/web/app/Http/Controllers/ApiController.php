@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Services\AdminAuditService;
+use App\Services\AdminTrustedDevice;
 use App\Services\Ai\AiGatewayService;
 use App\Services\Ai\ContextBuilder;
 use App\Services\AppealService;
@@ -26,6 +28,9 @@ use App\Services\SecurityLogService;
 use App\Services\TaskProgressService;
 use App\Services\ThreatIntelligenceService;
 use App\Services\TrustProxyService;
+use App\Support\AdminDoor;
+use App\Support\AdminLoginPath;
+use App\Support\AdminMfaSession;
 use App\Support\AdminOwner;
 use App\Support\DevAdminMock;
 use Carbon\CarbonImmutable;
@@ -41,6 +46,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ApiController extends Controller
 {
+    private const OWNER_REJECTED = 'Akun ini ditolak. Gunakan halaman masuk admin.';
+
     public function __construct(
         private readonly AuthService $auth,
         private readonly ClassService $classes,
@@ -407,7 +414,13 @@ class ApiController extends Controller
 
         $authUrl = "https://accounts.google.com/o/oauth2/v2/auth?{$query}";
 
-        return redirect()->away($authUrl)
+        $door = AdminDoor::bind($request, $this->auth, $state);
+        $response = redirect()->away($authUrl);
+        if ($door !== null) {
+            $response->withCookie($door);
+        }
+
+        return $response
             ->header('x-correlation-id', $correlationId)
             ->withCookie($this->auth->makeCookie(AuthService::OAUTH_STATE_COOKIE_NAME, $state, 600))
             ->withCookie($this->auth->makeCookie(AuthService::OAUTH_VERIFIER_COOKIE_NAME, $codeVerifier, 600));
@@ -466,6 +479,15 @@ class ApiController extends Controller
                 return redirect('/masuk?error='.rawurlencode('Data akun Google tidak lengkap (email tidak ditemukan).'));
             }
 
+            // The owner signs in only from the secret page, and that page signs in nobody else.
+            $fromAdminPage = AdminDoor::startedHere($request, $state);
+            if (AdminOwner::isOwner($email) && ! $fromAdminPage) {
+                return $this->rejectOwnerOnPublicSignIn();
+            }
+            if ($fromAdminPage && ! AdminOwner::isOwner($email)) {
+                return redirect(AdminLoginPath::url('Akun ini bukan akun pemilik sistem.'));
+            }
+
             if (app(MaintenanceMode::class)->isActive() && ! AdminOwner::isOwner($email)) {
                 return redirect('/');
             }
@@ -508,6 +530,13 @@ class ApiController extends Controller
             );
             $clearPendingCookie = $this->auth->makeCookie(AuthService::PENDING_JOIN_COOKIE_NAME, '', 0);
 
+            // A trusted browser goes straight in; every other one is asked for the code.
+            $trusted = app(AdminTrustedDevice::class);
+            if ($redirectTo === '/admin/mfa' && $trusted->isTrusted($request, (string) $outcome['user']['id'])) {
+                $this->completeTrustedAdminSignIn($request, (string) $outcome['sessionToken'], $correlationId);
+                $redirectTo = '/admin';
+            }
+
             // Signed in and heading to a dashboard: the next page plays the short RetazCTF transition.
             if ($redirectTo === '/' || $redirectTo === '/dosen') {
                 $request->session()->flash('retaz_masuk', true);
@@ -524,6 +553,30 @@ class ApiController extends Controller
 
             return redirect('/masuk?error='.rawurlencode('Terjadi kendala saat masuk dengan Google. Coba lagi beberapa saat. Kode: '.$this->getCorrelationId($request)));
         }
+    }
+
+    private function rejectOwnerOnPublicSignIn(): RedirectResponse
+    {
+        return redirect('/?masuk=1')->with('auth_error', self::OWNER_REJECTED);
+    }
+
+    private function completeTrustedAdminSignIn(Request $request, string $sessionToken, string $correlationId): void
+    {
+        $row = DB::table('sessions')->where('token_hash', app(CryptoService::class)->sha256Hex($sessionToken))->first();
+        DB::table('sessions')->where('id', $row->id)->update(['mfa_verified' => 1]);
+        AdminMfaSession::markVerified($request);
+
+        app(AdminAuditService::class)->record([
+            'actor_id' => (string) $row->user_id,
+            'actor_email' => (string) AdminOwner::email(),
+            'action' => 'admin_login_success',
+            'target_type' => 'auth',
+            'target_id' => (string) $row->user_id,
+            'details' => ['method' => 'trusted_device'],
+            'ip_address' => $request->ip() ?? '127.0.0.1',
+            'user_agent' => $request->userAgent() ?? 'Unknown',
+            'correlation_id' => $correlationId,
+        ]);
     }
 
     public function passwordLogin(Request $request): Response
@@ -653,6 +706,12 @@ class ApiController extends Controller
             }
 
             return $this->jsonError(new AppErrorException(400, 'INVALID_INPUT', $msg), $correlationId);
+        }
+
+        if (AdminOwner::isOwner($email)) {
+            return $isFormSubmit
+                ? $this->rejectOwnerOnPublicSignIn()
+                : $this->jsonError(new AppErrorException(403, 'ADMIN_ACCOUNT_REJECTED', self::OWNER_REJECTED), $correlationId);
         }
 
         $password = (string) $request->input('password', '');

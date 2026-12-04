@@ -68,10 +68,11 @@
         id="modal-auth-error-notice"
         class="notice-box notice-error"
         role="alert"
-        style="display: none; margin-bottom: 16px;"
+        style="{{ session('auth_error') ? '' : 'display: none;' }} margin-bottom: 16px;"
+        data-pesan-awal="{{ session('auth_error') }}"
       >
         <strong>Masuk ditolak: </strong>
-        <span id="modal-auth-error-text"></span>
+        <span id="modal-auth-error-text">{{ session('auth_error') }}</span>
       </div>
 
       <!-- Unified Standard Login Form -->
@@ -328,6 +329,8 @@
         if (params.has('masuk') || params.has('buka_masuk') || params.has('auth_modal')) {
           var role = params.get('peran') || params.get('role') || (params.get('masuk') === 'dosen' ? 'dosen' : 'mahasiswa');
           window.openAuthModal(role);
+          // Opening the modal clears notices; bring back the one the server sent.
+          if (errorNotice && errorNotice.getAttribute('data-pesan-awal')) errorNotice.style.display = 'block';
         }
       } catch (e) {
         // Fallback for older browsers

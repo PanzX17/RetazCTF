@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Services\AdminTrustedDevice;
+use App\Services\AuthService;
+use App\Support\AdminLoginPath;
 use App\Support\AdminMfaSession;
 use Closure;
 use Illuminate\Http\Request;
@@ -11,6 +14,11 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAdminTotp
 {
+    public function __construct(
+        private readonly AuthService $auth,
+        private readonly AdminTrustedDevice $trustedDevice
+    ) {}
+
     /**
      * Wajibkan verifikasi TOTP (2FA) untuk setiap akses rute admin.
      */
@@ -27,6 +35,15 @@ class EnsureAdminTotp
                     'code' => 'MFA_REQUIRED',
                     'message' => 'Verifikasi dua faktor (TOTP) diperlukan sebelum mengakses antarmuka administratif.',
                 ], 403);
+            }
+
+            // On a trusted browser the short session still ends; signing in again is one Google click.
+            $userId = (string) ($request->attributes->get('admin_user')['id'] ?? '');
+            if ($this->trustedDevice->isTrusted($request, $userId)) {
+                $this->auth->revokeSessionByToken($request->cookie(AuthService::SESSION_COOKIE_NAME));
+
+                return redirect(AdminLoginPath::url('Sesi admin berakhir. Masuk dengan Google untuk melanjutkan.'))
+                    ->withCookie($this->auth->makeCookie(AuthService::SESSION_COOKIE_NAME, '', 0));
             }
 
             return redirect('/admin/mfa');

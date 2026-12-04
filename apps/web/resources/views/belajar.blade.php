@@ -397,7 +397,6 @@
           <div style="font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px;" class="font-mono text-muted">Akses Platform</div>
           <a href="/masuk" style="color: var(--tinta-2); text-decoration: none; font-size: 14px;">Masuk Akun Kampus</a>
           <a href="/daftar" style="color: var(--tinta-2); text-decoration: none; font-size: 14px;">Daftar dengan Token Kelas</a>
-          <a href="/admin" style="color: var(--tinta-2); text-decoration: none; font-size: 14px;">Portal SOC Administrator</a>
           <span class="text-muted font-mono" style="margin-top: 4px; font-size: 12px;">Node Lab: gVisor / Non-Egress</span>
         </div>
       </div>

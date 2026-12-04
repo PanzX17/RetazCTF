@@ -8,11 +8,13 @@ use App\Models\AdminAudit;
 use App\Services\AdminAuditService;
 use App\Services\AdminMfaService;
 use App\Services\AdminReauthService;
+use App\Services\AdminTrustedDevice;
 use App\Services\Ai\AiGatewayService;
 use App\Services\AppErrorException;
 use App\Services\AuthService;
 use App\Services\CryptoService;
 use App\Services\MaintenanceMode;
+use App\Support\AdminDoor;
 use App\Support\AdminLoginPath;
 use App\Support\AdminMfaSession;
 use App\Support\AdminOwner;
@@ -21,6 +23,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -35,13 +38,14 @@ class AdminDashboardController extends Controller
         protected AdminMfaService $mfa,
         protected AiGatewayService $aiGateway,
         protected MaintenanceMode $maintenance,
-        protected AdminReauthService $reauth
+        protected AdminReauthService $reauth,
+        protected AdminTrustedDevice $trustedDevice
     ) {}
 
     /**
      * Halaman masuk admin di alamat rahasia ADMIN_LOGIN_PATH.
      */
-    public function masuk(Request $request, string $adminLoginPath): View|RedirectResponse
+    public function masuk(Request $request, string $adminLoginPath): Response|RedirectResponse
     {
         if (AdminOwner::email() === null || ! AdminLoginPath::matches($adminLoginPath)) {
             abort(404);
@@ -56,16 +60,19 @@ class AdminDashboardController extends Controller
                     return redirect('/admin');
                 }
 
-                return redirect('/admin/mfa');
+                // A trusted browser signs in again with Google instead of typing a code.
+                if (! $this->trustedDevice->isTrusted($request, (string) $user['id'])) {
+                    return redirect('/admin/mfa');
+                }
             }
         }
 
         $allowDevMock = DevAdminMock::enabled($request);
 
-        return view('admin.masuk', [
+        return response()->view('admin.masuk', [
             'allowDevMock' => $allowDevMock,
             'initialError' => $request->query('error'),
-        ]);
+        ])->withCookie(AdminDoor::open($this->auth));
     }
 
     /**
@@ -232,11 +239,16 @@ class AdminDashboardController extends Controller
         // The second factor passed: the dashboard plays the short RetazCTF transition once.
         $request->session()->flash('retaz_masuk', true);
 
-        if ($request->expectsJson()) {
-            return response()->json(['ok' => true, 'redirectTo' => '/admin']);
+        $response = $request->expectsJson()
+            ? response()->json(['ok' => true, 'redirectTo' => '/admin'])
+            : redirect('/admin');
+
+        // A recovery code means something went wrong, so it never earns trust.
+        if ($method !== 'recovery' && $request->boolean('percaya') && $this->trustedDevice->days() > 0) {
+            $response->withCookie($this->trustedDevice->issue($userId));
         }
 
-        return redirect('/admin');
+        return $response;
     }
 
     /**
