@@ -57,7 +57,6 @@ class SocCaseController extends Controller
             ->get();
 
         $adminUser = $request->attributes->get('admin_user');
-        $adminOperationalMode = (string) $request->session()->get('admin_operational_mode', 'harian');
 
         return view('admin.soc.index', [
             'metrics' => [
@@ -70,7 +69,6 @@ class SocCaseController extends Controller
             ],
             'recentLogs' => $recentLogs,
             'adminUser' => $adminUser,
-            'adminOperationalMode' => $adminOperationalMode,
         ]);
     }
 
@@ -123,7 +121,6 @@ class SocCaseController extends Controller
         $cases = $query->paginate(15)->withQueryString();
 
         $adminUser = $request->attributes->get('admin_user');
-        $adminOperationalMode = (string) $request->session()->get('admin_operational_mode', 'harian');
 
         return view('admin.soc.cases', [
             'cases' => $cases,
@@ -133,7 +130,6 @@ class SocCaseController extends Controller
             'typeFilter' => $typeFilter,
             'search' => $search,
             'adminUser' => $adminUser,
-            'adminOperationalMode' => $adminOperationalMode,
         ]);
     }
 
@@ -158,13 +154,11 @@ class SocCaseController extends Controller
             ->get();
 
         $adminUser = $request->attributes->get('admin_user');
-        $adminOperationalMode = (string) $request->session()->get('admin_operational_mode', 'harian');
 
         return view('admin.soc.case-detail', [
             'case' => $case,
             'relatedEvents' => $relatedEvents,
             'adminUser' => $adminUser,
-            'adminOperationalMode' => $adminOperationalMode,
         ]);
     }
 
@@ -193,9 +187,8 @@ class SocCaseController extends Controller
         $oldStatus = $case->status;
         $newStatus = $validated['status'];
         $notes = $validated['admin_notes'];
-        $operationalMode = (string) $request->session()->get('admin_operational_mode', 'harian');
 
-        DB::transaction(function () use ($case, $newStatus, $notes, $adminUser, $oldStatus, $validated, $operationalMode, $request): void {
+        DB::transaction(function () use ($case, $newStatus, $notes, $adminUser, $oldStatus, $validated, $request): void {
             $case->status = $newStatus;
             $case->admin_notes = $notes;
 
@@ -225,7 +218,6 @@ class SocCaseController extends Controller
             $this->auditService->record([
                 'actor_id' => $adminUser['id'],
                 'actor_email' => $adminUser['email'],
-                'operational_mode' => $operationalMode,
                 'action' => $newStatus === 'banned' ? 'soc_case_ban_user' : 'soc_case_update_status',
                 'target_type' => 'case',
                 'target_id' => $case->id,

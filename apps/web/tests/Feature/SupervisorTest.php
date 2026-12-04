@@ -18,7 +18,7 @@ use Tests\TestCase;
 
 /**
  * P5 sub-stage 5.4: the Pengawas (role 6). It proposes from pseudonymised counts and never acts; identity and
- * conversation access need a reason, leave a hash-chained audit row, and conversations need the emergency mode.
+ * conversation access need a reason, leave a hash-chained audit row, and conversations need a fresh authenticator code.
  */
 class SupervisorTest extends TestCase
 {
@@ -31,7 +31,7 @@ class SupervisorTest extends TestCase
     }
 
     /** @return array{token: string, user: User} */
-    private function admin(string $mode = 'harian'): array
+    private function admin(): array
     {
         $user = $this->ensureOwnerAdmin($this->ownerEmail);
         $token = bin2hex(random_bytes(32));
@@ -40,7 +40,7 @@ class SupervisorTest extends TestCase
             'token_hash' => app(CryptoService::class)->sha256Hex($token), 'mfa_verified' => 1,
             'expires_at' => now()->addHours(8), 'created_at' => now(),
         ]);
-        $this->withSession($this->adminMfaSession() + ['admin_operational_mode' => $mode]);
+        $this->withSession($this->adminMfaSession());
 
         return ['token' => $token, 'user' => $user];
     }
@@ -179,7 +179,7 @@ class SupervisorTest extends TestCase
         $this->assertTrue(app(AdminAuditService::class)->verifyChain()['valid']);
     }
 
-    public function test_conversation_text_needs_the_emergency_mode_and_never_enters_the_audit(): void
+    public function test_conversation_text_needs_a_fresh_code_and_never_enters_the_audit(): void
     {
         $busy = $this->student();
         $this->events($busy, 45);
@@ -193,12 +193,19 @@ class SupervisorTest extends TestCase
         DB::table('ai_conversations')->insert(['id' => $convId, 'user_id' => $busy->id, 'mode' => 'ruang_tanya', 'status' => 'active', 'created_at' => $now, 'updated_at' => $now]);
         DB::table('ai_messages')->insert(['id' => (string) Str::uuid(), 'conversation_id' => $convId, 'user_id' => $busy->id, 'role' => 'user', 'content' => 'isi-percakapan-unik-12345', 'created_at' => $now]);
 
-        $this->postAs($a, "/admin/pengawas/$id/percakapan", ['reason' => 'Alasan yang cukup panjang untuk uji'])->assertStatus(403);
+        $url = "/admin/pengawas/$id/percakapan";
+        $reason = 'Alasan yang cukup panjang untuk uji';
 
-        $d = $this->admin('darurat');
-        $this->postAs($d, "/admin/pengawas/$id/percakapan", ['reason' => 'terlalu pendek'])->assertStatus(422);
-        $this->postAs($d, "/admin/pengawas/$id/percakapan", ['reason' => 'Alasan yang cukup panjang untuk uji'])
+        // A valid admin session alone is not enough.
+        $this->postAs($a, $url, ['reason' => $reason])->assertStatus(403)->assertJsonPath('code', 'TOTP_INVALID');
+        $this->postAs($a, $url, ['reason' => $reason, 'totp_code' => '000000'])->assertStatus(403);
+
+        $code = app(CryptoService::class)->generateTotpCode(self::TEST_TOTP_SECRET);
+        $this->postAs($a, $url, ['reason' => 'terlalu pendek', 'totp_code' => $code])->assertStatus(422);
+        $this->postAs($a, $url, ['reason' => $reason, 'totp_code' => $code])
             ->assertOk()->assertJsonPath('messages.0.content', 'isi-percakapan-unik-12345');
+        // One code opens one conversation.
+        $this->postAs($a, $url, ['reason' => $reason, 'totp_code' => $code])->assertStatus(403);
 
         $row = AdminAudit::on('mysql_audit')->where('action', 'supervisor_read_conversation')->where('target_id', $id)->first();
         $this->assertNotNull($row);

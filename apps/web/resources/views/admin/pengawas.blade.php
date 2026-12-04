@@ -64,9 +64,11 @@
           <label class="text-xs" for="alasan-{{ $p['id'] }}">Alasan membuka data pribadi (dicatat di log audit)</label>
           <input id="alasan-{{ $p['id'] }}" type="text" maxlength="500" style="width: 100%; max-width: 520px;" data-alasan />
           <button type="button" class="admin-btn" data-identitas>Lihat identitas</button>
-          @if ($adminOperationalMode === 'darurat')
-            <button type="button" class="admin-btn" data-percakapan>Baca percakapan (Mode Darurat)</button>
-          @endif
+          <div style="margin-top: 6px;">
+            <label class="text-xs" for="kode-{{ $p['id'] }}">Kode autentikator, hanya untuk membaca percakapan (alasan minimal {{ \App\Services\SupervisorService::MIN_REASON_CONVERSATION }} karakter)</label>
+            <input id="kode-{{ $p['id'] }}" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-kode />
+            <button type="button" class="admin-btn" data-percakapan>Baca percakapan</button>
+          </div>
           <div class="text-body" style="font-size: 13.5px; margin-top: 6px;" data-hasil role="status" aria-live="polite"></div>
         </div>
       </article>
@@ -81,11 +83,11 @@
 <script nonce="{{ \App\Support\Csp::nonce() }}">
   (function () {
     var token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-    function post(url, reason) {
+    function post(url, reason, code) {
       return fetch(url, {
         method: 'POST', credentials: 'same-origin',
         headers: { 'content-type': 'application/json', accept: 'application/json', 'x-csrf-token': token },
-        body: JSON.stringify({ reason: reason })
+        body: JSON.stringify({ reason: reason, totp_code: code })
       }).then(function (r) { return r.json(); });
     }
     document.querySelectorAll('[data-usulan]').forEach(function (box) {
@@ -105,7 +107,7 @@
       });
       var cvBtn = box.querySelector('[data-percakapan]');
       if (cvBtn) cvBtn.addEventListener('click', function () {
-        post('/admin/pengawas/' + id + '/percakapan', reason.value).then(function (d) {
+        post('/admin/pengawas/' + id + '/percakapan', reason.value, box.querySelector('[data-kode]').value).then(function (d) {
           show(d, function (x) {
             if (!x.messages.length) { out.textContent = 'Tidak ada pesan.'; return; }
             x.messages.forEach(function (m) {

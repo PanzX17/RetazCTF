@@ -8,6 +8,7 @@ use App\Services\Ai\AiGatewayService;
 use App\Services\Concerns\LogsLearningEvents;
 use App\Support\AnomalyDetector;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -15,7 +16,7 @@ use Illuminate\Support\Str;
  * The Pengawas (role 6), admin only. It PROPOSES: it scans behaviour counts, stores proposals and never acts on a
  * user. Proposals show pseudonyms. Seeing who a pseudonym is, or what a user wrote to the Pemandu, is access to
  * personal data: it needs a written reason, is written to the hash-chained admin audit, and conversation text
- * additionally needs the emergency mode (docs/KEPUTUSAN.md #19).
+ * additionally needs a fresh authenticator code (docs/KEPUTUSAN.md #19).
  */
 class SupervisorService
 {
@@ -39,7 +40,7 @@ class SupervisorService
      * @param  array{id: string, email: string}  $actor
      * @return array{scanId: string, cohort: int, proposals: int, narrative: ?string}
      */
-    public function scan(array $actor, string $mode, string $correlationId): array
+    public function scan(array $actor, string $correlationId): array
     {
         $since = CarbonImmutable::now('UTC')->subHours(self::WINDOW_HOURS)->format('Y-m-d H:i:s.v');
 
@@ -159,7 +160,7 @@ class SupervisorService
 
     /**
      * @param  array{id: string, email: string}  $actor
-     * @param  array{ip: string, userAgent: string, mode: string, correlationId: string}  $ctx
+     * @param  array{ip: string, userAgent: string, correlationId: string}  $ctx
      * @return array{name: string, email: string}
      */
     public function revealIdentity(string $proposalId, string $reason, array $actor, array $ctx): array
@@ -182,19 +183,18 @@ class SupervisorService
 
     /**
      * @param  array{id: string, email: string}  $actor
-     * @param  array{ip: string, userAgent: string, mode: string, correlationId: string}  $ctx
+     * @param  array{ip: string, userAgent: string, correlationId: string}  $ctx
      * @return list<array{role: string, content: string, at: string}>
      */
-    public function emergencyConversation(string $proposalId, string $reason, array $actor, array $ctx): array
+    public function openConversation(string $proposalId, string $reason, Closure $reauthenticate, array $actor, array $ctx): array
     {
-        if ($ctx['mode'] !== 'darurat') {
-            throw new AppErrorException(403, 'EMERGENCY_MODE_REQUIRED', 'Isi percakapan hanya dapat dibuka dalam Mode Darurat.');
-        }
         $reason = trim($reason);
         if (mb_strlen($reason) < self::MIN_REASON_CONVERSATION) {
             throw new AppErrorException(422, 'REASON_REQUIRED', 'Alasan wajib diisi, minimal '.self::MIN_REASON_CONVERSATION.' karakter.');
         }
         $p = $this->proposal($proposalId);
+        // Checked last so a mistyped reason does not burn the one-time code.
+        $reauthenticate();
         $messages = DB::table('ai_messages')->where('user_id', $p->user_id)->orderByDesc('created_at')->limit(self::MAX_MESSAGES)->get(['role', 'content', 'created_at']);
 
         $this->auditAccess('supervisor_read_conversation', $proposalId, $reason, ['message_count' => $messages->count()], $actor, $ctx);
@@ -217,12 +217,12 @@ class SupervisorService
     /**
      * @param  array<string, mixed>  $extra
      * @param  array{id: string, email: string}  $actor
-     * @param  array{ip: string, userAgent: string, mode: string, correlationId: string}  $ctx
+     * @param  array{ip: string, userAgent: string, correlationId: string}  $ctx
      */
     private function auditAccess(string $action, string $proposalId, string $reason, array $extra, array $actor, array $ctx): void
     {
         $this->audit->record([
-            'actor_id' => $actor['id'], 'actor_email' => $actor['email'], 'operational_mode' => $ctx['mode'],
+            'actor_id' => $actor['id'], 'actor_email' => $actor['email'],
             'action' => $action, 'target_type' => 'supervisor_proposal', 'target_id' => $proposalId,
             'details' => ['reason' => $reason] + $extra, 'ip_address' => $ctx['ip'], 'user_agent' => $ctx['userAgent'],
             'correlation_id' => $ctx['correlationId'],

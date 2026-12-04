@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Services\AdminReauthService;
 use App\Services\AppErrorException;
 use App\Services\SupervisorService;
 use Illuminate\Http\JsonResponse;
@@ -15,20 +16,22 @@ use Illuminate\View\View;
 /** Admin screen of the Pengawas. Every route sits behind the admin middleware group (owner, TOTP, short session). */
 class AdminSupervisorController extends Controller
 {
-    public function __construct(private readonly SupervisorService $supervisor) {}
+    public function __construct(
+        private readonly SupervisorService $supervisor,
+        private readonly AdminReauthService $reauth
+    ) {}
 
     public function index(Request $request): View
     {
         return view('admin.pengawas', [
             'overview' => $this->supervisor->overview(),
             'adminUser' => $request->attributes->get('admin_user'),
-            'adminOperationalMode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
         ]);
     }
 
     public function scan(Request $request): RedirectResponse
     {
-        $result = $this->supervisor->scan($this->actor($request), $this->mode($request), (string) Str::uuid());
+        $result = $this->supervisor->scan($this->actor($request), (string) Str::uuid());
 
         return back()->with('info', 'Pindai selesai: '.$result['proposals'].' usulan baru dari '.$result['cohort'].' mahasiswa aktif.');
     }
@@ -56,7 +59,7 @@ class AdminSupervisorController extends Controller
     {
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
 
-        return $this->guarded(fn (): array => ['messages' => $this->supervisor->emergencyConversation($id, $data['reason'], $this->actor($request), $this->ctx($request))]);
+        return $this->guarded(fn (): array => ['messages' => $this->supervisor->openConversation($id, $data['reason'], fn () => $this->reauth->assertTotp($request), $this->actor($request), $this->ctx($request))]);
     }
 
     /** @param callable(): array<string, mixed> $fn */
@@ -77,14 +80,9 @@ class AdminSupervisorController extends Controller
         return ['id' => (string) ($u['id'] ?? ''), 'email' => (string) ($u['email'] ?? '')];
     }
 
-    private function mode(Request $request): string
-    {
-        return (string) $request->session()->get('admin_operational_mode', 'harian');
-    }
-
-    /** @return array{ip: string, userAgent: string, mode: string, correlationId: string} */
+    /** @return array{ip: string, userAgent: string, correlationId: string} */
     private function ctx(Request $request): array
     {
-        return ['ip' => $request->ip() ?? '127.0.0.1', 'userAgent' => $request->userAgent() ?? 'Unknown', 'mode' => $this->mode($request), 'correlationId' => (string) Str::uuid()];
+        return ['ip' => $request->ip() ?? '127.0.0.1', 'userAgent' => $request->userAgent() ?? 'Unknown', 'correlationId' => (string) Str::uuid()];
     }
 }

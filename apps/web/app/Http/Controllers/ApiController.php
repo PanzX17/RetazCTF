@@ -18,6 +18,7 @@ use App\Services\ExplanationReviewService;
 use App\Services\JelaskanService;
 use App\Services\LearningPathService;
 use App\Services\LecturerReportingService;
+use App\Services\MaintenanceMode;
 use App\Services\MetricsService;
 use App\Services\ModulService;
 use App\Services\RateLimitService;
@@ -25,6 +26,7 @@ use App\Services\SecurityLogService;
 use App\Services\TaskProgressService;
 use App\Services\ThreatIntelligenceService;
 use App\Services\TrustProxyService;
+use App\Support\AdminOwner;
 use App\Support\DevAdminMock;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
@@ -462,6 +464,10 @@ class ApiController extends Controller
 
             if ($email === '' || $googleSub === '') {
                 return redirect('/masuk?error='.rawurlencode('Data akun Google tidak lengkap (email tidak ditemukan).'));
+            }
+
+            if (app(MaintenanceMode::class)->isActive() && ! AdminOwner::isOwner($email)) {
+                return redirect('/');
             }
 
             $ipHash = $this->extractClientIpHash($request);

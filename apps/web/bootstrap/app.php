@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\AdminAuditMiddleware;
-use App\Http\Middleware\AdminOperationalMode;
+use App\Http\Middleware\BlockDuringMaintenance;
 use App\Http\Middleware\EnforceAdminShortSession;
 use App\Http\Middleware\EnsureAdminOwner;
 use App\Http\Middleware\EnsureAdminSubdomain;
@@ -34,6 +34,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             SecurityHeaders::class,
+            BlockDuringMaintenance::class,
         ]);
 
         $middleware->alias([
@@ -41,7 +42,6 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'admin.owner' => EnsureAdminOwner::class,
             'admin.totp' => EnsureAdminTotp::class,
             'admin.short_session' => EnforceAdminShortSession::class,
-            'admin.mode' => AdminOperationalMode::class,
             'admin.audit' => AdminAuditMiddleware::class,
         ]);
     })

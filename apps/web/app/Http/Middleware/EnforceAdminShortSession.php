@@ -38,7 +38,6 @@ class EnforceAdminShortSession
                     $this->auditService->record([
                         'actor_id' => $user['id'],
                         'actor_email' => $user['email'],
-                        'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
                         'action' => 'admin_session_timeout',
                         'target_type' => 'session',
                         'target_id' => null,

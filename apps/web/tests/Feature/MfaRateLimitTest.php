@@ -48,14 +48,13 @@ class MfaRateLimitTest extends TestCase
             ->postJson('/api/auth/mfa', ['code' => '000000']);
     }
 
-    private function modeSwitchAttempt(string $token, string $ip = '203.0.113.10')
+    private function reauthAttempt(string $token, string $ip = '203.0.113.10')
     {
         return $this->withServerVariables(['REMOTE_ADDR' => $ip])
             ->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
             ->withSession($this->adminMfaSession())
-            ->post('/admin/mode/switch', [
-                'target_mode' => 'darurat',
-                'reason' => 'Uji batas laju untuk percobaan TOTP berulang kali.',
+            ->post('/admin/pemeliharaan', [
+                'aktif' => '1',
                 'totp_code' => '000000',
             ]);
     }
@@ -87,36 +86,34 @@ class MfaRateLimitTest extends TestCase
         $this->assertSame(403, $this->mfaAttempt($b, '198.51.100.8')->getStatusCode());
     }
 
-    public function test_mode_switch_sixth_totp_attempt_gets_429(): void
+    public function test_maintenance_sixth_totp_attempt_gets_429(): void
     {
         $token = $this->newAdminSessionToken();
 
         for ($i = 1; $i <= 5; $i++) {
-            $res = $this->modeSwitchAttempt($token);
+            $res = $this->reauthAttempt($token);
             $this->assertNotSame(429, $res->getStatusCode(), "percobaan {$i}");
             $res->assertSessionHas('error');
         }
 
-        $this->assertSame(429, $this->modeSwitchAttempt($token)->getStatusCode());
+        $this->assertSame(429, $this->reauthAttempt($token)->getStatusCode());
     }
 
-    public function test_mode_switch_is_also_limited_per_ip(): void
+    public function test_maintenance_is_also_limited_per_ip(): void
     {
         $a = $this->newAdminSessionToken();
         $b = $this->newAdminSessionToken();
 
         foreach ([$a, $a, $a, $b, $b] as $token) {
-            $this->assertNotSame(429, $this->modeSwitchAttempt($token, '198.51.100.9')->getStatusCode());
+            $this->assertNotSame(429, $this->reauthAttempt($token, '198.51.100.9')->getStatusCode());
         }
 
-        $this->assertSame(429, $this->modeSwitchAttempt($b, '198.51.100.9')->getStatusCode());
+        $this->assertSame(429, $this->reauthAttempt($b, '198.51.100.9')->getStatusCode());
     }
 
-    public function test_mode_switch_checks_the_code_through_admin_mfa_service(): void
+    public function test_maintenance_checks_the_code_through_admin_mfa_service(): void
     {
-        $src = (string) file_get_contents(app_path('Http/Controllers/AdminDashboardController.php'));
-        $start = (int) strpos($src, 'public function modeSwitch');
-        $body = substr($src, $start, 3500);
+        $body = (string) file_get_contents(app_path('Services/AdminReauthService.php'));
 
         $this->assertStringContainsString('$this->mfa->verifyTotp(', $body);
         $this->assertStringNotContainsString('verifyTotpCode(', $body);

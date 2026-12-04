@@ -98,7 +98,7 @@ Setelah flag benar, panel **Analisis Kode** terbuka dengan dua jalur:
 1. Admin memakai domain yang sama dengan platform (keputusan butir 3). Halaman masuk hanya ada di alamat rahasia dari `ADMIN_LOGIN_PATH` pada `.env`, verifikasi TOTP di `/admin/mfa`, dasbor di `/admin`. Siapa pun yang bukan pemilik, atau yang belum lolos TOTP, menerima `404 Not Found` (endpoint cloaking).
 2. Login dikunci hanya ke satu email pemilik dari file lingkungan (`.env`).
 3. Dilengkapi verifikasi **TOTP MFA** (Google Authenticator) dengan sesi pendek (30 menit).
-4. **Dual Operational Mode**: Mode Harian (Normal) dan Mode Darurat (Incident Response). Pergantian mode mewajibkan alasan tertulis dan autentikasi ulang TOTP.
+4. **Mode Pemeliharaan**: menutup situs untuk semua selain pemilik. Menyalakannya mewajibkan kode TOTP baru dan tercatat di log audit.
 5. **Rantai Hash Audit Log (`admin_audit`)**: Setiap aksi administratif dicatat dengan hash berantai (mirip blockchain ringan: `hash = SHA256(prev_hash || timestamp || action || details)`). Dilindungi trigger MySQL (tidak bisa di-UPDATE atau di-DELETE). Dapat diverifikasi sewaktu-waktu lewat perintah terminal `php artisan audit:verify`.
 6. **Penanganan Kasus & Banding Akun**: Mahasiswa yang dibekukan karena brute force atau pelanggaran etika mengajukan banding di [`/banding`](file:///home/sevenpunk/Documents/Kuliah/Project%20Akhir/apps/web/resources/views/banding.blade.php), yang masuk ke antrean SOC untuk diputuskan oleh admin.
 

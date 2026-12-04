@@ -555,11 +555,8 @@
             <span>Ke Beranda Platform</span>
           </a>
 
-          {{-- Status Mode Operasional --}}
-          @if (($adminOperationalMode ?? 'harian') === 'darurat')
-            <span class="mode-badge-darurat font-mono">MODE DARURAT</span>
-          @else
-            <span class="mode-badge-harian font-mono">MODE HARIAN</span>
+          @if (app(\App\Services\MaintenanceMode::class)->isActive())
+            <span class="mode-badge-darurat font-mono">PEMELIHARAAN AKTIF</span>
           @endif
         </div>
       </header>

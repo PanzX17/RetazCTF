@@ -7,10 +7,12 @@ namespace App\Http\Controllers;
 use App\Models\AdminAudit;
 use App\Services\AdminAuditService;
 use App\Services\AdminMfaService;
+use App\Services\AdminReauthService;
 use App\Services\Ai\AiGatewayService;
+use App\Services\AppErrorException;
 use App\Services\AuthService;
 use App\Services\CryptoService;
-use App\Services\RateLimitService;
+use App\Services\MaintenanceMode;
 use App\Support\AdminLoginPath;
 use App\Support\AdminMfaSession;
 use App\Support\AdminOwner;
@@ -32,7 +34,8 @@ class AdminDashboardController extends Controller
         protected CryptoService $crypto,
         protected AdminMfaService $mfa,
         protected AiGatewayService $aiGateway,
-        protected RateLimitService $rateLimit
+        protected MaintenanceMode $maintenance,
+        protected AdminReauthService $reauth
     ) {}
 
     /**
@@ -270,7 +273,6 @@ class AdminDashboardController extends Controller
     public function index(Request $request): View
     {
         $user = $request->attributes->get('admin_user');
-        $mode = (string) $request->session()->get('admin_operational_mode', 'harian');
 
         $stats = [
             'total_users' => DB::table('users')->count(),
@@ -306,7 +308,7 @@ class AdminDashboardController extends Controller
 
         return view('admin.index', [
             'user' => $user,
-            'operationalMode' => $mode,
+            'maintenanceActive' => $this->maintenance->isActive(),
             'stats' => $stats,
             'latestAudits' => $latestAudits,
             'sessionTtlMinutes' => $sessionTtl,
@@ -330,7 +332,6 @@ class AdminDashboardController extends Controller
             $this->auditService->record([
                 'actor_id' => $user['id'],
                 'actor_email' => $user['email'],
-                'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
                 'action' => 'admin_ai_circuit_breaker_toggled',
                 'target_type' => 'setting',
                 'target_id' => 'ai_circuit_breaker',
@@ -360,7 +361,6 @@ class AdminDashboardController extends Controller
             $this->auditService->record([
                 'actor_id' => $user['id'],
                 'actor_email' => $user['email'],
-                'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
                 'action' => 'admin_sessions_pruned',
                 'target_type' => 'system_maintenance',
                 'target_id' => 'sessions',
@@ -379,7 +379,6 @@ class AdminDashboardController extends Controller
     public function auditIndex(Request $request): View
     {
         $user = $request->attributes->get('admin_user');
-        $mode = (string) $request->session()->get('admin_operational_mode', 'harian');
 
         $query = AdminAudit::on('mysql_audit')->orderByDesc('id');
 
@@ -396,7 +395,6 @@ class AdminDashboardController extends Controller
 
         return view('admin.audit', [
             'user' => $user,
-            'operationalMode' => $mode,
             'logs' => $logs,
             'verifyResult' => $verifyResult,
             'filters' => [
@@ -417,98 +415,39 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Beralih Mode Operasional (Harian <-> Darurat).
+     * Nyalakan atau matikan Mode Pemeliharaan. Menyalakan wajib kode autentikator baru.
      */
-    public function modeSwitch(Request $request): RedirectResponse
+    public function toggleMaintenance(Request $request): RedirectResponse
     {
+        $active = $request->validate(['aktif' => ['required', 'boolean']])['aktif'];
+        $active = filter_var($active, FILTER_VALIDATE_BOOLEAN);
+
+        if ($active) {
+            try {
+                $this->reauth->assertTotp($request);
+            } catch (AppErrorException $e) {
+                return redirect('/admin')->with('error', $e->getMessage());
+            }
+        }
+
+        $this->maintenance->set($active);
+
         $user = $request->attributes->get('admin_user');
-
-        // Every attempt counts, per session and per IP, so the re-auth code cannot be guessed.
-        $limit = $this->rateLimit->consumeForSessionAndIp(
-            'admin_mode_switch',
-            (string) ($request->attributes->get('admin_session_ctx')['sessionId'] ?? ''),
-            $this->crypto->hashClientIp($request->ip()),
-            null,
-            (string) ($user['id'] ?? '')
-        );
-        if (! $limit['allowed']) {
-            abort(
-                429,
-                $this->rateLimit->formatRateLimitErrorMessage('admin_mode_switch', $limit['retryAfterSeconds']),
-                ['Retry-After' => (string) $limit['retryAfterSeconds']]
-            );
-        }
-
-        $targetMode = (string) $request->input('target_mode', 'harian');
-
-        if (! in_array($targetMode, ['harian', 'darurat'], true)) {
-            return back()->with('error', 'Mode operasional tidak valid.');
-        }
-
-        $currentMode = (string) $request->session()->get('admin_operational_mode', 'harian');
-
-        if ($targetMode === $currentMode) {
-            return back()->with('info', "Sistem sudah berada dalam Mode {$targetMode}.");
-        }
-
-        // Beralih ke Darurat mewajibkan alasan tertulis dan autentikasi ulang TOTP
-        if ($targetMode === 'darurat') {
-            $reason = trim((string) $request->input('reason', ''));
-            $totpCode = trim((string) $request->input('totp_code', ''));
-
-            if (strlen($reason) < 15) {
-                return back()->with('error', 'Alasan pengaktifan Mode Darurat wajib diisi minimal 15 karakter.');
-            }
-
-            if (preg_match('/^\d{6}$/', $totpCode) !== 1) {
-                return back()->with('error', 'Kode TOTP autentikasi ulang (6 angka) wajib dimasukkan.');
-            }
-
-            if ($this->mfa->verifyTotp((string) $user['id'], $totpCode) === null) {
-                return back()->with('error', 'Kode TOTP autentikasi ulang salah atau telah kedaluwarsa.');
-            }
-
-            $request->session()->put('admin_operational_mode', 'darurat');
-
-            $this->auditService->record([
-                'actor_id' => $user['id'],
-                'actor_email' => $user['email'],
-                'operational_mode' => 'darurat',
-                'action' => 'switch_to_emergency_mode',
-                'target_type' => 'system_mode',
-                'target_id' => 'darurat',
-                'details' => [
-                    'from' => 'harian',
-                    'to' => 'darurat',
-                    'reason' => $reason,
-                ],
-                'ip_address' => $request->ip() ?? '127.0.0.1',
-                'user_agent' => $request->userAgent() ?? 'Unknown',
-            ]);
-
-            return back()->with('success', 'Mode Darurat berhasil diaktifkan. Seluruh tindakan destruktif dicatat khusus.');
-        }
-
-        // Kembali ke Mode Harian
-        $request->session()->put('admin_operational_mode', 'harian');
-
         $this->auditService->record([
             'actor_id' => $user['id'],
             'actor_email' => $user['email'],
-            'operational_mode' => 'harian',
-            'action' => 'switch_to_daily_mode',
-            'target_type' => 'system_mode',
-            'target_id' => 'harian',
-            'details' => [
-                'from' => 'darurat',
-                'to' => 'harian',
-                'reason' => (string) $request->input('reason', 'Operasi darurat selesai.'),
-            ],
+            'action' => $active ? 'maintenance_enabled' : 'maintenance_disabled',
+            'target_type' => 'setting',
+            'target_id' => 'maintenance_mode',
+            'details' => ['active' => $active],
             'ip_address' => $request->ip() ?? '127.0.0.1',
             'user_agent' => $request->userAgent() ?? 'Unknown',
         ]);
+        $request->attributes->set('admin_audit_recorded', true);
 
-        return back()->with('success', 'Sistem kembali ke Mode Harian normal.');
+        return redirect('/admin')->with('success', $active
+            ? 'Mode Pemeliharaan aktif. Hanya Anda yang dapat mengakses situs.'
+            : 'Mode Pemeliharaan dimatikan. Situs kembali dapat diakses.');
     }
 
     /**
@@ -521,7 +460,6 @@ class AdminDashboardController extends Controller
             $this->auditService->record([
                 'actor_id' => $user['id'],
                 'actor_email' => $user['email'],
-                'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
                 'action' => 'admin_logout',
                 'target_type' => 'session',
                 'target_id' => null,

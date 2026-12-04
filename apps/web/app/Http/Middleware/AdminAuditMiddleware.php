@@ -31,7 +31,6 @@ class AdminAuditMiddleware
             $this->auditService->record([
                 'actor_id' => $user['id'],
                 'actor_email' => $user['email'],
-                'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
                 'action' => 'view_user_list',
                 'target_type' => 'user_management',
                 'target_id' => 'list',
@@ -51,13 +50,11 @@ class AdminAuditMiddleware
         // Hanya catat mutasi HTTP (POST, PUT, PATCH, DELETE) atau aksi autentikasi
         if (in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
             if ($user !== null) {
-                $mode = (string) $request->attributes->get('admin_operational_mode', 'harian');
                 $actionName = $request->route()?->getName() ?? strtolower($request->method()).':'.$request->path();
 
                 $this->auditService->record([
                     'actor_id' => $user['id'],
                     'actor_email' => $user['email'],
-                    'operational_mode' => $mode,
                     'action' => $actionName,
                     'target_type' => 'admin_route',
                     'target_id' => $request->path(),

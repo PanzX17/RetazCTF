@@ -81,7 +81,6 @@ class AdminChallengeController extends Controller
             ->all();
 
         $adminUser = $request->attributes->get('admin_user');
-        $adminOperationalMode = (string) $request->session()->get('admin_operational_mode', 'harian');
 
         return view('admin.challenges.index', [
             'challenges' => $challenges,
@@ -92,7 +91,6 @@ class AdminChallengeController extends Controller
             'levelFilter' => $levelFilter,
             'statusFilter' => $statusFilter,
             'adminUser' => $adminUser,
-            'adminOperationalMode' => $adminOperationalMode,
             'ownerEmail' => (string) AdminOwner::email(),
         ]);
     }
@@ -103,11 +101,9 @@ class AdminChallengeController extends Controller
     public function create(Request $request): View
     {
         $adminUser = $request->attributes->get('admin_user');
-        $adminOperationalMode = (string) $request->session()->get('admin_operational_mode', 'harian');
 
         return view('admin.challenges.create', [
             'adminUser' => $adminUser,
-            'adminOperationalMode' => $adminOperationalMode,
             'ownerEmail' => (string) AdminOwner::email(),
         ]);
     }
@@ -370,7 +366,6 @@ class AdminChallengeController extends Controller
         $this->auditService->record([
             'actor_id' => (string) ($adminUser['id'] ?? auth()->user()?->id ?? 'system'),
             'actor_email' => (string) ($adminUser['email'] ?? auth()->user()?->email ?? config('admin.owner_email')),
-            'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
             'action' => 'create_challenge',
             'target_type' => 'challenge',
             'target_id' => $challengeId,
@@ -412,7 +407,6 @@ class AdminChallengeController extends Controller
         $this->auditService->record([
             'actor_id' => (string) ($adminUser['id'] ?? auth()->user()?->id ?? 'system'),
             'actor_email' => (string) ($adminUser['email'] ?? auth()->user()?->email ?? config('admin.owner_email')),
-            'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
             'action' => 'delete_challenge',
             'target_type' => 'challenge',
             'target_id' => $id,

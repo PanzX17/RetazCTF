@@ -20,14 +20,13 @@ Route::group(['middleware' => ['web']], function () {
     Route::post('/admin/mfa', [AdminDashboardController::class, 'verifyMfa'])->name('admin.mfa.verify');
 
     // 2. Rute Dashboard Admin Terlindungi Penuh
-    // Wajib: Pemilik Tunggal Sah + TOTP Lolos + Sesi Pendek + Mode Operasional + Log Audit Rantai Hash
+    // Wajib: Pemilik Tunggal Sah + TOTP Lolos + Sesi Pendek + Log Audit Rantai Hash
     // Pengguna biasa atau yang belum login MFA otomatis menerima 404 Not Found (Endpoint Cloaking)
     Route::group([
         'middleware' => [
             'admin.owner',
             'admin.totp',
             'admin.short_session',
-            'admin.mode',
             'admin.audit',
         ],
     ], function () {
@@ -62,7 +61,7 @@ Route::group(['middleware' => ['web']], function () {
         Route::post('/admin/tampilan/mitra/{id}/delete', [PartnerManagementController::class, 'destroy'])->name('admin.partners.delete');
         Route::get('/admin/audit', [AdminDashboardController::class, 'auditIndex'])->name('admin.audit');
         Route::post('/admin/audit/verify', [AdminDashboardController::class, 'auditVerifyApi'])->name('admin.audit.verify');
-        Route::post('/admin/mode/switch', [AdminDashboardController::class, 'modeSwitch'])->name('admin.mode.switch');
+        Route::post('/admin/pemeliharaan', [AdminDashboardController::class, 'toggleMaintenance'])->name('admin.maintenance');
         Route::post('/admin/ai/circuit-breaker', [AdminDashboardController::class, 'toggleAiCircuitBreaker'])->name('admin.ai.circuit-breaker');
         Route::post('/admin/system/prune-sessions', [AdminDashboardController::class, 'pruneExpiredSessions'])->name('admin.system.prune-sessions');
         Route::post('/admin/logout', [AdminDashboardController::class, 'logout'])->name('admin.logout');

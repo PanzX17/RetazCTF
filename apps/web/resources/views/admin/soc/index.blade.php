@@ -64,10 +64,6 @@
         Buka Manajemen Kasus ({{ $metrics['open_cases'] ?? 0 }})
       </a>
 
-      <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-slate-900 text-slate-300 border border-slate-800">
-        <span class="w-2 h-2 rounded-full {{ $adminOperationalMode === 'darurat' ? 'bg-red-500 animate-pulse' : 'bg-emerald-400' }}"></span>
-        Mode {{ ucfirst($adminOperationalMode) }}
-      </span>
     </div>
   </div>
 

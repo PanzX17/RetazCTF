@@ -17,8 +17,6 @@ final class AdminMfaSession
 
     public const LAST_ACTIVITY = 'admin_last_activity';
 
-    public const OPERATIONAL_MODE = 'admin_operational_mode';
-
     public static function ttlMinutes(): int
     {
         return max(1, (int) config('admin.session_ttl_minutes', 30));
@@ -29,7 +27,6 @@ final class AdminMfaSession
         $now = now()->timestamp;
         $request->session()->put(self::VERIFIED_AT, $now);
         $request->session()->put(self::LAST_ACTIVITY, $now);
-        $request->session()->put(self::OPERATIONAL_MODE, 'harian');
     }
 
     public static function isFresh(Request $request): bool
@@ -44,6 +41,6 @@ final class AdminMfaSession
 
     public static function forget(Request $request): void
     {
-        $request->session()->forget([self::VERIFIED_AT, self::LAST_ACTIVITY, self::OPERATIONAL_MODE]);
+        $request->session()->forget([self::VERIFIED_AT, self::LAST_ACTIVITY]);
     }
 }

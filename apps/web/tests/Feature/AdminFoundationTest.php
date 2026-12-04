@@ -163,66 +163,6 @@ class AdminFoundationTest extends TestCase
     }
 
     /**
-     * 6. Pergantian mode operasional (Harian vs Darurat) mewajibkan alasan dan reautentikasi TOTP.
-     */
-    public function test_operational_mode_switch_requires_reason_and_totp_reauth(): void
-    {
-        $adminUser = $this->ensureOwnerAdmin($this->ownerEmail);
-        $crypto = app(CryptoService::class);
-        $token = bin2hex(random_bytes(32));
-        $tokenHash = $crypto->sha256Hex($token);
-
-        DB::table('sessions')->insert([
-            'id' => (string) Str::uuid(),
-            'correlation_id' => (string) Str::uuid(),
-            'user_id' => $adminUser->id,
-            'token_hash' => $tokenHash,
-            'mfa_verified' => 1,
-            'expires_at' => now()->addHours(8),
-            'created_at' => now(),
-        ]);
-
-        $decryptedSecret = $crypto->decryptMfaSecret($adminUser->mfa_secret_encrypted);
-        $validTotp = $crypto->generateTotpCode($decryptedSecret);
-
-        // 1. Coba beralih ke darurat tanpa alasan memadai (< 15 karakter) -> Gagal
-        $resShortReason = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->withSession($this->adminMfaSession())
-            ->post('/admin/mode/switch', [
-                'target_mode' => 'darurat',
-                'reason' => 'Pendek',
-                'totp_code' => $validTotp,
-            ]);
-        $resShortReason->assertSessionHas('error');
-
-        // 2. Coba beralih ke darurat dengan kode TOTP salah -> Gagal
-        $resWrongTotp = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->withSession($this->adminMfaSession())
-            ->post('/admin/mode/switch', [
-                'target_mode' => 'darurat',
-                'reason' => 'Terjadi insiden kebocoran data di bilik container mahasiswa.',
-                'totp_code' => '000000',
-            ]);
-        $resWrongTotp->assertSessionHas('error');
-
-        // 3. Beralih ke darurat dengan alasan valid & TOTP sah -> Sukses
-        $resSuccess = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->withSession($this->adminMfaSession())
-            ->post('/admin/mode/switch', [
-                'target_mode' => 'darurat',
-                'reason' => 'Terjadi insiden kebocoran data di bilik container mahasiswa.',
-                'totp_code' => $validTotp,
-            ]);
-        $resSuccess->assertSessionHas('success');
-
-        // Pastikan view menampilkan indikator mode darurat
-        $resDashboard = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->withSession($this->adminMfaSession() + ['admin_operational_mode' => 'darurat'])
-            ->get('/admin');
-        $resDashboard->assertSee('MODE DARURAT');
-    }
-
-    /**
      * 7. Aksi sensitif menulis ke admin_audit dan baris berantai valid menurut audit:verify.
      */
     public function test_admin_audit_records_hash_chained_events_and_verifies_via_artisan(): void

@@ -49,43 +49,37 @@
   </div>
 </div>
 
-<!-- Mode Operasional Panel -->
+<!-- Mode Pemeliharaan -->
 <div class="panel" style="margin-bottom: 24px; padding: 24px; border: 1px solid var(--garis); background: var(--kertas-2); border-radius: 4px;">
-  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
-    <div style="max-width: 720px;">
-      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
-        <h2 style="font-size: 20px; margin: 0;">Mode Operasional:</h2>
-        @if ($operationalMode === 'darurat')
-          <span class="mode-badge-darurat font-mono">DARURAT</span>
-        @else
-          <span class="mode-badge-harian font-mono">HARIAN</span>
-        @endif
-      </div>
-      <p class="text-body text-muted" style="margin: 0; font-size: 14px; line-height: 1.55;">
-        @if ($operationalMode === 'darurat')
-          Sistem sedang berjalan dalam <strong>Mode Darurat</strong>. Seluruh tindakan destruktif diizinkan dengan pengawasan tinggi. Semua tindakan dicatat khusus pada audit insiden.
-        @else
-          Sistem berjalan dalam <strong>Mode Harian</strong> standar. Operasi rutin berjalan normal dengan pembatasan tindakan destruktif masal.
-        @endif
-      </p>
-    </div>
-
-    <div>
-      @if ($operationalMode === 'darurat')
-        <form action="/admin/mode/switch" method="POST" style="margin: 0;">
-          @csrf
-          <input type="hidden" name="target_mode" value="harian" />
-          <button type="submit" class="admin-btn admin-btn-primary">
-            Kembali ke Mode Harian
-          </button>
-        </form>
-      @else
-        <button type="button" class="admin-btn admin-btn-danger" data-display="emergency-modal:block">
-          Aktifkan Mode Darurat
-        </button>
-      @endif
-    </div>
+  <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+    <h2 style="font-size: 20px; margin: 0;">Mode Pemeliharaan:</h2>
+    @if ($maintenanceActive)
+      <span class="mode-badge-darurat font-mono">AKTIF</span>
+    @else
+      <span class="mode-badge-harian font-mono">MATI</span>
+    @endif
   </div>
+  <p class="text-body text-muted" style="margin: 0 0 14px; font-size: 14px; line-height: 1.55;">
+    @if ($maintenanceActive)
+      Hanya akun Anda yang dapat mengakses situs. Pengunjung lain melihat halaman pemeliharaan.
+    @else
+      Pakai saat memperbarui atau menutup aplikasi. Semua pengguna selain admin akan melihat halaman pemeliharaan. Bilik yang sedang berjalan tetap berakhir sesuai waktunya.
+    @endif
+  </p>
+
+  <form action="/admin/pemeliharaan" method="POST" style="margin: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;" data-confirm="{{ $maintenanceActive ? 'Buka kembali situs untuk semua pengguna?' : 'Tutup situs untuk semua pengguna selain admin?' }}">
+    @csrf
+    <input type="hidden" name="aktif" value="{{ $maintenanceActive ? '0' : '1' }}" />
+    @if ($maintenanceActive)
+      <button type="submit" class="admin-btn">Matikan Mode Pemeliharaan</button>
+    @else
+      <div class="form-field" style="margin: 0;">
+        <label for="maintenance-totp" class="form-label">Kode autentikator (6 angka)</label>
+        <input id="maintenance-totp" name="totp_code" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="^[0-9]{6}$" maxlength="6" class="form-input font-mono" />
+      </div>
+      <button type="submit" class="admin-btn admin-btn-danger">Aktifkan Mode Pemeliharaan</button>
+    @endif
+  </form>
 </div>
 
 <!-- Grid Panel Rekomendasi: Pengawas AI Circuit Breaker & Pusat Pemeliharaan Sistem -->
@@ -177,61 +171,6 @@
         </button>
       </form>
     </div>
-  </div>
-</div>
-
-<!-- Modal Aktivasi Mode Darurat -->
-<div id="emergency-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 100; align-items: center; justify-content: center; padding: 20px;">
-  <div style="background: var(--kertas); border: 2px solid var(--aksen); max-width: 500px; width: 100%; margin: 80px auto; padding: 28px; border-radius: 4px; box-sizing: border-box;">
-    <h3 style="font-size: 22px; color: var(--aksen); margin: 0 0 12px;">
-      Konfirmasi Pengaktifan Mode Darurat
-    </h3>
-    <p class="text-body text-muted" style="font-size: 14px; line-height: 1.5; margin: 0 0 18px;">
-      Mode Darurat hanya digunakan saat penanganan insiden keamanan aktif. Pengaktifan mewajibkan pencatatan alasan tertulis dan autentikasi ulang kode TOTP.
-    </p>
-
-    <form action="/admin/mode/switch" method="POST" class="form-stack">
-      @csrf
-      <input type="hidden" name="target_mode" value="darurat" />
-
-      <div class="form-field">
-        <label for="emergency-reason" class="form-label">Alasan Pengaktifan (Minimal 15 Karakter)</label>
-        <textarea
-          id="emergency-reason"
-          name="reason"
-          rows="3"
-          required
-          minlength="15"
-          placeholder="Jelaskan alasan insiden atau kebutuhan operasional darurat..."
-          class="form-input"
-          style="font-family: inherit; font-size: 13.5px;"
-        ></textarea>
-      </div>
-
-      <div class="form-field">
-        <label for="emergency-totp" class="form-label">Kode TOTP Autentikasi Ulang (6 Angka)</label>
-        <input
-          id="emergency-totp"
-          name="totp_code"
-          type="text"
-          required
-          pattern="^[0-9]{6}$"
-          maxlength="6"
-          placeholder="000000"
-          class="form-input font-mono"
-          style="font-size: 16px; letter-spacing: 2px;"
-        />
-      </div>
-
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
-        <button type="button" class="admin-btn" data-display="emergency-modal:none">
-          Batal
-        </button>
-        <button type="submit" class="admin-btn admin-btn-danger">
-          Konfirmasi Aktifkan Darurat
-        </button>
-      </div>
-    </form>
   </div>
 </div>
 

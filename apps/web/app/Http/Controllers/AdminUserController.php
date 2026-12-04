@@ -68,7 +68,6 @@ class AdminUserController extends Controller
         $users = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
 
         $adminUser = $request->attributes->get('admin_user');
-        $adminOperationalMode = (string) $request->session()->get('admin_operational_mode', 'harian');
 
         return view('admin.users.index', [
             'users' => $users,
@@ -77,7 +76,6 @@ class AdminUserController extends Controller
             'roleFilter' => $roleFilter,
             'statusFilter' => $statusFilter,
             'adminUser' => $adminUser,
-            'adminOperationalMode' => $adminOperationalMode,
             'ownerEmail' => (string) AdminOwner::email(),
         ]);
     }
@@ -131,7 +129,6 @@ class AdminUserController extends Controller
         $this->auditService->record([
             'actor_id' => $adminUser['id'],
             'actor_email' => $adminUser['email'],
-            'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
             'action' => 'create_user',
             'target_type' => 'user',
             'target_id' => $userId,
@@ -276,7 +273,6 @@ class AdminUserController extends Controller
         $this->auditService->record([
             'actor_id' => $adminUser['id'],
             'actor_email' => $adminUser['email'],
-            'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
             'action' => 'bulk_import_users',
             'target_type' => 'user_batch',
             'target_id' => 'csv-upload',
@@ -347,7 +343,6 @@ class AdminUserController extends Controller
         $this->auditService->record([
             'actor_id' => $adminUser['id'],
             'actor_email' => $adminUser['email'],
-            'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
             'action' => 'update_user',
             'target_type' => 'user',
             'target_id' => $user->id,
@@ -411,7 +406,6 @@ class AdminUserController extends Controller
         $this->auditService->record([
             'actor_id' => $adminUser['id'],
             'actor_email' => $adminUser['email'],
-            'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
             'action' => 'update_user_status',
             'target_type' => 'user',
             'target_id' => $user->id,
@@ -468,7 +462,6 @@ class AdminUserController extends Controller
         $this->auditService->record([
             'actor_id' => $adminUser['id'],
             'actor_email' => $adminUser['email'],
-            'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
             'action' => 'reset_user_password',
             'target_type' => 'user',
             'target_id' => $user->id,
@@ -526,7 +519,6 @@ class AdminUserController extends Controller
         $this->auditService->record([
             'actor_id' => $adminUser['id'],
             'actor_email' => $adminUser['email'],
-            'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
             'action' => 'purge_dummy_users',
             'target_type' => 'user_management',
             'target_id' => 'batch',

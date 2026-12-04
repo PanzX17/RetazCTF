@@ -31,14 +31,12 @@ class PartnerManagementController extends Controller
         $partners = TechnologyPartner::orderBy('sort_order', 'asc')->get();
 
         $adminUser = $request->attributes->get('admin_user');
-        $adminOperationalMode = (string) $request->session()->get('admin_operational_mode', 'harian');
 
         return view('admin.partners.index', [
             'sectionSettings' => $sectionSettings,
             'presetLibrary' => $presetLibrary,
             'partners' => $partners,
             'adminUser' => $adminUser,
-            'adminOperationalMode' => $adminOperationalMode,
         ]);
     }
 
@@ -63,7 +61,6 @@ class PartnerManagementController extends Controller
         $this->auditService->record([
             'actor_id' => $adminUser['id'],
             'actor_email' => $adminUser['email'],
-            'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
             'action' => 'update_landing_partners_section',
             'target_type' => 'site_settings',
             'target_id' => 'landing_partners_section',
@@ -123,7 +120,6 @@ class PartnerManagementController extends Controller
         $this->auditService->record([
             'actor_id' => $adminUser['id'],
             'actor_email' => $adminUser['email'],
-            'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
             'action' => 'create_technology_partner',
             'target_type' => 'technology_partner',
             'target_id' => $partnerId,
@@ -177,7 +173,6 @@ class PartnerManagementController extends Controller
         $this->auditService->record([
             'actor_id' => $adminUser['id'],
             'actor_email' => $adminUser['email'],
-            'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
             'action' => 'update_technology_partner',
             'target_type' => 'technology_partner',
             'target_id' => $partner->id,
@@ -218,7 +213,6 @@ class PartnerManagementController extends Controller
         $this->auditService->record([
             'actor_id' => $adminUser['id'],
             'actor_email' => $adminUser['email'],
-            'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
             'action' => 'toggle_technology_partner_status',
             'target_type' => 'technology_partner',
             'target_id' => $partner->id,
@@ -254,7 +248,6 @@ class PartnerManagementController extends Controller
         $this->auditService->record([
             'actor_id' => $adminUser['id'],
             'actor_email' => $adminUser['email'],
-            'operational_mode' => (string) $request->session()->get('admin_operational_mode', 'harian'),
             'action' => 'delete_technology_partner',
             'target_type' => 'technology_partner',
             'target_id' => $id,

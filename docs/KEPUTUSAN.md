@@ -25,7 +25,7 @@
 
 ## Keamanan dan etika
 18. Admin: pemilik tunggal, TOTP, sesi pendek, audit berantai hash. Tanpa shell, editor kode, atau impersonation.
-19. Pemantauan diumumkan. Akses data pribadi tercatat. Isi percakapan hanya dibuka di mode darurat dengan alasan.
+19. Pemantauan diumumkan. Akses data pribadi tercatat. Isi percakapan hanya dibuka dengan alasan dan kode autentikator baru (diubah butir 34).
 20. Data penelitian diekspor ter-pseudonim.
 
 ## Sengaja tidak ada
@@ -58,3 +58,4 @@
 
 ## Alamat masuk admin
 33. Halaman masuk admin hanya ada di alamat rahasia yang diisi pemilik pada `ADMIN_LOGIN_PATH` (keputusan pemilik, 4 Desember 2026). Tidak ada alamat bawaan; nilai kosong atau lebih pendek dari 8 karakter berarti halaman itu tidak ada. `/hayo-admin`, `/admin/masuk`, dan `/portal-admin/masuk` dihapus. Alamat rahasia bukan pengaman utama: Google, email pemilik, dan TOTP tetap wajib. Setelah keluar, admin kembali ke beranda.
+34. Mode Darurat diganti Mode Pemeliharaan (keputusan pemilik, 4 Desember 2026). Mode Pemeliharaan menutup situs untuk semua selain pemilik; menyalakannya wajib kode autentikator baru dan tercatat di log audit. Bilik yang berjalan tidak dimatikan paksa. Membaca isi percakapan di Pengawas kini meminta alasan dan kode autentikator baru setiap kali, sebagai pengganti Mode Darurat pada butir 19.

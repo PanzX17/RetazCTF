@@ -74,11 +74,7 @@
     </div>
 
     <div class="flex items-center gap-3">
-      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">
-        <span class="w-2 h-2 rounded-full {{ $adminOperationalMode === 'darurat' ? 'bg-red-500 animate-pulse' : 'bg-emerald-400' }}"></span>
-        Mode {{ ucfirst($adminOperationalMode) }}
-      </span>
-      <span class="text-xs font-mono text-slate-400 border-l border-slate-800 pl-3">
+      <span class="text-xs font-mono text-slate-400">
         Audit ID: Berantai SHA-256
       </span>
     </div>
