@@ -140,5 +140,6 @@ Setiap interaksi pengguna dicatat ke tabel `learning_events` (ter-pseudonim, UTC
 - `penjelasan_dikirim`: Skor AI vs skor dosen (untuk evaluasi Kappa).
 - `rekomendasi_tampil`, `rekomendasi_diklik`: Rekomendasi modul adaptif.
 - `nilai_diunduh`: Dosen mengunduh lembar nilai kelasnya. Properti hanya id kelas dan jumlah mahasiswa.
+- `kuis_diajukan`: Dosen mengajukan kuis kelas untuk ditinjau (KEPUTUSAN butir 40). Properti hanya jumlah tugas dan jumlah kelas.
 - `kotak_mulai`, `kotak_dibuka`, `kotak_berhenti`, `kotak_ditolak`: Kotak Serang (KEPUTUSAN butir 30). Properti hanya detik siap, durasi, dan alasan (`diakhiri`, `penuh`, `sudah_ada`, `tidak_tersedia`); tanpa alamat, tiket, atau isi layar. Penghentian karena menganggur atau waktu habis terjadi di node lab dan belum dilaporkan ke platform.
 

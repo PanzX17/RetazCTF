@@ -13,7 +13,8 @@
       Kelola kelas praktikum, pantau progres mahasiswa, tinjau sinyal integritas akademik, dan ekspor data penelitian.
     </p>
   </div>
-  <div>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+    <a href="/dosen/kuis" class="btn-secondary btn-sm">Kuis kelas</a>
     <button
       type="button"
       class="btn-secondary btn-sm"

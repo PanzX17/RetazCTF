@@ -22,7 +22,7 @@ class LearningEventService
         'rekomendasi_tampil', 'rekomendasi_diklik', 'evaluasi_ai_dibuat',
         'ringkasan_kelas_dibuat', 'umpan_balik_disetujui', 'pengawas_pindai',
         'kotak_mulai', 'kotak_dibuka', 'kotak_berhenti', 'kotak_ditolak',
-        'nilai_diunduh',
+        'nilai_diunduh', 'kuis_diajukan',
     ];
 
     /** Key words that name secret or free-text data (matched per "_" segment). */

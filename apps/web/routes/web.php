@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\ApiController;
+use App\Http\Controllers\LecturerQuizController;
 use App\Http\Controllers\ModulController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,12 @@ Route::get('/aturan-main', [PageController::class, 'aturanMain']);
 Route::get('/placement-quiz', [PageController::class, 'placementQuiz']);
 Route::get('/beranda', [PageController::class, 'beranda']);
 Route::get('/dosen', [PageController::class, 'dosen']);
+Route::get('/dosen/kuis', [LecturerQuizController::class, 'index']);
+Route::get('/dosen/kuis/baru', [LecturerQuizController::class, 'create']);
+Route::post('/dosen/kuis', [LecturerQuizController::class, 'store']);
+Route::get('/dosen/kuis/{quizId}/ubah', [LecturerQuizController::class, 'edit']);
+Route::post('/dosen/kuis/{quizId}', [LecturerQuizController::class, 'update']);
+Route::post('/dosen/kuis/{quizId}/status', [LecturerQuizController::class, 'status']);
 Route::get('/dosen/kelas/{classId}/penjelasan', [PageController::class, 'dosenPenjelasan']);
 Route::get('/dosen/kelas/{classId}/ringkasan', [PageController::class, 'dosenRingkasan']);
 Route::get('/bilik', [PageController::class, 'bilik']);

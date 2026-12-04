@@ -12,7 +12,7 @@ use Symfony\Component\Yaml\Yaml;
 
 class ChallengeDescriptorService
 {
-    private const OWASP_2021_CATEGORIES = [
+    public const OWASP_2021_CATEGORIES = [
         'N/A (Pengenalan)',
         'A01:2021 - Broken Access Control',
         'A02:2021 - Cryptographic Failures',

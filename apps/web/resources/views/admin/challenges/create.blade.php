@@ -287,22 +287,17 @@
       if (draft.attack_card.pertahanan) document.getElementById('formPertahanan').value = draft.attack_card.pertahanan;
     }
 
-    if (draft.tasks && Array.isArray(draft.tasks)) {
-      if (draft.tasks[0]) {
-        var t1 = draft.tasks[0];
-        document.getElementById('taskQ1').value = t1.question || '';
-        if (t1.hints && t1.hints[0]) document.getElementById('task1H1').value = t1.hints[0].content || '';
-        if (t1.hints && t1.hints[1]) document.getElementById('task1H2').value = t1.hints[1].content || '';
-        if (t1.hints && t1.hints[2]) document.getElementById('task1H3').value = t1.hints[2].content || '';
-      }
-
-      if (draft.tasks[1]) {
-        var t2 = draft.tasks[1];
-        document.getElementById('taskQ2').value = t2.question || '';
-        if (t2.hints && t2.hints[0]) document.getElementById('task2H1').value = t2.hints[0].content || '';
-        if (t2.hints && t2.hints[1]) document.getElementById('task2H2').value = t2.hints[1].content || '';
-        if (t2.hints && t2.hints[2]) document.getElementById('task2H3').value = t2.hints[2].content || '';
-      }
+    if (draft.tasks && Array.isArray(draft.tasks) && draft.tasks.length) {
+      window.taskRows.setCount(draft.tasks.length);
+      draft.tasks.forEach(function (task, index) {
+        var n = index + 1;
+        var question = document.getElementById('taskQ' + n);
+        if (!question) return;
+        question.value = task.question || '';
+        (task.hints || []).slice(0, 3).forEach(function (hint, level) {
+          document.getElementById('task' + n + 'H' + (level + 1)).value = hint.content || '';
+        });
+      });
     }
   }
 </script>
