@@ -339,46 +339,12 @@ html.retaz-intro-aktif body {
   }
 }
 
-/* Tombol Lewati: terlihat sejak awal, target sentuh minimal 40 px, ring fokus --cyan. */
-#loader .lewati {
-  position: absolute;
-  right: 28px;
-  bottom: 20px;
-  min-width: 88px;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--dim);
-  border-radius: 8px;
-  background: rgba(6, 11, 20, 0.7);
-  color: var(--txt);
-  font: 700 12px/1 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    color 0.2s,
-    border-color 0.2s,
-    opacity 0.25s;
-}
-#loader .lewati:hover {
-  color: #f8fafc;
-  border-color: var(--cyan);
-}
-#loader .lewati:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 3px;
-}
-
 #loader.wipe #stage,
 #loader.wipe .hud,
 #loader.wipe .corner,
-#loader.wipe .scan,
-#loader.wipe .lewati {
+#loader.wipe .scan {
   opacity: 0;
   transition: opacity 0.25s;
-}
-#loader.wipe .lewati {
-  pointer-events: none;
 }
 #loader.wipe #logo svg {
   transform: scale(1.18);

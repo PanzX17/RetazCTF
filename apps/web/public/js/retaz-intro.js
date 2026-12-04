@@ -109,8 +109,7 @@
         return '<span class="huruf" style="--i:' + i + '">' + h + "</span>";
       })
       .join("") +
-    '<span class="tag"><span>CTF</span></span></div></div>' +
-    '<button type="button" class="lewati" data-lewati>Lewati</button>';
+    '<span class="tag"><span>CTF</span></span></div></div>';
 
   /**
    * Memutar intro. opts.varian: "penuh" atau "singkat". opts.onFinish dipanggil sebelum retaz:ready.
@@ -141,7 +140,6 @@
     var triBot = $("triBottom");
     var clockEl = $("clock");
     var logoEl = $("logo");
-    var skipBtn = loader.querySelector("[data-lewati]");
 
     var W = 0;
     var H = 0;
@@ -277,14 +275,8 @@
       document.dispatchEvent(new Event("retaz:ready"));
     }
 
-    // Lewati: klik, atau Enter/Space (bawaan tombol), atau Escape di mana saja.
-    skipBtn.addEventListener("click", startWipe);
+    // Tanpa tombol; Escape tetap mengakhiri intro.
     document.addEventListener("keydown", onKey);
-    try {
-      skipBtn.focus({ preventScroll: true });
-    } catch (e) {
-      /* fokus tidak wajib */
-    }
 
     function tick(now) {
       var dt = Math.min(0.05, (now - last) / 1000);

@@ -538,7 +538,7 @@ class AdminDashboardController extends Controller
 
         $clearSessionCookie = $this->auth->makeCookie(AuthService::SESSION_COOKIE_NAME, '', 0);
 
-        return redirect('/admin/masuk')
+        return redirect('/')
             ->withCookie($clearSessionCookie);
     }
 }

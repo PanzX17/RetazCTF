@@ -59,6 +59,8 @@ class RetazIntroTest extends TestCase
         $this->assertStringContainsString('<div id="wm"', $js);
         $this->assertStringContainsString('<span class="tag"><span>CTF</span></span>', $js);
         $this->assertStringNotContainsString('KANCIL{', $js);
+        // The intro has no skip button.
+        $this->assertStringNotContainsString('<button', $js);
         $this->assertDoesNotMatchRegularExpression('#https?://#', $js);
 
         $modal = (string) file_get_contents(resource_path('views/partials/auth-modal.blade.php'));

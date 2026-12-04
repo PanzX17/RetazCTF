@@ -113,4 +113,13 @@ class AdminGateTest extends TestCase
         $this->assertStringContainsString('href="/admin"', $html);
         $this->assertStringNotContainsString('href="/soc"', $html);
     }
+
+    public function test_admin_logout_returns_to_the_home_page(): void
+    {
+        $owner = $this->ensureOwnerAdmin((string) config('admin.owner_email'));
+
+        $this->actingAs($owner)->withSession($this->adminMfaSession())
+            ->post('/admin/logout')
+            ->assertRedirect('/');
+    }
 }
