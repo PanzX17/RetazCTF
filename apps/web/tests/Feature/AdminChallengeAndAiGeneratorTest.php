@@ -56,7 +56,7 @@ class AdminChallengeAndAiGeneratorTest extends TestCase
     public function test_guest_or_student_cannot_access_admin_challenges(): void
     {
         // Tamu anonim ditolak
-        $response = $this->get('/admin/tantangan');
+        $response = $this->get('/pintu-uji-rahasia/tantangan');
         $this->assertTrue(in_array($response->getStatusCode(), [404, 302]));
 
         // Mahasiswa biasa ditolak
@@ -82,7 +82,7 @@ class AdminChallengeAndAiGeneratorTest extends TestCase
         ]);
 
         $resStudent = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->get('/admin/tantangan');
+            ->get('/pintu-uji-rahasia/tantangan');
         $this->assertTrue(in_array($resStudent->getStatusCode(), [404, 302]));
     }
 
@@ -94,13 +94,13 @@ class AdminChallengeAndAiGeneratorTest extends TestCase
         $auth = $this->authenticateAdminOwner();
 
         $resIndex = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->get('/admin/tantangan');
+            ->get('/pintu-uji-rahasia/tantangan');
         $resIndex->assertStatus(200);
         $resIndex->assertSee('Manajemen Tantangan &amp; AI Generator', false);
         $resIndex->assertSee('Buat Tantangan Baru dengan AI');
 
         $resCreate = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->get('/admin/tantangan/buat');
+            ->get('/pintu-uji-rahasia/tantangan/buat');
         $resCreate->assertStatus(200);
         $resCreate->assertSee('Kotak Pilihan Rintangan AI');
         $resCreate->assertSee('Hasilkan Draf dengan AI');
@@ -115,7 +115,7 @@ class AdminChallengeAndAiGeneratorTest extends TestCase
 
         $response = $this->withCredentials()
             ->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->postJson('/admin/tantangan/generate-ai', [
+            ->postJson('/pintu-uji-rahasia/tantangan/generate-ai', [
                 'owaspCategory' => 'A03:2021-Injection',
                 'skillLevel' => 'Dasar',
                 'systemTarget' => 'Linux Alpine + Node.js Express',
@@ -193,9 +193,9 @@ class AdminChallengeAndAiGeneratorTest extends TestCase
         ];
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post('/admin/tantangan', $payload);
+            ->post('/pintu-uji-rahasia/tantangan', $payload);
 
-        $response->assertRedirect('/admin/tantangan');
+        $response->assertRedirect('/pintu-uji-rahasia/tantangan');
         $response->assertSessionHas('success');
 
         // Verifikasi di tabel challenges
@@ -232,15 +232,15 @@ class AdminChallengeAndAiGeneratorTest extends TestCase
 
         // Ekspor YAML
         $resYaml = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->get("/admin/tantangan/{$challengeId}/export-yaml");
+            ->get("/pintu-uji-rahasia/tantangan/{$challengeId}/export-yaml");
         $resYaml->assertStatus(200);
         $resYaml->assertHeader('Content-Type', 'text/yaml; charset=utf-8');
         $this->assertStringContainsString($challengeId, $resYaml->getContent());
 
         // Hapus tantangan
         $resDelete = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post("/admin/tantangan/{$challengeId}/delete");
-        $resDelete->assertRedirect('/admin/tantangan');
+            ->post("/pintu-uji-rahasia/tantangan/{$challengeId}/delete");
+        $resDelete->assertRedirect('/pintu-uji-rahasia/tantangan');
         $this->assertDatabaseMissing('challenges', ['id' => $challengeId]);
         $this->assertDatabaseMissing('tasks', ['challenge_id' => $challengeId]);
         $this->assertDatabaseMissing('hints', ['challenge_id' => $challengeId]);

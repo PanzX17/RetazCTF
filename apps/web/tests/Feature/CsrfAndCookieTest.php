@@ -105,7 +105,7 @@ class CsrfAndCookieTest extends TestCase
 
         $res = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
             ->withSession($this->adminMfaSession())
-            ->get('/admin/audit');
+            ->get('/pintu-uji-rahasia/audit');
 
         $res->assertStatus(200);
         $res->assertSee('<meta name="csrf-token"', false);

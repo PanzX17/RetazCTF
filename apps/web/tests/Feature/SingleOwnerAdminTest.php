@@ -61,7 +61,7 @@ class SingleOwnerAdminTest extends TestCase
         $token = $this->ownerCookie();
         $email = 'admin.kedua.'.Str::random(6).'@kampus.ac.id';
 
-        $res = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)->post('/admin/pengguna', [
+        $res = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)->post('/pintu-uji-rahasia/pengguna', [
             'full_name' => 'Admin Kedua',
             'email' => $email,
             'password' => 'KataSandiKuat123#',
@@ -78,7 +78,7 @@ class SingleOwnerAdminTest extends TestCase
         $student = $this->makeStudent();
 
         $res = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->post("/admin/pengguna/{$student->id}/update", ['full_name' => 'Mahasiswa T20', 'role' => 'admin']);
+            ->post("/pintu-uji-rahasia/pengguna/{$student->id}/update", ['full_name' => 'Mahasiswa T20', 'role' => 'admin']);
 
         $res->assertSessionHasErrors('role');
         $this->assertSame('mahasiswa', DB::table('users')->where('id', $student->id)->value('role'));
@@ -90,7 +90,7 @@ class SingleOwnerAdminTest extends TestCase
         $owner = User::where('email', self::OWNER)->first();
 
         $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->post("/admin/pengguna/{$owner->id}/update", ['full_name' => 'Pemilik Sistem', 'role' => 'admin'])
+            ->post("/pintu-uji-rahasia/pengguna/{$owner->id}/update", ['full_name' => 'Pemilik Sistem', 'role' => 'admin'])
             ->assertSessionHasNoErrors();
 
         $this->assertSame('admin', DB::table('users')->where('id', $owner->id)->value('role'));
@@ -107,7 +107,7 @@ class SingleOwnerAdminTest extends TestCase
         );
 
         $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->post('/admin/pengguna/import-csv', ['csv_file' => $file]);
+            ->post('/pintu-uji-rahasia/pengguna/import-csv', ['csv_file' => $file]);
 
         $this->assertNotSame('admin', DB::table('users')->where('email', $email)->value('role'));
     }

@@ -61,7 +61,7 @@ class LecturerDashboardAndSocTest extends TestCase
         $response = $this->withCredentials()
             ->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, (string) $adminLogin['sessionToken'])
             ->withSession($this->adminMfaSession())
-            ->get('/admin/soc');
+            ->get('/pintu-uji-rahasia/soc');
 
         $response->assertStatus(200);
         $content = $response->getContent();

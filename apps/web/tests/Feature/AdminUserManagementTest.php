@@ -78,11 +78,11 @@ class AdminUserManagementTest extends TestCase
         $this->unencryptedCookies = [];
         $this->flushSession();
 
-        $resUnauth = $this->get('/admin/pengguna');
+        $resUnauth = $this->get('/pintu-uji-rahasia/pengguna');
         $resUnauth->assertStatus(404);
 
         $student = $this->createStudent();
-        $resStudent = $this->actingAs($student)->get('/admin/pengguna');
+        $resStudent = $this->actingAs($student)->get('/pintu-uji-rahasia/pengguna');
         $resStudent->assertStatus(404);
     }
 
@@ -94,7 +94,7 @@ class AdminUserManagementTest extends TestCase
         $auth = $this->authenticateAdminOwner();
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->get('/admin/pengguna');
+            ->get('/pintu-uji-rahasia/pengguna');
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.users.index');
@@ -121,7 +121,7 @@ class AdminUserManagementTest extends TestCase
         ]);
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->get('/admin/pengguna?q='.$uniqueKeyword.'&role=dosen&status=active');
+            ->get('/pintu-uji-rahasia/pengguna?q='.$uniqueKeyword.'&role=dosen&status=active');
 
         $response->assertStatus(200);
         $response->assertSee($targetUser->email);
@@ -148,7 +148,7 @@ class AdminUserManagementTest extends TestCase
         ];
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post('/admin/pengguna', $payload);
+            ->post('/pintu-uji-rahasia/pengguna', $payload);
 
         $response->assertRedirect(route('admin.users.index'));
         $response->assertSessionHas('success');
@@ -178,7 +178,7 @@ class AdminUserManagementTest extends TestCase
         $file = UploadedFile::fake()->createWithContent('import_pengguna.csv', $csvContent);
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post('/admin/pengguna/import-csv', [
+            ->post('/pintu-uji-rahasia/pengguna/import-csv', [
                 'csv_file' => $file,
             ]);
 
@@ -212,7 +212,7 @@ class AdminUserManagementTest extends TestCase
         ];
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post("/admin/pengguna/{$student->id}/update", $payload);
+            ->post("/pintu-uji-rahasia/pengguna/{$student->id}/update", $payload);
 
         $response->assertRedirect(route('admin.users.index'));
         $response->assertSessionHas('success');
@@ -248,7 +248,7 @@ class AdminUserManagementTest extends TestCase
 
         // Bekukan akun mahasiswa
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post("/admin/pengguna/{$student->id}/status", [
+            ->post("/pintu-uji-rahasia/pengguna/{$student->id}/status", [
                 'status' => 'suspended',
                 'reason' => 'Terindikasi melakukan serangan brute force pada bilik',
             ]);
@@ -273,7 +273,7 @@ class AdminUserManagementTest extends TestCase
 
         // Coba demosi akun admin pemilik menjadi mahasiswa
         $resDemote = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post("/admin/pengguna/{$ownerAdmin->id}/update", [
+            ->post("/pintu-uji-rahasia/pengguna/{$ownerAdmin->id}/update", [
                 'full_name' => 'Owner Hacked',
                 'role' => 'mahasiswa',
             ]);
@@ -284,7 +284,7 @@ class AdminUserManagementTest extends TestCase
 
         // Coba bekukan akun admin pemilik
         $resSuspend = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post("/admin/pengguna/{$ownerAdmin->id}/status", [
+            ->post("/pintu-uji-rahasia/pengguna/{$ownerAdmin->id}/status", [
                 'status' => 'banned',
             ]);
 
@@ -303,7 +303,7 @@ class AdminUserManagementTest extends TestCase
         $newPass = 'PassBaruKancil2026!';
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post("/admin/pengguna/{$student->id}/reset-password", [
+            ->post("/pintu-uji-rahasia/pengguna/{$student->id}/reset-password", [
                 'new_password' => $newPass,
                 'new_password_confirmation' => $newPass,
             ]);
@@ -332,7 +332,7 @@ class AdminUserManagementTest extends TestCase
         ]);
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->get('/admin/pengguna?q='.urlencode($user->email));
+            ->get('/pintu-uji-rahasia/pengguna?q='.urlencode($user->email));
 
         $response->assertStatus(200);
         $response->assertDontSee($xssName, false);
@@ -348,7 +348,7 @@ class AdminUserManagementTest extends TestCase
         $student = $this->createStudent();
 
         $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post("/admin/pengguna/{$student->id}/update", [
+            ->post("/pintu-uji-rahasia/pengguna/{$student->id}/update", [
                 'full_name' => 'Audit Test User',
                 'role' => 'mahasiswa',
             ]);
@@ -398,9 +398,9 @@ class AdminUserManagementTest extends TestCase
         $totp = $crypto->generateTotpCode($crypto->decryptMfaSecret($auth['user']->mfa_secret_encrypted));
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post('/admin/pengguna/purge-dummy', ['totp_code' => $totp]);
+            ->post('/pintu-uji-rahasia/pengguna/purge-dummy', ['totp_code' => $totp]);
 
-        $response->assertRedirect('/admin/pengguna');
+        $response->assertRedirect('/pintu-uji-rahasia/pengguna');
         $response->assertSessionHas('success');
 
         $this->assertDatabaseMissing('users', ['id' => $dummy1->id]);

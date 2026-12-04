@@ -104,7 +104,7 @@ class AdminAuditHardeningTest extends TestCase
         $this->partialMock(AdminAuditService::class, fn ($m) => $m->shouldReceive('verifyChain')->andReturn($broken));
 
         $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $s['token'])
-            ->get('/admin/audit')
+            ->get('/pintu-uji-rahasia/audit')
             ->assertStatus(200)
             ->assertSee('MANIPULASI DATA TERDETEKSI');
     }
@@ -157,7 +157,7 @@ class AdminAuditHardeningTest extends TestCase
         $s = $this->ownerSession();
 
         $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $s['token'])
-            ->post('/admin/tantangan', $this->challengePayload())->assertSessionHas('success');
+            ->post('/pintu-uji-rahasia/tantangan', $this->challengePayload())->assertSessionHas('success');
 
         $row = AdminAudit::where('action', 'create_challenge')->latest('id')->first();
         $this->assertNotNull($row);
@@ -170,7 +170,7 @@ class AdminAuditHardeningTest extends TestCase
         $s = $this->ownerSession();
         $before = AdminAudit::count();
 
-        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $s['token'])->post('/admin/pengguna', [
+        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $s['token'])->post('/pintu-uji-rahasia/pengguna', [
             'full_name' => 'Pengguna Baru', 'email' => 'baru.'.Str::random(6).'@kampus.ac.id',
             'password' => 'KataSandiKuat123#', 'role' => 'mahasiswa',
         ])->assertSessionHasNoErrors();
@@ -182,7 +182,7 @@ class AdminAuditHardeningTest extends TestCase
     {
         $s = $this->ownerSession();
 
-        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $s['token'])->get('/admin/pengguna')->assertStatus(200);
+        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $s['token'])->get('/pintu-uji-rahasia/pengguna')->assertStatus(200);
 
         $row = AdminAudit::latest('id')->first();
         $this->assertSame('view_user_list', $row->action);

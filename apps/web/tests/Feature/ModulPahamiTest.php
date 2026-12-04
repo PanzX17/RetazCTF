@@ -26,7 +26,7 @@ class ModulPahamiTest extends TestCase
     {
         parent::setUp();
         $this->challengeId = 'uji-pahami-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($this->challengeId))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($this->challengeId))->assertRedirect('/pintu-uji-rahasia/tantangan');
     }
 
     private function page(string $token, ?string $id = null): TestResponse
@@ -107,7 +107,7 @@ class ModulPahamiTest extends TestCase
         $this->page($s['token'], 'Bukan Id Valid!')->assertStatus(404);
 
         $draft = 'uji-draf-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($draft, 'draft'))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($draft, 'draft'))->assertRedirect('/pintu-uji-rahasia/tantangan');
         $this->page($s['token'], $draft)->assertStatus(404);
     }
 

@@ -95,7 +95,7 @@ Setelah flag benar, panel **Analisis Kode** terbuka dengan dua jalur:
    - **Ekspor Data Riset (CSV)**: Mengekspor log pembelajaran yang hanya memuat mahasiswa yang memberi consent riset, dengan nama disamarkan menjadi pseudonim.
 
 ### Alur 7: Portal Admin Pemilik & SOC
-1. Admin memakai domain yang sama dengan platform (keputusan butir 3). Halaman masuk hanya ada di alamat rahasia dari `ADMIN_LOGIN_PATH` pada `.env`, verifikasi TOTP di `/admin/mfa`, dasbor di `/admin`. Siapa pun yang bukan pemilik, atau yang belum lolos TOTP, menerima `404 Not Found` (endpoint cloaking).
+1. Admin memakai domain yang sama dengan platform (keputusan butir 3). Halaman masuk hanya ada di alamat rahasia dari `ADMIN_LOGIN_PATH` pada `.env`, verifikasi TOTP di `/<alamat>/mfa`, dasbor di `/<alamat>/dasbor`. Siapa pun yang bukan pemilik, atau yang belum lolos TOTP, menerima `404 Not Found` (endpoint cloaking).
 2. Login dikunci hanya ke satu email pemilik dari file lingkungan (`.env`).
 3. Dilengkapi verifikasi **TOTP MFA** (Google Authenticator) dengan sesi pendek (30 menit).
 4. **Mode Pemeliharaan**: menutup situs untuk semua selain pemilik. Menyalakannya mewajibkan kode TOTP baru dan tercatat di log audit.

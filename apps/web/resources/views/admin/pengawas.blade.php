@@ -20,7 +20,7 @@
 
   <section class="panel" style="padding: 18px 20px;" aria-labelledby="judul-pindai">
     <h2 id="judul-pindai" style="font-size: 16px; margin: 0 0 8px;">Pindai perilaku 24 jam terakhir</h2>
-    <form method="POST" action="/admin/pengawas/pindai" style="margin-bottom: 12px;">
+    <form method="POST" action="{{ \App\Support\AdminLoginPath::base() }}/pengawas/pindai" style="margin-bottom: 12px;">
       @csrf
       <button type="submit" class="admin-btn admin-btn-primary">Pindai sekarang</button>
     </form>
@@ -49,12 +49,12 @@
           Terdeteksi oleh {{ $methodLabel[$p['method']] ?? $p['method'] }}.
         </p>
         @if ($p['status'] === 'baru')
-          <form method="POST" action="/admin/pengawas/{{ $p['id'] }}/status" style="display: inline;">
+          <form method="POST" action="{{ \App\Support\AdminLoginPath::base() }}/pengawas/{{ $p['id'] }}/status" style="display: inline;">
             @csrf
             <input type="hidden" name="status" value="ditinjau" />
             <button type="submit" class="admin-btn">Tandai ditinjau</button>
           </form>
-          <form method="POST" action="/admin/pengawas/{{ $p['id'] }}/status" style="display: inline;">
+          <form method="POST" action="{{ \App\Support\AdminLoginPath::base() }}/pengawas/{{ $p['id'] }}/status" style="display: inline;">
             @csrf
             <input type="hidden" name="status" value="diabaikan" />
             <button type="submit" class="admin-btn">Abaikan</button>
@@ -101,13 +101,13 @@
       }
       var idBtn = box.querySelector('[data-identitas]');
       if (idBtn) idBtn.addEventListener('click', function () {
-        post('/admin/pengawas/' + id + '/identitas', reason.value).then(function (d) {
+        post('{{ \App\Support\AdminLoginPath::base() }}/pengawas/' + id + '/identitas', reason.value).then(function (d) {
           show(d, function (x) { out.textContent = x.name + ' (' + x.email + ')'; });
         }).catch(function () { out.textContent = 'Tidak dapat menghubungi peladen.'; });
       });
       var cvBtn = box.querySelector('[data-percakapan]');
       if (cvBtn) cvBtn.addEventListener('click', function () {
-        post('/admin/pengawas/' + id + '/percakapan', reason.value, box.querySelector('[data-kode]').value).then(function (d) {
+        post('{{ \App\Support\AdminLoginPath::base() }}/pengawas/' + id + '/percakapan', reason.value, box.querySelector('[data-kode]').value).then(function (d) {
           show(d, function (x) {
             if (!x.messages.length) { out.textContent = 'Tidak ada pesan.'; return; }
             x.messages.forEach(function (m) {

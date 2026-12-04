@@ -131,12 +131,12 @@ class ModulPerbaikiTest extends TestCase
         $this->page($s['token'], self::IDOR)->assertRedirect('/tantangan/'.self::IDOR.'/lab');
 
         $content = 'uji-perbaiki-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($content))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($content))->assertRedirect('/pintu-uji-rahasia/tantangan');
         $this->page($s['token'], $content)->assertStatus(404);
         $this->page($s['token'], 'tidak-ada-ini')->assertStatus(404);
 
         $draft = 'uji-draf-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($draft, 'draft'))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($draft, 'draft'))->assertRedirect('/pintu-uji-rahasia/tantangan');
         $this->page($s['token'], $draft)->assertStatus(404);
 
         $this->defaultCookies = [];
@@ -226,7 +226,7 @@ class ModulPerbaikiTest extends TestCase
         $this->assertStringContainsString('data-next="/tantangan/'.self::IDOR.'/perbaiki"', $html);
 
         $content = 'uji-perbaiki-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($content))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($content))->assertRedirect('/pintu-uji-rahasia/tantangan');
         $html = $this->withCredentials()->withUnencryptedCookie('kancil_session', $s['token'])
             ->get('/tantangan/'.$content.'/lab')->assertOk()->getContent();
         $this->assertStringNotContainsString('/perbaiki"', $html);

@@ -67,7 +67,7 @@
     @endif
   </p>
 
-  <form action="/admin/pemeliharaan" method="POST" style="margin: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;" data-confirm="{{ $maintenanceActive ? 'Buka kembali situs untuk semua pengguna?' : 'Tutup situs untuk semua pengguna selain admin?' }}">
+  <form action="{{ \App\Support\AdminLoginPath::base() }}/pemeliharaan" method="POST" style="margin: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;" data-confirm="{{ $maintenanceActive ? 'Buka kembali situs untuk semua pengguna?' : 'Tutup situs untuk semua pengguna selain admin?' }}">
     @csrf
     <input type="hidden" name="aktif" value="{{ $maintenanceActive ? '0' : '1' }}" />
     @if ($maintenanceActive)
@@ -118,7 +118,7 @@
 
     <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
       <span class="font-mono text-xs text-muted">Penyedia: {{ strtoupper($aiStats['provider'] ?? 'MOCK') }}</span>
-      <form action="/admin/ai/circuit-breaker" method="POST" style="margin: 0;" data-confirm="{{ !empty($aiStats['circuit_breaker']) ? 'Nyalakan kembali seluruh layanan Pemandu AI?' : 'PERINGATAN: Membekukan saklar AI akan menghentikan seluruh respon Pemandu AI untuk mahasiswa. Lanjutkan?' }}">
+      <form action="{{ \App\Support\AdminLoginPath::base() }}/ai/circuit-breaker" method="POST" style="margin: 0;" data-confirm="{{ !empty($aiStats['circuit_breaker']) ? 'Nyalakan kembali seluruh layanan Pemandu AI?' : 'PERINGATAN: Membekukan saklar AI akan menghentikan seluruh respon Pemandu AI untuk mahasiswa. Lanjutkan?' }}">
         @csrf
         @if (!empty($aiStats['circuit_breaker']))
           <button type="submit" class="admin-btn admin-btn-primary" style="font-size: 13px;">
@@ -161,10 +161,10 @@
     </div>
 
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px;">
-      <a href="/admin/pengguna" class="admin-btn" style="font-size: 13px;" title="Kelola dan bersihkan akun dummy di menu Pengguna">
+      <a href="{{ \App\Support\AdminLoginPath::base() }}/pengguna" class="admin-btn" style="font-size: 13px;" title="Kelola dan bersihkan akun dummy di menu Pengguna">
         Kelola &amp; Purge Pengguna &rarr;
       </a>
-      <form action="/admin/system/prune-sessions" method="POST" style="margin: 0;">
+      <form action="{{ \App\Support\AdminLoginPath::base() }}/system/prune-sessions" method="POST" style="margin: 0;">
         @csrf
         <button type="submit" class="admin-btn" style="font-size: 13px;" {{ ($sessionStats['expired'] ?? 0) === 0 ? 'disabled' : '' }}>
           Bersihkan Sesi Kedaluwarsa
@@ -180,7 +180,7 @@
     <h2 style="font-size: 20px; margin: 0;">
       Aktivitas Audit Rantai Terkini
     </h2>
-    <a href="/admin/audit" class="admin-btn" style="font-size: 13px;">
+    <a href="{{ \App\Support\AdminLoginPath::base() }}/audit" class="admin-btn" style="font-size: 13px;">
       Buka Seluruh Log Audit &rarr;
     </a>
   </div>

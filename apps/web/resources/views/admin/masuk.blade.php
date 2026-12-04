@@ -7,7 +7,7 @@
   <header class="launch-header" style="border-bottom: 1px solid var(--garis); background: var(--kertas-2);">
     <div class="launch-container launch-nav-wrap">
       <div style="display: flex; align-items: center; gap: 16px;">
-        <a href="/admin" aria-label="RetazCTF Admin, kembali ke halaman masuk" style="display:inline-flex;align-items:center;text-decoration:none;">
+        <a href="{{ \App\Support\AdminLoginPath::base() }}" aria-label="RetazCTF Admin, kembali ke halaman masuk" style="display:inline-flex;align-items:center;text-decoration:none;">
           <img
             src="/brand/retazctf-lockup.png"
             alt="RetazCTF"
@@ -62,7 +62,7 @@
           Fitur pengujian lokal untuk login instan sebagai akun pemilik terdaftar tanpa sambungan Google OAuth riil.
         </p>
 
-        <form action="/admin/dev-login" method="POST">
+        <form action="{{ \App\Support\AdminLoginPath::base() }}/dev-login" method="POST">
           @csrf
           <button type="submit" class="btn-secondary" style="width: 100%; justify-content: center; font-size: 13.5px;">
             Masuk sebagai Pemilik Admin

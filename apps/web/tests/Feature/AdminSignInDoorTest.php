@@ -106,7 +106,7 @@ class AdminSignInDoorTest extends TestCase
         $this->ensureOwnerAdmin(self::OWNER);
         $this->fakeGoogle(self::OWNER);
 
-        $this->googleBack($this->door())->assertRedirect('/admin/mfa');
+        $this->googleBack($this->door())->assertRedirect('/pintu-uji-rahasia/mfa');
     }
 
     public function test_a_trusted_browser_goes_straight_in_until_the_totp_secret_changes(): void
@@ -116,14 +116,14 @@ class AdminSignInDoorTest extends TestCase
         $trust = app(AdminTrustedDevice::class)->issue($owner->id)->getValue();
         $cookies = $this->door() + [AdminTrustedDevice::COOKIE => $trust];
 
-        $this->googleBack($cookies)->assertRedirect('/admin')->assertSessionHas('admin_totp_verified_at');
+        $this->googleBack($cookies)->assertRedirect('/pintu-uji-rahasia/dasbor')->assertSessionHas('admin_totp_verified_at');
         $row = AdminAudit::on('mysql_audit')->where('action', 'admin_login_success')->orderByDesc('id')->first();
         $this->assertSame('trusted_device', $row->details_sanitized['method']);
 
         $original = $owner->mfa_secret_encrypted;
         DB::table('users')->where('id', $owner->id)->update(['mfa_secret_encrypted' => app(CryptoService::class)->encryptMfaSecret('KRSXG5CTMVRXEZLU')]);
         try {
-            $this->googleBack($cookies)->assertRedirect('/admin/mfa');
+            $this->googleBack($cookies)->assertRedirect('/pintu-uji-rahasia/mfa');
         } finally {
             DB::table('users')->where('id', $owner->id)->update(['mfa_secret_encrypted' => $original]);
         }
@@ -143,11 +143,11 @@ class AdminSignInDoorTest extends TestCase
             $code = app(CryptoService::class)->generateTotpCode(self::TEST_TOTP_SECRET);
 
             return $this->withCredentials()->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-                ->post('/admin/mfa', ['code' => $code] + $extra);
+                ->post('/pintu-uji-rahasia/mfa', ['code' => $code] + $extra);
         };
 
-        $submit([])->assertRedirect('/admin')->assertCookieMissing(AdminTrustedDevice::COOKIE);
-        $submit(['percaya' => '1'])->assertRedirect('/admin')->assertCookie(AdminTrustedDevice::COOKIE);
+        $submit([])->assertRedirect('/pintu-uji-rahasia/dasbor')->assertCookieMissing(AdminTrustedDevice::COOKIE);
+        $submit(['percaya' => '1'])->assertRedirect('/pintu-uji-rahasia/dasbor')->assertCookie(AdminTrustedDevice::COOKIE);
     }
 
     public function test_the_short_session_still_ends_on_a_trusted_browser(): void
@@ -163,7 +163,7 @@ class AdminSignInDoorTest extends TestCase
         $this->withCredentials()->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
             ->withCookie(AdminTrustedDevice::COOKIE, (string) app(AdminTrustedDevice::class)->issue($owner->id)->getValue())
             ->withSession($this->adminMfaSession(now()->subHour()->timestamp))
-            ->get('/admin')
+            ->get('/pintu-uji-rahasia/dasbor')
             ->assertRedirectContains('/pintu-uji-rahasia');
         $this->assertSame(0, DB::table('sessions')->where('token_hash', app(CryptoService::class)->sha256Hex($token))->count());
     }

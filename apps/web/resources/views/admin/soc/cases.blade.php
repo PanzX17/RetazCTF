@@ -364,7 +364,7 @@
 
     numberElem.textContent = caseNumber;
     studentElem.textContent = studentName || 'Anonim';
-    form.action = '/admin/soc/kasus/' + caseId + '/status';
+    form.action = '{{ \App\Support\AdminLoginPath::base() }}/soc/kasus/' + caseId + '/status';
 
     if (currentStatus === 'open') {
       statusSelect.value = 'investigating';

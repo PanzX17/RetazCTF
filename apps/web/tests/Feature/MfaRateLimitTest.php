@@ -53,7 +53,7 @@ class MfaRateLimitTest extends TestCase
         return $this->withServerVariables(['REMOTE_ADDR' => $ip])
             ->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
             ->withSession($this->adminMfaSession())
-            ->post('/admin/pemeliharaan', [
+            ->post('/pintu-uji-rahasia/pemeliharaan', [
                 'aktif' => '1',
                 'totp_code' => '000000',
             ]);

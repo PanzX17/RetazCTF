@@ -145,7 +145,7 @@ class ModulProgressTest extends TestCase
         $s = $this->createStudentSession('mp3');
         $this->enter($s['token'], 'tidak-ada-ini')->assertStatus(404);
         $draft = 'uji-draf-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($draft, 'draft'))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($draft, 'draft'))->assertRedirect('/pintu-uji-rahasia/tantangan');
         $this->enter($s['token'], $draft)->assertStatus(404);
 
         $this->defaultCookies = [];
@@ -230,7 +230,7 @@ class ModulProgressTest extends TestCase
         $before = $count();
 
         foreach (range(1, 3) as $i) {
-            $this->storeAdminChallenge($this->threeTaskPayload('uji-kat-'.$i.'-'.bin2hex(random_bytes(2))))->assertRedirect('/admin/tantangan');
+            $this->storeAdminChallenge($this->threeTaskPayload('uji-kat-'.$i.'-'.bin2hex(random_bytes(2))))->assertRedirect('/pintu-uji-rahasia/tantangan');
         }
         // storeAdminChallenge left the admin cookie on the client; go back to the student.
         $after = $count();

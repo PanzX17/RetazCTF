@@ -53,7 +53,7 @@ class ModulJelaskanTest extends TestCase
     private function contentChallenge(): string
     {
         $id = 'uji-jelas-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($id))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($id))->assertRedirect('/pintu-uji-rahasia/tantangan');
 
         return $id;
     }
@@ -111,7 +111,7 @@ class ModulJelaskanTest extends TestCase
 
         $this->page($s['token'], 'tidak-ada-ini')->assertStatus(404);
         $draft = 'uji-draf-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($draft, 'draft'))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($draft, 'draft'))->assertRedirect('/pintu-uji-rahasia/tantangan');
         $this->page($s['token'], $draft)->assertStatus(404);
 
         $this->defaultCookies = [];

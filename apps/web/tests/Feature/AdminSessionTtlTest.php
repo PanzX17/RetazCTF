@@ -47,7 +47,7 @@ class AdminSessionTtlTest extends TestCase
 
         $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
             ->withSession($this->adminMfaSession())
-            ->get('/admin')
+            ->get('/pintu-uji-rahasia/dasbor')
             ->assertStatus(200);
     }
 
@@ -57,16 +57,16 @@ class AdminSessionTtlTest extends TestCase
 
         $first = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
             ->withSession($this->adminMfaSession(now()->subMinutes(16)->timestamp))
-            ->get('/admin');
-        $first->assertRedirect('/admin/mfa');
+            ->get('/pintu-uji-rahasia/dasbor');
+        $first->assertRedirect('/pintu-uji-rahasia/mfa');
 
         // No re-seeding: this is the request that used to slip through on sessions.mfa_verified = 1.
-        $second = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)->get('/admin');
-        $second->assertRedirect('/admin/mfa');
+        $second = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)->get('/pintu-uji-rahasia/dasbor');
+        $second->assertRedirect('/pintu-uji-rahasia/mfa');
 
         // The MFA page must show the form, not bounce back to /admin (no redirect loop).
         $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->get('/admin/mfa')
+            ->get('/pintu-uji-rahasia/mfa')
             ->assertStatus(200);
     }
 
@@ -75,8 +75,8 @@ class AdminSessionTtlTest extends TestCase
         $token = $this->adminCookie();
 
         $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->get('/admin')
-            ->assertRedirect('/admin/mfa');
+            ->get('/pintu-uji-rahasia/dasbor')
+            ->assertRedirect('/pintu-uji-rahasia/mfa');
     }
 
     public function test_json_admin_endpoint_after_ttl_returns_mfa_required(): void
@@ -85,7 +85,7 @@ class AdminSessionTtlTest extends TestCase
 
         $this->withCredentials()->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
             ->withSession($this->adminMfaSession(now()->subMinutes(16)->timestamp))
-            ->postJson('/admin/audit/verify')
+            ->postJson('/pintu-uji-rahasia/audit/verify')
             ->assertStatus(403)
             ->assertJsonPath('code', 'MFA_REQUIRED');
     }
@@ -101,7 +101,7 @@ class AdminSessionTtlTest extends TestCase
                 'admin_totp_verified_at' => now()->subMinutes(4)->timestamp,
                 'admin_last_activity' => now()->subMinutes(6)->timestamp,
             ])
-            ->get('/admin');
+            ->get('/pintu-uji-rahasia/dasbor');
 
         $res->assertRedirectContains('/pintu-uji-rahasia');
         $this->assertStringContainsString('5 menit', rawurldecode((string) $res->headers->get('Location')));

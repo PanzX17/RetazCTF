@@ -38,7 +38,7 @@ class ModulLabBantuanTest extends TestCase
     private function contentChallenge(): string
     {
         $id = 'uji-bantu-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($id))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($id))->assertRedirect('/pintu-uji-rahasia/tantangan');
 
         return $id;
     }

@@ -624,7 +624,7 @@ Dr. Siti Aminah,siti@dosen.kampus.ac.id,dosen,DosenKancil@2026</pre>
 
   function openEditUserModal(id, fullName, role, profession, skill, isOwner) {
     var form = document.getElementById('editUserForm');
-    form.action = '/admin/pengguna/' + id + '/update';
+    form.action = '{{ \App\Support\AdminLoginPath::base() }}/pengguna/' + id + '/update';
 
     document.getElementById('editFullName').value = fullName;
     document.getElementById('editRole').value = role;
@@ -646,7 +646,7 @@ Dr. Siti Aminah,siti@dosen.kampus.ac.id,dosen,DosenKancil@2026</pre>
 
   function openStatusModal(id, fullName, status) {
     var form = document.getElementById('statusUserForm');
-    form.action = '/admin/pengguna/' + id + '/status';
+    form.action = '{{ \App\Support\AdminLoginPath::base() }}/pengguna/' + id + '/status';
 
     document.getElementById('statusModalUserName').textContent = fullName;
     document.getElementById('statusSelect').value = status;
@@ -660,7 +660,7 @@ Dr. Siti Aminah,siti@dosen.kampus.ac.id,dosen,DosenKancil@2026</pre>
 
   function openResetPasswordModal(id, fullName) {
     var form = document.getElementById('resetPasswordForm');
-    form.action = '/admin/pengguna/' + id + '/reset-password';
+    form.action = '{{ \App\Support\AdminLoginPath::base() }}/pengguna/' + id + '/reset-password';
 
     document.getElementById('resetModalUserName').textContent = fullName;
     document.getElementById('newPassword').value = '';

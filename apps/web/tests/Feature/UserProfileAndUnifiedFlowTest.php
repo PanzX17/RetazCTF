@@ -248,7 +248,7 @@ class UserProfileAndUnifiedFlowTest extends TestCase
             ->get('/belajar');
 
         $response->assertStatus(200);
-        $response->assertSee('href="/admin"', false);
+        $response->assertSee('href="/pintu-uji-rahasia/dasbor"', false);
         $response->assertSee('Dashboard Admin');
     }
 }

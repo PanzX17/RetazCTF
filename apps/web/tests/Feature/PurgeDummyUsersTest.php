@@ -60,7 +60,7 @@ class PurgeDummyUsersTest extends TestCase
 
     private function purge(string $token, array $body = [])
     {
-        return $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)->post('/admin/pengguna/purge-dummy', $body);
+        return $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)->post('/pintu-uji-rahasia/pengguna/purge-dummy', $body);
     }
 
     public function test_only_example_test_accounts_are_removed_and_real_users_survive(): void

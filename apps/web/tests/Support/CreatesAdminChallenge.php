@@ -33,7 +33,7 @@ trait CreatesAdminChallenge
         $this->withSession($this->adminMfaSession());
 
         return $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->post('/admin/tantangan', $payload);
+            ->post('/pintu-uji-rahasia/tantangan', $payload);
     }
 
     /**

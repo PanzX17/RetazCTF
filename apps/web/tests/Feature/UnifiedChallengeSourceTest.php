@@ -85,8 +85,8 @@ class UnifiedChallengeSourceTest extends TestCase
     {
         $auth = $this->adminSession();
         $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post('/admin/tantangan', $this->payload($id, $status))
-            ->assertRedirect('/admin/tantangan');
+            ->post('/pintu-uji-rahasia/tantangan', $this->payload($id, $status))
+            ->assertRedirect('/pintu-uji-rahasia/tantangan');
     }
 
     public function test_student_can_open_a_published_challenge_created_by_an_admin(): void
@@ -154,7 +154,7 @@ class UnifiedChallengeSourceTest extends TestCase
         $auth = $this->adminSession();
 
         $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post('/admin/tantangan', $this->payload('00-pengenalan-http'))
+            ->post('/pintu-uji-rahasia/tantangan', $this->payload('00-pengenalan-http'))
             ->assertSessionHasErrors('id');
 
         $this->assertSame(0, DB::table('challenges')->where('id', '00-pengenalan-http')->where('title', 'Tantangan Buatan Admin Uji')->count());

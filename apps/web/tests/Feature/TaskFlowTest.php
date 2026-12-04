@@ -26,7 +26,7 @@ class TaskFlowTest extends TestCase
     {
         parent::setUp();
         $this->challengeId = 'uji-tugas-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($this->challengeId))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($this->challengeId))->assertRedirect('/pintu-uji-rahasia/tantangan');
     }
 
     private function taskId(int $n): string
@@ -166,7 +166,7 @@ class TaskFlowTest extends TestCase
 
         // A task of another challenge, addressed through this challenge's URL.
         $otherId = 'uji-lain-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($otherId))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($otherId))->assertRedirect('/pintu-uji-rahasia/tantangan');
         $this->api($b['token'], 'POST', '/tasks/'.$otherId.'-t1/answer', ['answer' => 'alpha'])->assertStatus(404);
         $this->api($b['token'], 'POST', '/tasks/'.$otherId.'-t1/hints/unlock', ['level' => 1])->assertStatus(404);
     }
@@ -272,7 +272,7 @@ class TaskFlowTest extends TestCase
         $this->assertSame(0, DB::table('challenges')->where('id', $payload['id'])->count());
 
         $payload['status'] = 'draft';
-        $this->storeAdminChallenge($payload)->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($payload)->assertRedirect('/pintu-uji-rahasia/tantangan');
         $this->assertSame(1, DB::table('challenges')->where('id', $payload['id'])->where('status', 'draft')->count());
     }
 }

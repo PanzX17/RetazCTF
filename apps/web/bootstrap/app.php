@@ -6,6 +6,7 @@ use App\Http\Middleware\AdminAuditMiddleware;
 use App\Http\Middleware\BlockDuringMaintenance;
 use App\Http\Middleware\EnforceAdminShortSession;
 use App\Http\Middleware\EnsureAdminOwner;
+use App\Http\Middleware\EnsureAdminPath;
 use App\Http\Middleware\EnsureAdminSubdomain;
 use App\Http\Middleware\EnsureAdminTotp;
 use App\Http\Middleware\SecurityHeaders;
@@ -39,6 +40,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin.subdomain' => EnsureAdminSubdomain::class,
+            'admin.path' => EnsureAdminPath::class,
             'admin.owner' => EnsureAdminOwner::class,
             'admin.totp' => EnsureAdminTotp::class,
             'admin.short_session' => EnforceAdminShortSession::class,

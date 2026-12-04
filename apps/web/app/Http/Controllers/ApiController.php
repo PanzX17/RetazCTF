@@ -516,7 +516,7 @@ class ApiController extends Controller
             if (! empty($outcome['requiresBanding']) || ($outcome['user']['status'] ?? '') === 'suspended') {
                 $redirectTo = '/banding';
             } elseif (! empty($outcome['requiresMfa']) || ($outcome['user']['role'] ?? '') === 'admin') {
-                $redirectTo = '/admin/mfa';
+                $redirectTo = AdminLoginPath::to('mfa');
             } elseif (! empty($outcome['requiresOnboarding']) || empty($outcome['user']['tosAcceptedAt'])) {
                 $redirectTo = '/aturan-main';
             } elseif (($outcome['user']['role'] ?? '') === 'dosen') {
@@ -532,9 +532,9 @@ class ApiController extends Controller
 
             // A trusted browser goes straight in; every other one is asked for the code.
             $trusted = app(AdminTrustedDevice::class);
-            if ($redirectTo === '/admin/mfa' && $trusted->isTrusted($request, (string) $outcome['user']['id'])) {
+            if ($redirectTo === AdminLoginPath::to('mfa') && $trusted->isTrusted($request, (string) $outcome['user']['id'])) {
                 $this->completeTrustedAdminSignIn($request, (string) $outcome['sessionToken'], $correlationId);
-                $redirectTo = '/admin';
+                $redirectTo = AdminLoginPath::to();
             }
 
             // Signed in and heading to a dashboard: the next page plays the short RetazCTF transition.
@@ -774,7 +774,7 @@ class ApiController extends Controller
         } elseif (($outcome['user']['role'] ?? '') === 'dosen') {
             $redirectTo = '/dosen';
         } elseif (($outcome['user']['role'] ?? '') === 'admin') {
-            $redirectTo = '/admin';
+            $redirectTo = AdminLoginPath::to();
         }
 
         $sessionCookie = $this->auth->makeCookie(
@@ -859,7 +859,7 @@ class ApiController extends Controller
 
             $redirectTo = $ctx['user']['status'] === 'pending_onboarding' || $ctx['user']['tosAcceptedAt'] === null
                 ? '/aturan-main'
-                : (($ctx['user']['role'] ?? '') === 'admin' ? '/admin' : '/beranda');
+                : (($ctx['user']['role'] ?? '') === 'admin' ? AdminLoginPath::to() : '/beranda');
 
             return response()->json([
                 'ok' => true,

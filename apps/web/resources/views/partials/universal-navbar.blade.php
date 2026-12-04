@@ -32,7 +32,7 @@
       @if (!empty($user))
         @if (($user['role'] ?? '') === 'admin')
           <a
-            href="/admin"
+            href="{{ \App\Support\AdminLoginPath::to() }}"
             class="launch-btn-primary"
             style="min-height: 38px; padding: 7px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 7px; background: rgba(179, 64, 42, 0.15); color: var(--aksen); border: 1px solid var(--aksen); text-decoration: none;"
             title="Buka Dashboard Administratif &amp; SOC"

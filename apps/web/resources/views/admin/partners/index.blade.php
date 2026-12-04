@@ -396,7 +396,7 @@
 
   function openEditModal(id, name, badge, tooltip, iconKey, sortOrder, isActive) {
     var form = document.getElementById('editPartnerForm');
-    form.action = '/admin/tampilan/mitra/' + id + '/update';
+    form.action = '{{ \App\Support\AdminLoginPath::base() }}/tampilan/mitra/' + id + '/update';
 
     document.getElementById('editModalHeaderName').textContent = name;
     document.getElementById('editName').value = name;

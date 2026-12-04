@@ -25,6 +25,8 @@ class AdminAuditMiddleware
     {
         $response = $next($request);
         $user = $request->attributes->get('admin_user');
+        // The secret prefix stays out of the audit trail.
+        $path = 'admin/'.preg_replace('#^[^/]+/?#', '', $request->path());
 
         // Reads of personal data are recorded too (docs/KEPUTUSAN.md #19).
         if ($request->isMethod('GET') && $user !== null && in_array($request->route()?->getName(), self::AUDITED_READ_ROUTES, true)) {
@@ -50,17 +52,17 @@ class AdminAuditMiddleware
         // Hanya catat mutasi HTTP (POST, PUT, PATCH, DELETE) atau aksi autentikasi
         if (in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
             if ($user !== null) {
-                $actionName = $request->route()?->getName() ?? strtolower($request->method()).':'.$request->path();
+                $actionName = $request->route()?->getName() ?? strtolower($request->method()).':'.$path;
 
                 $this->auditService->record([
                     'actor_id' => $user['id'],
                     'actor_email' => $user['email'],
                     'action' => $actionName,
                     'target_type' => 'admin_route',
-                    'target_id' => $request->path(),
+                    'target_id' => $path,
                     'details' => [
                         'method' => $request->method(),
-                        'path' => $request->path(),
+                        'path' => $path,
                         'status_code' => $response->getStatusCode(),
                         'input' => $request->except(['_token', 'password', 'totp_code', 'secret']),
                     ],

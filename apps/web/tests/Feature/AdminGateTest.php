@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Models\AdminAudit;
 use App\Services\AuthService;
 use App\Services\CryptoService;
 use App\Support\AdminLoginPath;
@@ -61,7 +62,7 @@ class AdminGateTest extends TestCase
     public function test_the_sign_in_page_exists_only_at_the_configured_address(): void
     {
         $this->get('/pintu-uji-rahasia')->assertStatus(200);
-        foreach (['/hayo-admin', '/admin/masuk', '/portal-admin/masuk', '/pintu-uji-lain'] as $path) {
+        foreach (['/hayo-admin', '/admin', '/admin/mfa', '/admin/pengguna', '/admin/masuk', '/portal-admin/masuk', '/pintu-uji-lain'] as $path) {
             $this->get($path)->assertStatus(404);
         }
 
@@ -83,8 +84,8 @@ class AdminGateTest extends TestCase
 
     public function test_anonymous_visitors_are_never_told_the_address(): void
     {
-        $this->get('/admin/mfa')->assertStatus(404);
-        $this->post('/admin/mfa', ['totp_code' => '000000'])->assertStatus(404);
+        $this->get('/pintu-uji-rahasia/mfa')->assertStatus(404);
+        $this->post('/pintu-uji-rahasia/mfa', ['totp_code' => '000000'])->assertStatus(404);
         foreach (['/', '/masuk', '/daftar', '/dosen/masuk'] as $path) {
             $this->assertStringNotContainsString('pintu-uji-rahasia', (string) $this->get($path)->getContent(), $path);
         }
@@ -103,9 +104,9 @@ class AdminGateTest extends TestCase
     {
         $this->ensureOwnerAdmin(self::OWNER);
 
-        $res = $this->post('/admin/dev-login');
+        $res = $this->post('/pintu-uji-rahasia/dev-login');
 
-        $res->assertRedirect('/admin/mfa');
+        $res->assertRedirect('/pintu-uji-rahasia/mfa');
     }
 
     public function test_admin_never_gets_redirected_to_the_legacy_soc_path(): void
@@ -131,7 +132,7 @@ class AdminGateTest extends TestCase
             'active' => 'soc',
         ])->render();
 
-        $this->assertStringContainsString('href="/admin"', $html);
+        $this->assertStringContainsString('href="/pintu-uji-rahasia/dasbor"', $html);
         $this->assertStringNotContainsString('href="/soc"', $html);
     }
 
@@ -140,7 +141,7 @@ class AdminGateTest extends TestCase
         $owner = $this->ensureOwnerAdmin((string) config('admin.owner_email'));
 
         $this->actingAs($owner)->withSession($this->adminMfaSession())
-            ->post('/admin/logout')
+            ->post('/pintu-uji-rahasia/logout')
             ->assertRedirect('/');
     }
 
@@ -149,5 +150,38 @@ class AdminGateTest extends TestCase
         $css = (string) file_get_contents(public_path('css/reflective-card.css'));
 
         $this->assertMatchesRegularExpression('/\.reflective-profile-modal-backdrop\s*\{[^}]*visibility:\s*hidden;/', $css);
+    }
+
+    public function test_the_admin_area_exists_only_under_the_secret_prefix(): void
+    {
+        $cookie = $this->ownerCookie();
+        $owner = fn () => $this->withCredentials()->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $cookie)->withSession($this->adminMfaSession());
+
+        $owner()->get('/pintu-uji-rahasia/dasbor')->assertOk()->assertSee('href="/pintu-uji-rahasia/pengguna"', false);
+        $owner()->get('/pintu-uji-rahasia/pengguna')->assertOk();
+
+        // Gone even for the signed in owner, whatever the method.
+        foreach (['/admin', '/admin/mfa', '/admin/pengguna', '/pintu-uji-lain/dasbor'] as $path) {
+            $owner()->get($path)->assertStatus(404);
+        }
+        $owner()->post('/admin/logout')->assertStatus(404);
+
+        // Anonymous visitors cannot tell the right prefix from a wrong one.
+        $this->flushSession();
+        $this->defaultCookies = [];
+        $this->unencryptedCookies = [];
+        $this->get('/pintu-uji-rahasia/dasbor')->assertStatus(404);
+        $this->get('/pintu-uji-lain/dasbor')->assertStatus(404);
+    }
+
+    public function test_the_audit_trail_does_not_store_the_secret_prefix(): void
+    {
+        $owner = $this->ensureOwnerAdmin(self::OWNER);
+        $this->actingAs($owner)->withSession($this->adminMfaSession())->post('/pintu-uji-rahasia/system/prune-sessions');
+        $this->actingAs($owner)->withSession($this->adminMfaSession())->post('/pintu-uji-rahasia/pengawas/pindai');
+
+        foreach (AdminAudit::on('mysql_audit')->orderByDesc('id')->limit(5)->get() as $row) {
+            $this->assertStringNotContainsString('pintu-uji-rahasia', json_encode([$row->action, $row->target_id, $row->details_sanitized]));
+        }
     }
 }

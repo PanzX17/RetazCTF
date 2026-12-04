@@ -20,6 +20,7 @@ use App\Services\MetricsService;
 use App\Services\ModulProgressService;
 use App\Services\ThreatIntelligenceService;
 use App\Services\TrustProxyService;
+use App\Support\AdminLoginPath;
 use App\Support\DevAdminMock;
 use App\Support\PublicChallengeCard;
 use Carbon\CarbonImmutable;
@@ -184,7 +185,7 @@ class PageController extends Controller
                 return redirect('/dosen');
             }
             if ($ctx['user']['role'] === 'admin') {
-                return redirect('/admin');
+                return redirect(AdminLoginPath::to());
             }
 
             return redirect('/');
@@ -216,7 +217,7 @@ class PageController extends Controller
                 return redirect('/aturan-main');
             }
 
-            return redirect('/admin');
+            return redirect(AdminLoginPath::to());
         }
 
         $allowDevMock = DevAdminMock::enabled($request);
@@ -273,7 +274,7 @@ class PageController extends Controller
         $hasAccepted = ! empty($ctx['user']['tosAcceptedAt']) && ($ctx['user']['status'] ?? '') !== 'pending_onboarding';
         if ($hasAccepted) {
             return redirect($ctx['user']['role'] === 'admin'
-                ? '/admin'
+                ? AdminLoginPath::to()
                 : ($ctx['user']['role'] === 'dosen' ? '/dosen' : '/'));
         }
 

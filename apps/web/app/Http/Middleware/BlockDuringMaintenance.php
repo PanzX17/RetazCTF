@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class BlockDuringMaintenance
 {
-    private const OPEN_PATHS = ['admin', 'admin/*', 'api/auth/google/*', 'auth/google/*', 'api/auth/logout'];
+    private const OPEN_PATHS = ['api/auth/google/*', 'auth/google/*', 'api/auth/logout'];
 
     public function __construct(
         private readonly MaintenanceMode $maintenance,
@@ -27,7 +27,7 @@ class BlockDuringMaintenance
 
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $this->maintenance->isActive() || $request->is(...self::OPEN_PATHS) || AdminLoginPath::matches($request->path())) {
+        if (! $this->maintenance->isActive() || $request->is(...self::OPEN_PATHS) || AdminLoginPath::matches((string) $request->segment(1))) {
             return $next($request);
         }
 

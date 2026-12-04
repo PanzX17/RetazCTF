@@ -46,7 +46,7 @@ class EnsureAdminTotp
                     ->withCookie($this->auth->makeCookie(AuthService::SESSION_COOKIE_NAME, '', 0));
             }
 
-            return redirect('/admin/mfa');
+            return redirect(AdminLoginPath::to('mfa'));
         }
 
         return $next($request);

@@ -26,7 +26,7 @@ class ModulBriefingTest extends TestCase
     {
         parent::setUp();
         $this->challengeId = 'uji-briefing-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($this->challengeId))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($this->challengeId))->assertRedirect('/pintu-uji-rahasia/tantangan');
     }
 
     private function page(string $token, string $step = 'briefing', ?string $id = null): TestResponse
@@ -128,7 +128,7 @@ class ModulBriefingTest extends TestCase
     public function test_guests_are_redirected_and_unknown_or_draft_challenges_are_404(): void
     {
         $draft = 'uji-draf-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($draft, 'draft'))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($draft, 'draft'))->assertRedirect('/pintu-uji-rahasia/tantangan');
         $s = $this->createStudentSession('br8');
 
         $this->page($s['token'], 'briefing', 'tidak-ada-ini')->assertStatus(404);

@@ -146,7 +146,7 @@ class AiInputValidationTest extends TestCase
             ->andThrow(new \RuntimeException('SQLSTATE[HY000] [1045] Access denied for user rahasia@localhost')));
 
         $res = $this->withCredentials()->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)->withSession($this->adminMfaSession())
-            ->postJson('/admin/tantangan/generate-ai', [
+            ->postJson('/pintu-uji-rahasia/tantangan/generate-ai', [
                 'owaspCategory' => 'A03:2021-Injection', 'skillLevel' => 'Dasar', 'systemTarget' => 'Linux', 'technique' => 'SQLi', 'whatToGet' => 'Flag',
             ]);
 

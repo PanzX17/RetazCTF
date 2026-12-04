@@ -35,7 +35,7 @@ class ModulLabTest extends TestCase
     private function contentChallenge(): string
     {
         $id = 'uji-lab-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($id))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($id))->assertRedirect('/pintu-uji-rahasia/tantangan');
 
         return $id;
     }
@@ -149,7 +149,7 @@ class ModulLabTest extends TestCase
     public function test_guests_are_redirected_and_unknown_or_draft_challenges_are_404(): void
     {
         $draft = 'uji-draf-'.bin2hex(random_bytes(3));
-        $this->storeAdminChallenge($this->threeTaskPayload($draft, 'draft'))->assertRedirect('/admin/tantangan');
+        $this->storeAdminChallenge($this->threeTaskPayload($draft, 'draft'))->assertRedirect('/pintu-uji-rahasia/tantangan');
         $s = $this->createStudentSession('lb6');
 
         $this->page($s['token'], 'tidak-ada-ini')->assertStatus(404);

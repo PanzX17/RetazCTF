@@ -100,12 +100,12 @@ class SocCaseManagementTest extends TestCase
         $resPublic->assertStatus(404);
 
         // Akses tanpa login mendapat 404 (cloaking)
-        $resUnauth = $this->get('/admin/soc/kasus');
+        $resUnauth = $this->get('/pintu-uji-rahasia/soc/kasus');
         $resUnauth->assertStatus(404);
 
         // Akun mahasiswa mencoba akses admin dashboard mendapat 404
         $student = $this->createStudent();
-        $resStudent = $this->actingAs($student)->get('/admin/soc/kasus');
+        $resStudent = $this->actingAs($student)->get('/pintu-uji-rahasia/soc/kasus');
         $resStudent->assertStatus(404);
     }
 
@@ -119,7 +119,7 @@ class SocCaseManagementTest extends TestCase
         $case = $this->createCase($student, ['title' => 'Anomali Token Mahasiswa Terdeteksi']);
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->get('/admin/soc/kasus');
+            ->get('/pintu-uji-rahasia/soc/kasus');
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.soc.cases');
@@ -149,7 +149,7 @@ class SocCaseManagementTest extends TestCase
         ]);
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->get('/admin/soc');
+            ->get('/pintu-uji-rahasia/soc');
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.soc.index');
@@ -194,7 +194,7 @@ class SocCaseManagementTest extends TestCase
 
         // Filter status=open & severity=critical
         $resFilter = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->get('/admin/soc/kasus?status=open&severity=critical');
+            ->get('/pintu-uji-rahasia/soc/kasus?status=open&severity=critical');
 
         $resFilter->assertStatus(200);
         $resFilter->assertSee('CAS-FILTER-OPEN');
@@ -212,7 +212,7 @@ class SocCaseManagementTest extends TestCase
 
         // Update ke status investigating
         $resInvestigating = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post("/admin/soc/kasus/{$case->id}/status", [
+            ->post("/pintu-uji-rahasia/soc/kasus/{$case->id}/status", [
                 'status' => 'investigating',
                 'admin_notes' => 'Kasus sedang ditelaah bersama tim analis lab.',
             ]);
@@ -224,7 +224,7 @@ class SocCaseManagementTest extends TestCase
 
         // Update ke status resolved
         $resResolved = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post("/admin/soc/kasus/{$case->id}/status", [
+            ->post("/pintu-uji-rahasia/soc/kasus/{$case->id}/status", [
                 'status' => 'resolved',
                 'admin_notes' => 'Aktivitas wajar dari simulasi fuzzing lokal. Kasus ditutup.',
             ]);
@@ -268,7 +268,7 @@ class SocCaseManagementTest extends TestCase
 
         // Eksekusi sanksi banned
         $resBan = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post("/admin/soc/kasus/{$case->id}/status", [
+            ->post("/pintu-uji-rahasia/soc/kasus/{$case->id}/status", [
                 'status' => 'banned',
                 'ban_duration_days' => 14,
                 'admin_notes' => 'Terbukti menyebarkan token lab dan injeksi payload berbahaya secara sengaja.',
@@ -320,14 +320,14 @@ class SocCaseManagementTest extends TestCase
         ]);
 
         $responseList = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->get('/admin/soc/kasus');
+            ->get('/pintu-uji-rahasia/soc/kasus');
 
         $responseList->assertStatus(200);
         $responseList->assertDontSee('<script>alert("case-xss")</script>', false);
         $responseList->assertSee('&lt;script&gt;alert(&quot;case-xss&quot;)&lt;/script&gt;', false);
 
         $responseDetail = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->get("/admin/soc/kasus/{$xssCase->id}");
+            ->get("/pintu-uji-rahasia/soc/kasus/{$xssCase->id}");
 
         $responseDetail->assertStatus(200);
         $responseDetail->assertDontSee('<img src=x onerror=alert("img-xss")>', false);

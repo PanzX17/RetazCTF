@@ -48,7 +48,7 @@
 
 <!-- Form Filter -->
 <div class="panel" style="margin-bottom: 24px; padding: 14px 18px; border: 1px solid var(--garis); background: var(--kertas-2); border-radius: 4px;">
-  <form action="/admin/audit" method="GET" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+  <form action="{{ \App\Support\AdminLoginPath::base() }}/audit" method="GET" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
     <div style="flex: 1; min-width: 220px;">
       <label for="filter-action" class="form-label" style="font-size: 12.5px;">Cari Nama Aksi</label>
       <input
@@ -74,7 +74,7 @@
     <div>
       <button type="submit" class="admin-btn">Filter</button>
       @if ($filters['action'] || $filters['mode'])
-        <a href="/admin/audit" class="admin-btn" style="margin-left: 4px;">Reset</a>
+        <a href="{{ \App\Support\AdminLoginPath::base() }}/audit" class="admin-btn" style="margin-left: 4px;">Reset</a>
       @endif
     </div>
   </form>
@@ -141,7 +141,7 @@
     this.disabled = true;
     this.textContent = 'Memverifikasi...';
     try {
-      var res = await fetch('/admin/audit/verify', {
+      var res = await fetch('{{ \App\Support\AdminLoginPath::base() }}/audit/verify', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -56,7 +56,7 @@ class MaintenanceModeTest extends TestCase
 
     private function toggle(string $token, array $data): TestResponse
     {
-        return $this->signedIn($token)->withSession($this->adminMfaSession())->post('/admin/pemeliharaan', $data);
+        return $this->signedIn($token)->withSession($this->adminMfaSession())->post('/pintu-uji-rahasia/pemeliharaan', $data);
     }
 
     public function test_enabling_needs_a_fresh_code_and_is_audited(): void
@@ -89,7 +89,7 @@ class MaintenanceModeTest extends TestCase
         $this->signedIn($student['token'])->get('/beranda')->assertStatus(503);
         $this->postJson('/api/auth/login', ['email' => 'a@b.test', 'password' => 'x'])
             ->assertStatus(503)->assertJsonPath('code', 'MAINTENANCE');
-        $this->post('/admin/pemeliharaan', ['aktif' => '0'])->assertStatus(404);
+        $this->post('/pintu-uji-rahasia/pemeliharaan', ['aktif' => '0'])->assertStatus(404);
         $this->assertTrue(app(MaintenanceMode::class)->isActive());
     }
 
@@ -102,7 +102,7 @@ class MaintenanceModeTest extends TestCase
         $this->get('/up')->assertStatus(200);
         $this->get('/api/auth/google/start')->assertRedirectContains('accounts.google.com');
         $this->signedIn($token)->get('/')->assertSuccessful();
-        $this->signedIn($token)->withSession($this->adminMfaSession())->get('/admin')
+        $this->signedIn($token)->withSession($this->adminMfaSession())->get('/pintu-uji-rahasia/dasbor')
             ->assertOk()->assertSee('PEMELIHARAAN AKTIF');
     }
 

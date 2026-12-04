@@ -36,7 +36,7 @@ class AdminFoundationTest extends TestCase
         $resSecret->assertSee('Masuk Portal Administratif');
 
         // Akses langsung ke dashboard tanpa otentikasi menghasilkan 404 (cloaking)
-        $resDashboard = $this->get('/admin');
+        $resDashboard = $this->get('/pintu-uji-rahasia/dasbor');
         $resDashboard->assertStatus(404);
     }
 
@@ -46,7 +46,7 @@ class AdminFoundationTest extends TestCase
     public function test_admin_routes_return_404_for_unauthenticated_or_non_owner_users(): void
     {
         // Akses admin dashboard tanpa autentikasi
-        $response = $this->get('/admin');
+        $response = $this->get('/pintu-uji-rahasia/dasbor');
         $response->assertStatus(404);
 
         // Buat akun mahasiswa biasa
@@ -62,7 +62,7 @@ class AdminFoundationTest extends TestCase
         }
 
         // Mahasiswa mencoba mengakses dashboard admin
-        $responseMhs = $this->actingAs($studentUser)->get('/admin');
+        $responseMhs = $this->actingAs($studentUser)->get('/pintu-uji-rahasia/dasbor');
         $responseMhs->assertStatus(404);
     }
 
@@ -72,7 +72,7 @@ class AdminFoundationTest extends TestCase
     public function test_admin_login_locked_to_single_owner_email(): void
     {
         // Percobaan login dengan email admin yang bukan pemilik terdaftar
-        $responseFail = $this->post('/admin/dev-login', [
+        $responseFail = $this->post('/pintu-uji-rahasia/dev-login', [
             'email' => 'admin.palsu@kampus.ac.id',
         ]);
         $responseFail->assertRedirect();
@@ -80,10 +80,10 @@ class AdminFoundationTest extends TestCase
 
         // Percobaan login dengan email pemilik sah
         $this->ensureOwnerAdmin($this->ownerEmail);
-        $responseSuccess = $this->post('/admin/dev-login', [
+        $responseSuccess = $this->post('/pintu-uji-rahasia/dev-login', [
             'email' => $this->ownerEmail,
         ]);
-        $responseSuccess->assertRedirect('/admin/mfa');
+        $responseSuccess->assertRedirect('/pintu-uji-rahasia/mfa');
     }
 
     /**
@@ -111,21 +111,21 @@ class AdminFoundationTest extends TestCase
 
         // Coba akses /admin saat TOTP belum diverifikasi
         $responseBlocked = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->get('/admin');
-        $responseBlocked->assertRedirect('/admin/mfa');
+            ->get('/pintu-uji-rahasia/dasbor');
+        $responseBlocked->assertRedirect('/pintu-uji-rahasia/mfa');
 
         // Lakukan verifikasi kode TOTP
         $decryptedSecret = $crypto->decryptMfaSecret($adminUser->mfa_secret_encrypted);
         $validTotp = $crypto->generateTotpCode($decryptedSecret);
 
         $responseVerify = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->post('/admin/mfa', ['code' => $validTotp]);
+            ->post('/pintu-uji-rahasia/mfa', ['code' => $validTotp]);
 
-        $responseVerify->assertRedirect('/admin');
+        $responseVerify->assertRedirect('/pintu-uji-rahasia/dasbor');
 
         // Setelah diverifikasi, dashboard dapat diakses
         $responseAllowed = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
-            ->get('/admin');
+            ->get('/pintu-uji-rahasia/dasbor');
         $responseAllowed->assertStatus(200);
         $responseAllowed->assertSee('Ringkasan Operasional Sistem');
     }
@@ -156,10 +156,10 @@ class AdminFoundationTest extends TestCase
         // Akses dengan verifikasi TOTP yang sudah melampaui TTL admin
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
             ->withSession($this->adminMfaSession(now()->subMinutes(16)->timestamp))
-            ->get('/admin');
+            ->get('/pintu-uji-rahasia/dasbor');
 
         // Wajib verifikasi TOTP ulang (kontrak T-08: juga pada permintaan pertama)
-        $response->assertRedirect('/admin/mfa');
+        $response->assertRedirect('/pintu-uji-rahasia/mfa');
     }
 
     /**
@@ -261,7 +261,7 @@ class AdminFoundationTest extends TestCase
         // Buka halaman log audit
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
             ->withSession($this->adminMfaSession())
-            ->get('/admin/audit');
+            ->get('/pintu-uji-rahasia/audit');
 
         $response->assertStatus(200);
 
@@ -294,7 +294,7 @@ class AdminFoundationTest extends TestCase
         // 1. Tampilkan index admin, periksa panel AI Circuit Breaker
         $resIndex = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
             ->withSession($this->adminMfaSession())
-            ->get('/admin');
+            ->get('/pintu-uji-rahasia/dasbor');
         $resIndex->assertStatus(200);
         $resIndex->assertSee('Pengawas Keamanan AI');
         $resIndex->assertSee('Pusat Pemeliharaan Sistem');
@@ -302,8 +302,8 @@ class AdminFoundationTest extends TestCase
         // 2. Aktifkan saklar darurat AI
         $resToggleOn = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
             ->withSession($this->adminMfaSession())
-            ->post('/admin/ai/circuit-breaker');
-        $resToggleOn->assertRedirect('/admin');
+            ->post('/pintu-uji-rahasia/ai/circuit-breaker');
+        $resToggleOn->assertRedirect('/pintu-uji-rahasia/dasbor');
         $resToggleOn->assertSessionHas('success');
 
         $setting = DB::table('site_settings')->where('setting_key', 'ai_circuit_breaker')->first();
@@ -313,8 +313,8 @@ class AdminFoundationTest extends TestCase
         // 3. Matikan kembali saklar darurat AI
         $resToggleOff = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
             ->withSession($this->adminMfaSession())
-            ->post('/admin/ai/circuit-breaker');
-        $resToggleOff->assertRedirect('/admin');
+            ->post('/pintu-uji-rahasia/ai/circuit-breaker');
+        $resToggleOff->assertRedirect('/pintu-uji-rahasia/dasbor');
         $resToggleOff->assertSessionHas('success');
 
         $settingAfter = DB::table('site_settings')->where('setting_key', 'ai_circuit_breaker')->first();
@@ -357,9 +357,9 @@ class AdminFoundationTest extends TestCase
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)
             ->withSession($this->adminMfaSession())
-            ->post('/admin/system/prune-sessions');
+            ->post('/pintu-uji-rahasia/system/prune-sessions');
 
-        $response->assertRedirect('/admin');
+        $response->assertRedirect('/pintu-uji-rahasia/dasbor');
         $response->assertSessionHas('success');
         $this->assertDatabaseMissing('sessions', ['id' => $expiredId]);
     }

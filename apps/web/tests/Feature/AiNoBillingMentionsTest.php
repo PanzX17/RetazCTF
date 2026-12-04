@@ -76,7 +76,7 @@ class AiNoBillingMentionsTest extends TestCase
             'expires_at' => now()->addHours(8), 'created_at' => now(),
         ]);
 
-        $res = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)->withSession($this->adminMfaSession())->get('/admin');
+        $res = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $token)->withSession($this->adminMfaSession())->get('/pintu-uji-rahasia/dasbor');
 
         $res->assertStatus(200);
         $res->assertDontSee('Token Terpakai');

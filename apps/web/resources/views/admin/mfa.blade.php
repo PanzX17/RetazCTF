@@ -7,7 +7,7 @@
   <header class="launch-header" style="border-bottom: 1px solid var(--garis); background: var(--kertas-2);">
     <div class="launch-container launch-nav-wrap">
       <div style="display: flex; align-items: center; gap: 16px;">
-        <a href="/admin" aria-label="RetazCTF Admin, kembali ke masuk" style="display:inline-flex;align-items:center;text-decoration:none;">
+        <a href="{{ \App\Support\AdminLoginPath::to() }}" aria-label="RetazCTF Admin, kembali ke masuk" style="display:inline-flex;align-items:center;text-decoration:none;">
           <img
             src="/brand/retazctf-lockup.png"
             alt="RetazCTF"
@@ -56,7 +56,7 @@
       </div>
     @endif
 
-    <form action="/admin/mfa" method="POST" class="panel form-stack" style="padding: 24px; border: 1px solid var(--garis); background: var(--kertas-2); border-radius: 4px;">
+    <form action="{{ \App\Support\AdminLoginPath::base() }}/mfa" method="POST" class="panel form-stack" style="padding: 24px; border: 1px solid var(--garis); background: var(--kertas-2); border-radius: 4px;">
       @csrf
 
       <div class="form-field">

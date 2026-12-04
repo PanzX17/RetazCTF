@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Support;
 
 /**
- * The secret address of the admin sign-in page, taken only from ADMIN_LOGIN_PATH.
+ * The secret address of the whole admin area, taken only from ADMIN_LOGIN_PATH.
  *
  * It merely hides the door; the owner email, Google and TOTP are what protect it.
- * A missing or weak value means there is no sign-in page at all.
+ * A missing or weak value means there is no admin area at all.
  */
 final class AdminLoginPath
 {
@@ -32,6 +32,25 @@ final class AdminLoginPath
         $path = self::path();
 
         return $path !== null && hash_equals($path, $candidate);
+    }
+
+    /** Link to a page of the admin area. Only render it for the owner. */
+    public static function to(string $page = 'dasbor'): string
+    {
+        $path = self::path();
+
+        return $path === null ? '/' : '/'.$path.'/'.$page;
+    }
+
+    public static function base(): string
+    {
+        return '/'.(self::path() ?? '');
+    }
+
+    /** Pattern for request()->is(). */
+    public static function pattern(string $page): string
+    {
+        return (self::path() ?? 'admin').'/'.$page;
     }
 
     /** Only call this for someone already known to be allowed to learn the address. */

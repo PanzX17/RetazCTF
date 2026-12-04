@@ -23,9 +23,9 @@ class AdminOwnerConfigTest extends TestCase
         config(['admin.owner_email' => '']);
 
         $this->get('/pintu-uji-rahasia')->assertStatus(404);
-        $this->get('/admin/mfa')->assertStatus(404);
-        $this->get('/admin')->assertStatus(404);
-        $this->post('/admin/dev-login', ['email' => ''])->assertStatus(404);
+        $this->get('/pintu-uji-rahasia/mfa')->assertStatus(404);
+        $this->get('/pintu-uji-rahasia/dasbor')->assertStatus(404);
+        $this->post('/pintu-uji-rahasia/dev-login', ['email' => ''])->assertStatus(404);
     }
 
     public function test_owner_email_is_normalised_and_invalid_values_are_ignored(): void
@@ -109,7 +109,7 @@ class AdminOwnerConfigTest extends TestCase
         $this->app['env'] = 'staging';
         $this->withoutMiddleware(ValidateCsrfToken::class);
 
-        $this->post('/admin/dev-login', ['email' => 'pemilik.dev@kampus.ac.id'])->assertStatus(404);
+        $this->post('/pintu-uji-rahasia/dev-login', ['email' => 'pemilik.dev@kampus.ac.id'])->assertStatus(404);
     }
 
     public function test_dev_login_is_unavailable_from_non_loopback_addresses(): void
@@ -118,7 +118,7 @@ class AdminOwnerConfigTest extends TestCase
         $this->ensureOwnerAdmin('pemilik.dev@kampus.ac.id');
 
         $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
-            ->post('/admin/dev-login', ['email' => 'pemilik.dev@kampus.ac.id'])
+            ->post('/pintu-uji-rahasia/dev-login', ['email' => 'pemilik.dev@kampus.ac.id'])
             ->assertStatus(404);
     }
 

@@ -93,12 +93,12 @@ class SupervisorTest extends TestCase
         $this->defaultCookies = [];
         $this->unencryptedCookies = [];
         $this->flushSession();
-        $this->get('/admin/pengawas')->assertStatus(404);
-        $this->actingAs($this->student())->get('/admin/pengawas')->assertStatus(404);
-        $this->postAs(['token' => 'x'], '/admin/pengawas/pindai')->assertStatus(404);
+        $this->get('/pintu-uji-rahasia/pengawas')->assertStatus(404);
+        $this->actingAs($this->student())->get('/pintu-uji-rahasia/pengawas')->assertStatus(404);
+        $this->postAs(['token' => 'x'], '/pintu-uji-rahasia/pengawas/pindai')->assertStatus(404);
 
         $a = $this->admin();
-        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->get('/admin/pengawas')->assertOk()->assertSee('hanya mengusulkan');
+        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->get('/pintu-uji-rahasia/pengawas')->assertOk()->assertSee('hanya mengusulkan');
     }
 
     public function test_a_scan_proposes_without_acting_and_sends_no_identity_to_the_model(): void
@@ -108,7 +108,7 @@ class SupervisorTest extends TestCase
         $this->events($busy, 45);
         $p = $this->provider();
 
-        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/admin/pengawas/pindai')->assertRedirect();
+        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/pintu-uji-rahasia/pengawas/pindai')->assertRedirect();
 
         $proposal = $this->proposalFor($busy);
         $this->assertNotNull($proposal);
@@ -123,7 +123,7 @@ class SupervisorTest extends TestCase
         $this->assertStringNotContainsString($busy->email, $prompt);
         $this->assertStringNotContainsString($busy->id, $prompt);
 
-        $page = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->get('/admin/pengawas')->assertOk();
+        $page = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->get('/pintu-uji-rahasia/pengawas')->assertOk();
         $page->assertSee((string) $busy->research_pseudonym)->assertDontSee($busy->full_name)->assertDontSee($busy->email);
         $this->assertSame('clean', DB::table('ai_queries')->where('role', 'pengawas')->where('user_id', $a['user']->id)->orderByDesc('created_at')->value('guard_result'));
         $this->assertSame(1, DB::table('learning_events')->where('user_id', $a['user']->id)->where('event_type', 'pengawas_pindai')->count());
@@ -136,8 +136,8 @@ class SupervisorTest extends TestCase
         $this->events($busy, 45);
         $this->provider(new FakeAiProvider('x', fail: true));
 
-        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/admin/pengawas/pindai')->assertRedirect();
-        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/admin/pengawas/pindai')->assertRedirect();
+        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/pintu-uji-rahasia/pengawas/pindai')->assertRedirect();
+        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/pintu-uji-rahasia/pengawas/pindai')->assertRedirect();
 
         $this->assertSame(1, DB::table('supervisor_proposals')->where('user_id', $busy->id)->count());
         $this->assertNull(DB::table('supervisor_scans')->orderByDesc('created_at')->value('narrative'));
@@ -150,7 +150,7 @@ class SupervisorTest extends TestCase
         $this->events($busy, 45);
         $this->provider(new FakeAiProvider('{"ringkasan":"Contoh KANCIL{abcdef1234567890abcdef}"}'));
 
-        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/admin/pengawas/pindai')->assertRedirect();
+        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/pintu-uji-rahasia/pengawas/pindai')->assertRedirect();
 
         $this->assertNotNull($this->proposalFor($busy));
         $this->assertNull(DB::table('supervisor_scans')->orderByDesc('created_at')->value('narrative'));
@@ -163,15 +163,15 @@ class SupervisorTest extends TestCase
         $busy = $this->student();
         $this->events($busy, 45);
         $this->provider();
-        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/admin/pengawas/pindai');
+        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/pintu-uji-rahasia/pengawas/pindai');
         $id = $this->proposalFor($busy)->id;
         $before = AdminAudit::on('mysql_audit')->where('action', 'supervisor_reveal_identity')->count();
 
-        $r = $this->postAs($a, "/admin/pengawas/$id/identitas", ['reason' => 'singkat']);
+        $r = $this->postAs($a, "/pintu-uji-rahasia/pengawas/$id/identitas", ['reason' => 'singkat']);
         $r->assertStatus(422);
         $this->assertSame($before, AdminAudit::on('mysql_audit')->where('action', 'supervisor_reveal_identity')->count());
 
-        $this->postAs($a, "/admin/pengawas/$id/identitas", ['reason' => 'Memeriksa lonjakan kiriman jawaban'])
+        $this->postAs($a, "/pintu-uji-rahasia/pengawas/$id/identitas", ['reason' => 'Memeriksa lonjakan kiriman jawaban'])
             ->assertOk()->assertJsonPath('email', $busy->email)->assertJsonPath('name', $busy->full_name);
         $row = AdminAudit::on('mysql_audit')->where('action', 'supervisor_reveal_identity')->where('target_id', $id)->first();
         $this->assertNotNull($row);
@@ -185,7 +185,7 @@ class SupervisorTest extends TestCase
         $this->events($busy, 45);
         $this->provider();
         $a = $this->admin();
-        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/admin/pengawas/pindai');
+        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/pintu-uji-rahasia/pengawas/pindai');
         $id = $this->proposalFor($busy)->id;
 
         $convId = (string) Str::uuid();
@@ -193,7 +193,7 @@ class SupervisorTest extends TestCase
         DB::table('ai_conversations')->insert(['id' => $convId, 'user_id' => $busy->id, 'mode' => 'ruang_tanya', 'status' => 'active', 'created_at' => $now, 'updated_at' => $now]);
         DB::table('ai_messages')->insert(['id' => (string) Str::uuid(), 'conversation_id' => $convId, 'user_id' => $busy->id, 'role' => 'user', 'content' => 'isi-percakapan-unik-12345', 'created_at' => $now]);
 
-        $url = "/admin/pengawas/$id/percakapan";
+        $url = "/pintu-uji-rahasia/pengawas/$id/percakapan";
         $reason = 'Alasan yang cukup panjang untuk uji';
 
         // A valid admin session alone is not enough.
@@ -219,12 +219,12 @@ class SupervisorTest extends TestCase
         $busy = $this->student();
         $this->events($busy, 45);
         $this->provider();
-        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/admin/pengawas/pindai');
+        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post('/pintu-uji-rahasia/pengawas/pindai');
         $id = $this->proposalFor($busy)->id;
 
-        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post("/admin/pengawas/$id/status", ['status' => 'ditinjau'])->assertRedirect();
+        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post("/pintu-uji-rahasia/pengawas/$id/status", ['status' => 'ditinjau'])->assertRedirect();
         $this->assertSame('ditinjau', $this->proposalFor($busy)->status);
-        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post("/admin/pengawas/$id/status", ['status' => 'diabaikan']);
+        $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $a['token'])->post("/pintu-uji-rahasia/pengawas/$id/status", ['status' => 'diabaikan']);
         $this->assertSame('ditinjau', $this->proposalFor($busy)->status);
         $this->assertSame('active', DB::table('users')->where('id', $busy->id)->value('status'));
     }

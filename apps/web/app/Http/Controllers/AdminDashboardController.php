@@ -57,12 +57,12 @@ class AdminDashboardController extends Controller
             $ownerEmail = (string) AdminOwner::email();
             if (($user['role'] ?? '') === 'admin' && strtolower($user['email']) === strtolower($ownerEmail)) {
                 if (AdminMfaSession::isFresh($request)) {
-                    return redirect('/admin');
+                    return redirect(AdminLoginPath::to());
                 }
 
                 // A trusted browser signs in again with Google instead of typing a code.
                 if (! $this->trustedDevice->isTrusted($request, (string) $user['id'])) {
-                    return redirect('/admin/mfa');
+                    return redirect(AdminLoginPath::to('mfa'));
                 }
             }
         }
@@ -117,7 +117,7 @@ class AdminDashboardController extends Controller
             AuthService::SESSION_TTL_SECONDS
         );
 
-        return redirect('/admin/mfa')
+        return redirect(AdminLoginPath::to('mfa'))
             ->withCookie($sessionCookie);
     }
 
@@ -141,7 +141,7 @@ class AdminDashboardController extends Controller
         }
 
         if (AdminMfaSession::isFresh($request)) {
-            return redirect('/admin');
+            return redirect(AdminLoginPath::to());
         }
 
         $allowDevMock = DevAdminMock::enabled($request);
@@ -240,8 +240,8 @@ class AdminDashboardController extends Controller
         $request->session()->flash('retaz_masuk', true);
 
         $response = $request->expectsJson()
-            ? response()->json(['ok' => true, 'redirectTo' => '/admin'])
-            : redirect('/admin');
+            ? response()->json(['ok' => true, 'redirectTo' => AdminLoginPath::to()])
+            : redirect(AdminLoginPath::to());
 
         // A recovery code means something went wrong, so it never earns trust.
         if ($method !== 'recovery' && $request->boolean('percaya') && $this->trustedDevice->days() > 0) {
@@ -357,7 +357,7 @@ class AdminDashboardController extends Controller
             ? 'Saklar darurat AI diaktifkan. Seluruh interaksi Pemandu AI dibekukan sementara demi keamanan.'
             : 'Saklar darurat AI dinonaktifkan. Layanan Pemandu AI telah kembali beroperasi normal.';
 
-        return redirect('/admin')->with('success', $msg);
+        return redirect(AdminLoginPath::to())->with('success', $msg);
     }
 
     /**
@@ -382,7 +382,7 @@ class AdminDashboardController extends Controller
             ]);
         }
 
-        return redirect('/admin')->with('success', "Pembersihan selesai: {$deleted} sesi kedaluwarsa berhasil dihapus dari sistem.");
+        return redirect(AdminLoginPath::to())->with('success', "Pembersihan selesai: {$deleted} sesi kedaluwarsa berhasil dihapus dari sistem.");
     }
 
     /**
@@ -438,7 +438,7 @@ class AdminDashboardController extends Controller
             try {
                 $this->reauth->assertTotp($request);
             } catch (AppErrorException $e) {
-                return redirect('/admin')->with('error', $e->getMessage());
+                return redirect(AdminLoginPath::to())->with('error', $e->getMessage());
             }
         }
 
@@ -457,7 +457,7 @@ class AdminDashboardController extends Controller
         ]);
         $request->attributes->set('admin_audit_recorded', true);
 
-        return redirect('/admin')->with('success', $active
+        return redirect(AdminLoginPath::to())->with('success', $active
             ? 'Mode Pemeliharaan aktif. Hanya Anda yang dapat mengakses situs.'
             : 'Mode Pemeliharaan dimatikan. Situs kembali dapat diakses.');
     }

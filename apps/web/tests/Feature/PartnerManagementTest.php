@@ -87,12 +87,12 @@ class PartnerManagementTest extends TestCase
     public function test_guest_or_regular_user_cannot_access_partner_management(): void
     {
         // Akses tanpa login menghasilkan 404 (cloaking)
-        $resUnauth = $this->get('/admin/tampilan/mitra');
+        $resUnauth = $this->get('/pintu-uji-rahasia/tampilan/mitra');
         $resUnauth->assertStatus(404);
 
         // Mahasiswa yang login mencoba membuka rute admin menghasilkan 404
         $student = $this->createStudent();
-        $resStudent = $this->actingAs($student)->get('/admin/tampilan/mitra');
+        $resStudent = $this->actingAs($student)->get('/pintu-uji-rahasia/tampilan/mitra');
         $resStudent->assertStatus(404);
     }
 
@@ -104,7 +104,7 @@ class PartnerManagementTest extends TestCase
         $auth = $this->authenticateAdminOwner();
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->get('/admin/tampilan/mitra');
+            ->get('/pintu-uji-rahasia/tampilan/mitra');
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.partners.index');
@@ -128,9 +128,9 @@ class PartnerManagementTest extends TestCase
         ];
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post('/admin/tampilan/mitra/section', $payload);
+            ->post('/pintu-uji-rahasia/tampilan/mitra/section', $payload);
 
-        $response->assertRedirect('/admin/tampilan/mitra');
+        $response->assertRedirect('/pintu-uji-rahasia/tampilan/mitra');
         $response->assertSessionHas('success');
 
         // Verifikasi bahwa pengaturan tersimpan di basis data
@@ -165,9 +165,9 @@ class PartnerManagementTest extends TestCase
         ];
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post('/admin/tampilan/mitra', $payload);
+            ->post('/pintu-uji-rahasia/tampilan/mitra', $payload);
 
-        $response->assertRedirect('/admin/tampilan/mitra');
+        $response->assertRedirect('/pintu-uji-rahasia/tampilan/mitra');
         $response->assertSessionHas('success');
 
         // Pastikan entitas ada di basis data
@@ -213,9 +213,9 @@ class PartnerManagementTest extends TestCase
         ];
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post('/admin/tampilan/mitra/'.$partner->id.'/update', $payload);
+            ->post('/pintu-uji-rahasia/tampilan/mitra/'.$partner->id.'/update', $payload);
 
-        $response->assertRedirect('/admin/tampilan/mitra');
+        $response->assertRedirect('/pintu-uji-rahasia/tampilan/mitra');
 
         $partner->refresh();
         $this->assertEquals('OWASP Security Lab Updated', $partner->name);
@@ -242,9 +242,9 @@ class PartnerManagementTest extends TestCase
         $initialStatus = $partner->is_active;
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post('/admin/tampilan/mitra/'.$partner->id.'/toggle');
+            ->post('/pintu-uji-rahasia/tampilan/mitra/'.$partner->id.'/toggle');
 
-        $response->assertRedirect('/admin/tampilan/mitra');
+        $response->assertRedirect('/pintu-uji-rahasia/tampilan/mitra');
 
         $partner->refresh();
         $this->assertNotEquals($initialStatus, (bool) $partner->is_active);
@@ -275,9 +275,9 @@ class PartnerManagementTest extends TestCase
         ]);
 
         $response = $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post('/admin/tampilan/mitra/'.$dummyPartner->id.'/delete');
+            ->post('/pintu-uji-rahasia/tampilan/mitra/'.$dummyPartner->id.'/delete');
 
-        $response->assertRedirect('/admin/tampilan/mitra');
+        $response->assertRedirect('/pintu-uji-rahasia/tampilan/mitra');
 
         $this->assertDatabaseMissing('technology_partners', [
             'id' => $dummyPartner->id,
@@ -305,7 +305,7 @@ class PartnerManagementTest extends TestCase
         ];
 
         $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post('/admin/tampilan/mitra', $payload);
+            ->post('/pintu-uji-rahasia/tampilan/mitra', $payload);
 
         // Buka landing page sebagai publik dan verifikasi tidak ada script mentah yang dieksekusi
         $landingRes = $this->getAsGuest('/');
@@ -326,7 +326,7 @@ class PartnerManagementTest extends TestCase
 
         // Rekam aksi update seksi
         $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
-            ->post('/admin/tampilan/mitra/section', [
+            ->post('/pintu-uji-rahasia/tampilan/mitra/section', [
                 'badge' => 'Audit Test Badge',
                 'title' => 'Audit Test Title',
                 'subtitle' => 'Audit Test Subtitle',

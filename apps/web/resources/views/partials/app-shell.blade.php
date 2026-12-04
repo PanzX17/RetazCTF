@@ -1,7 +1,7 @@
 @php
   if ($user['role'] === 'admin') {
     $navItems = [
-      ['href' => '/admin', 'label' => 'Dashboard SOC', 'key' => 'soc'],
+      ['href' => \App\Support\AdminLoginPath::to(), 'label' => 'Dashboard SOC', 'key' => 'soc'],
       ['href' => '/tantangan', 'label' => 'Tantangan', 'key' => 'tantangan'],
       ['href' => '/ruang-tanya', 'label' => 'Ruang Tanya', 'key' => 'ruang-tanya'],
       ['href' => '/bilik', 'label' => 'Kerangka Bilik', 'key' => 'bilik'],
@@ -26,7 +26,7 @@
 <div class="app-shell">
   <aside class="side-nav" aria-label="Navigasi utama">
     <div>
-      @include('partials.wordmark', ['href' => $user['role'] === 'admin' ? '/admin' : ($user['role'] === 'dosen' ? '/dosen' : '/')])
+      @include('partials.wordmark', ['href' => $user['role'] === 'admin' ? \App\Support\AdminLoginPath::to() : ($user['role'] === 'dosen' ? '/dosen' : '/')])
       <div class="text-sm text-muted" style="margin-top: 4px">
         Laboratorium Keamanan Siber
       </div>

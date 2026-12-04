@@ -20,7 +20,7 @@ class SecurityHeadersTest extends TestCase
     private const OWNER = 'admin.soc@kampus.ac.id';
 
     /** @var list<string> */
-    private const ADMIN_PAGES = ['/admin', '/admin/pengguna', '/admin/tantangan', '/admin/tantangan/buat', '/admin/tampilan/mitra', '/admin/soc', '/admin/soc/kasus', '/admin/audit'];
+    private const ADMIN_PAGES = ['/pintu-uji-rahasia/dasbor', '/pintu-uji-rahasia/pengguna', '/pintu-uji-rahasia/tantangan', '/pintu-uji-rahasia/tantangan/buat', '/pintu-uji-rahasia/tampilan/mitra', '/pintu-uji-rahasia/soc', '/pintu-uji-rahasia/soc/kasus', '/pintu-uji-rahasia/audit'];
 
     protected function setUp(): void
     {
@@ -81,7 +81,7 @@ class SecurityHeadersTest extends TestCase
 
     public function test_the_admin_dashboard_csp_is_nonce_based_and_matches_every_inline_tag(): void
     {
-        $res = $this->adminGet('/admin');
+        $res = $this->adminGet('/pintu-uji-rahasia/dasbor');
         $res->assertStatus(200);
         $csp = (string) $res->headers->get('Content-Security-Policy');
 
@@ -101,8 +101,8 @@ class SecurityHeadersTest extends TestCase
 
     public function test_the_nonce_changes_on_every_request(): void
     {
-        $a = (string) $this->adminGet('/admin')->headers->get('Content-Security-Policy');
-        $b = (string) $this->adminGet('/admin')->headers->get('Content-Security-Policy');
+        $a = (string) $this->adminGet('/pintu-uji-rahasia/dasbor')->headers->get('Content-Security-Policy');
+        $b = (string) $this->adminGet('/pintu-uji-rahasia/dasbor')->headers->get('Content-Security-Policy');
 
         $this->assertNotSame($a, $b);
     }
@@ -126,7 +126,7 @@ class SecurityHeadersTest extends TestCase
 
     public function test_the_soc_dashboard_loads_no_chart_library(): void
     {
-        $html = (string) $this->adminGet('/admin/soc')->getContent();
+        $html = (string) $this->adminGet('/pintu-uji-rahasia/soc')->getContent();
 
         $this->assertStringNotContainsString('chart.umd.js', $html);
     }

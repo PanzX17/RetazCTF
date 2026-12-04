@@ -50,7 +50,7 @@ class AdminHomeTest extends TestCase
         $html = $this->withCredentials()->withUnencryptedCookie('kancil_session', $this->adminToken())
             ->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('href="/admin"', $html);
+        $this->assertStringContainsString('href="/pintu-uji-rahasia/dasbor"', $html);
         $this->assertStringContainsString('Dashboard Admin', $html);
         $this->assertStringNotContainsString('data-testid="nav-login-btn"', $html);
     }

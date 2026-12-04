@@ -43,7 +43,7 @@
 
       <div class="v2-nav__actions">
         @if (! empty($sesiAdmin))
-          <a href="/admin" class="v2-nav__cta" data-testid="nav-admin-btn">Dashboard Admin <span aria-hidden="true">→</span></a>
+          <a href="{{ \App\Support\AdminLoginPath::to() }}" class="v2-nav__cta" data-testid="nav-admin-btn">Dashboard Admin <span aria-hidden="true">→</span></a>
         @else
           <a href="/masuk" class="v2-nav__login" data-testid="nav-login-btn" data-open-auth-modal="mahasiswa">Masuk</a>
           <a href="/daftar" class="v2-nav__cta" data-testid="nav-register-btn">Mulai berlatih <span aria-hidden="true">→</span></a>

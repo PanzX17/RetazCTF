@@ -295,7 +295,7 @@
           // Login berhasil menurut peladen dan tujuannya dashboard: halaman itu memutar transisi
           // singkat (retaz-intro.js). Login gagal tidak pernah sampai ke baris ini.
           var tujuan = data.redirectTo || '/beranda';
-          if (/^\/(beranda|dosen|admin)?$/.test(tujuan)) {
+          if (/^\/(beranda|dosen)?$/.test(tujuan)) {
             try { sessionStorage.setItem('retaz_masuk', '1'); } catch (e) { /* tanpa transisi */ }
           }
           window.location.href = tujuan;
