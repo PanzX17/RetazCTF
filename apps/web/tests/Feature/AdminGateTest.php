@@ -143,4 +143,11 @@ class AdminGateTest extends TestCase
             ->post('/admin/logout')
             ->assertRedirect('/');
     }
+
+    public function test_the_closed_profile_overlay_cannot_swallow_clicks(): void
+    {
+        $css = (string) file_get_contents(public_path('css/reflective-card.css'));
+
+        $this->assertMatchesRegularExpression('/\.reflective-profile-modal-backdrop\s*\{[^}]*visibility:\s*hidden;/', $css);
+    }
 }

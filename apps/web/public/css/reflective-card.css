@@ -238,12 +238,17 @@
   padding: 20px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease;
+  /* The card's children set pointer-events: auto, so a closed overlay must also be invisible. */
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease,
+    visibility 0.25s;
 }
 
 .reflective-profile-modal-backdrop.is-open {
   opacity: 1;
   pointer-events: auto;
+  visibility: visible;
 }
 
 .reflective-profile-modal-dialog {
