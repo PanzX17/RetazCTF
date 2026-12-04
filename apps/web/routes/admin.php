@@ -52,6 +52,9 @@ Route::group(['prefix' => '{adminPath}', 'where' => ['adminPath' => AdminLoginPa
         Route::get('/tantangan/buat', [AdminChallengeController::class, 'create'])->name('admin.challenges.create');
         Route::post('/tantangan/generate-ai', [AdminChallengeController::class, 'generateAi'])->name('admin.challenges.generate-ai');
         Route::post('/tantangan', [AdminChallengeController::class, 'store'])->name('admin.challenges.store');
+        Route::get('/tantangan/{id}/edit', [AdminChallengeController::class, 'edit'])->name('admin.challenges.edit');
+        Route::post('/tantangan/{id}/update', [AdminChallengeController::class, 'update'])->name('admin.challenges.update');
+        Route::post('/tantangan/{id}/status', [AdminChallengeController::class, 'status'])->name('admin.challenges.status');
         Route::post('/tantangan/{id}/delete', [AdminChallengeController::class, 'destroy'])->name('admin.challenges.delete');
         Route::get('/tantangan/{id}/export-yaml', [AdminChallengeController::class, 'exportYaml'])->name('admin.challenges.export-yaml');
         Route::get('/tampilan/mitra', [PartnerManagementController::class, 'index'])->name('admin.partners.index');

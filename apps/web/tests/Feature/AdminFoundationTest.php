@@ -54,6 +54,7 @@ class AdminFoundationTest extends TestCase
         if ($studentUser === null) {
             $studentUser = User::forceCreate([
                 'id' => (string) Str::uuid(),
+                'correlation_id' => (string) Str::uuid(),
                 'email' => 'mhs.uji.'.Str::random(6).'@mhs.kampus.ac.id',
                 'full_name' => 'Mahasiswa Uji',
                 'role' => 'mahasiswa',

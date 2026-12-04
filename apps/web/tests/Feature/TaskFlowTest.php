@@ -268,7 +268,7 @@ class TaskFlowTest extends TestCase
         $payload['tasks'][1]['type'] = 'flag';
         unset($payload['tasks'][1]['expected_answer']);
 
-        $this->storeAdminChallenge($payload)->assertSessionHasErrors('tasks');
+        $this->storeAdminChallenge($payload)->assertStatus(422)->assertSee('Belum tersimpan');
         $this->assertSame(0, DB::table('challenges')->where('id', $payload['id'])->count());
 
         $payload['status'] = 'draft';

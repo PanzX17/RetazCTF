@@ -220,6 +220,19 @@
                       </svg>
                     </a>
 
+                    @unless (app(\App\Services\ChallengeDescriptorService::class)->isRepositoryChallengeId($c->id))
+                    <a href="{{ route('admin.challenges.edit', $c->id) }}"
+                       class="px-2 py-1 text-[11px] text-slate-200 bg-slate-800 border border-slate-700 rounded">Ubah</a>
+                    @foreach (['published' => 'Terbitkan', 'draft' => 'Jadikan draf', 'archived' => 'Arsipkan'] as $next => $label)
+                      @if ($c->status !== $next)
+                        <form action="{{ route('admin.challenges.status', $c->id) }}" method="POST" class="inline">
+                          @csrf
+                          <input type="hidden" name="status" value="{{ $next }}">
+                          <button type="submit" class="px-2 py-1 text-[11px] text-slate-200 bg-slate-800 border border-slate-700 rounded">{{ $label }}</button>
+                        </form>
+                      @endif
+                    @endforeach
+
                     <form action="{{ route('admin.challenges.delete', $c->id) }}" method="POST"
                           data-confirm="{{ 'Apakah Anda yakin ingin menghapus tantangan \'' . $c->title . '\'? Tindakan ini tidak dapat dibatalkan.' }}"
                           class="inline">
@@ -232,6 +245,7 @@
                         </svg>
                       </button>
                     </form>
+                    @endunless
                   </div>
                 </td>
               </tr>

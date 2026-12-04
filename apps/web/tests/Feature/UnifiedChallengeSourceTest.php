@@ -155,7 +155,7 @@ class UnifiedChallengeSourceTest extends TestCase
 
         $this->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $auth['token'])
             ->post('/pintu-uji-rahasia/tantangan', $this->payload('00-pengenalan-http'))
-            ->assertSessionHasErrors('id');
+            ->assertStatus(422)->assertSee('ID ini sudah dipakai tantangan bawaan');
 
         $this->assertSame(0, DB::table('challenges')->where('id', '00-pengenalan-http')->where('title', 'Tantangan Buatan Admin Uji')->count());
     }
