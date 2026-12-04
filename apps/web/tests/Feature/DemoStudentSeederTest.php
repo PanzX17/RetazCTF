@@ -79,4 +79,3 @@ class DemoStudentSeederTest extends TestCase
         $loginRes->assertJsonPath('ok', true);
     }
 }
-
