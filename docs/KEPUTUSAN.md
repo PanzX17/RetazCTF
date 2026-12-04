@@ -55,3 +55,6 @@
 
 ## Gaya Forest Glass
 32. Tampilan diubah mengikuti `DESAIN_WEBSITE_2.md` (keputusan pemilik, 28 November 2026), hanya desain dan animasi; fitur, rute, data, dan hak akses tidak berubah. Penyimpangan yang disetujui: hanya palet gelap tanpa saklar mode malam (butir 29 tetap berlaku), huruf tetap Inter, tanpa pencarian menu Ctrl K, ikon SVG inline dan CSS biasa tanpa dependensi baru, dan grafik tanpa data nyata (termasuk grafik trafik, CPU, dan RAM di Admin SOC) dihilangkan. Nama dan logo tetap RetazCTF.
+
+## Alamat masuk admin
+33. Halaman masuk admin hanya ada di alamat rahasia yang diisi pemilik pada `ADMIN_LOGIN_PATH` (keputusan pemilik, 4 Desember 2026). Tidak ada alamat bawaan; nilai kosong atau lebih pendek dari 8 karakter berarti halaman itu tidak ada. `/hayo-admin`, `/admin/masuk`, dan `/portal-admin/masuk` dihapus. Alamat rahasia bukan pengaman utama: Google, email pemilik, dan TOTP tetap wajib. Setelah keluar, admin kembali ke beranda.

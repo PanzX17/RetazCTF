@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Services\AdminAuditService;
+use App\Support\AdminLoginPath;
 use App\Support\AdminMfaSession;
 use Closure;
 use Illuminate\Http\Request;
@@ -57,7 +58,7 @@ class EnforceAdminShortSession
                     ], 401);
                 }
 
-                return redirect('/admin/masuk?error='.rawurlencode('Sesi administratif telah kedaluwarsa demi keamanan (batas '.$ttlMinutes.' menit). Silakan masuk kembali.'));
+                return redirect(AdminLoginPath::url('Sesi administratif telah kedaluwarsa demi keamanan (batas '.$ttlMinutes.' menit). Silakan masuk kembali.'));
             }
         }
 

@@ -11,6 +11,7 @@ use App\Services\Ai\AiGatewayService;
 use App\Services\AuthService;
 use App\Services\CryptoService;
 use App\Services\RateLimitService;
+use App\Support\AdminLoginPath;
 use App\Support\AdminMfaSession;
 use App\Support\AdminOwner;
 use App\Support\DevAdminMock;
@@ -35,11 +36,11 @@ class AdminDashboardController extends Controller
     ) {}
 
     /**
-     * Halaman Masuk Admin di Subdomain.
+     * Halaman masuk admin di alamat rahasia ADMIN_LOGIN_PATH.
      */
-    public function masuk(Request $request): View|RedirectResponse
+    public function masuk(Request $request, string $adminLoginPath): View|RedirectResponse
     {
-        if (AdminOwner::email() === null) {
+        if (AdminOwner::email() === null || ! AdminLoginPath::matches($adminLoginPath)) {
             abort(404);
         }
 
@@ -83,7 +84,7 @@ class AdminDashboardController extends Controller
 
         // The form carries no email (the page must not print the owner's address); an explicit one must still match.
         if ($email !== '' && strtolower($email) !== strtolower($ownerEmail)) {
-            return redirect('/admin/masuk?error='.rawurlencode('Akses administratif ditolak. Hanya email pemilik yang diizinkan.'));
+            return redirect(AdminLoginPath::url('Akses administratif ditolak. Hanya email pemilik yang diizinkan.'));
         }
 
         $outcome = $this->auth->authenticateWithGoogleIdentity([
@@ -97,7 +98,7 @@ class AdminDashboardController extends Controller
         ]);
 
         if (empty($outcome['ok'])) {
-            return redirect('/admin/masuk?error='.rawurlencode((string) $outcome['message']));
+            return redirect(AdminLoginPath::url((string) $outcome['message']));
         }
 
         $sessionCookie = $this->auth->makeCookie(
@@ -121,7 +122,7 @@ class AdminDashboardController extends Controller
 
         $ctx = $this->auth->getSessionFromRequest($request);
         if ($ctx === null) {
-            return redirect('/admin/masuk');
+            abort(404);
         }
 
         $ownerEmail = (string) AdminOwner::email();
@@ -173,7 +174,7 @@ class AdminDashboardController extends Controller
 
         $ctx = $this->auth->getSessionFromRequest($request);
         if ($ctx === null) {
-            return redirect('/admin/masuk');
+            abort(404);
         }
 
         $ownerEmail = (string) AdminOwner::email();

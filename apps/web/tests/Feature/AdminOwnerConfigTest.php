@@ -22,8 +22,7 @@ class AdminOwnerConfigTest extends TestCase
     {
         config(['admin.owner_email' => '']);
 
-        $this->get('/hayo-admin')->assertStatus(404);
-        $this->get('/admin/masuk')->assertStatus(404);
+        $this->get('/pintu-uji-rahasia')->assertStatus(404);
         $this->get('/admin/mfa')->assertStatus(404);
         $this->get('/admin')->assertStatus(404);
         $this->post('/admin/dev-login', ['email' => ''])->assertStatus(404);

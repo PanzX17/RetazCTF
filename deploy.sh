@@ -174,6 +174,9 @@ AUDIT_PASS="$(env_get DB_AUDIT_PASSWORD)"
 chown root:"$WEB_USER" "$ENV_FILE"
 chmod 640 "$ENV_FILE"
 
+[[ "$(env_get ADMIN_LOGIN_PATH)" =~ ^[A-Za-z0-9_-]{8,64}$ ]] \
+  || warn "ADMIN_LOGIN_PATH kosong atau tidak valid: halaman masuk admin tidak akan tersedia."
+
 say "Basis data MariaDB"
 for name in "$DB_NAME" "$DB_USER" "$AUDIT_USER"; do
   [[ "$name" =~ ^[A-Za-z0-9_]+$ ]] || die "Nama basis data dan pengguna hanya boleh huruf, angka, dan garis bawah."

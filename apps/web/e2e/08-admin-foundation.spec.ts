@@ -10,7 +10,7 @@ test("public login does not reveal the admin entry point", async ({ page }) => {
   await expect(page.locator("#modal-login-email")).toBeVisible();
 
   const adminLinks = page.locator(
-    'a[href*="/admin"], a[href*="hayo-admin"], form[action*="/admin"]',
+    'a[href*="/admin"], a[href*="pintu-e2e-lokal"], form[action*="/admin"]',
   );
   await expect(adminLinks).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath("login-publik.png") });
@@ -36,7 +36,7 @@ async function passTotp(page: Page): Promise<void> {
 
 test("admin owner signs in with TOTP and reaches the dashboard and audit log", async ({ page }) => {
   test.setTimeout(75_000);
-  await page.goto("/admin/masuk");
+  await page.goto(`/${process.env.ADMIN_LOGIN_PATH ?? "pintu-e2e-lokal"}`);
   const devLogin = page.locator('form[action="/admin/dev-login"] button[type="submit"]');
   await expect(devLogin).toBeVisible();
   await devLogin.click();

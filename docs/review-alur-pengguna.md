@@ -90,7 +90,7 @@ Status: **Sesuai**, **Sebagian**, **Belum**, **Bertentangan**.
 | Dosen | Masuk | `/dosen/masuk` terpisah, plus tab Dosen di modal. Dua pintu untuk hal yang sama | Sebagian |
 | Dosen | Akun | Bisa dibuat sendiri lewat pendaftaran publik (K2). Rancangan: dibuat admin atau bootstrap | Bertentangan |
 | Dosen | Dashboard | [dosen.blade.php](file:///home/sevenpunk/Documents/Kuliah/Project%20Akhir/apps/web/resources/views/dosen.blade.php): 3 seksi dengan 4 tabel dalam satu halaman. Rancangan: 4 tab (Kelas dan token, Matriks, Sinyal, Ekspor) | Sebagian |
-| Admin | Masuk | `/hayo-admin` dan `/admin/masuk`, TOTP wajib, rute admin 404 untuk non-admin | Sesuai |
+| Admin | Masuk | alamat rahasia `ADMIN_LOGIN_PATH`, TOTP wajib, rute admin 404 untuk non-admin | Sesuai |
 | Admin | SOC | Ada dua: `/soc` lama (non-admin dialihkan ke Beranda, bukan 404) dan `/admin/soc` baru. KEPUTUSAN 3 menyebut dashboard admin di `/admin` | Sebagian |
 
 ## 6. Temuan kritis secara rinci

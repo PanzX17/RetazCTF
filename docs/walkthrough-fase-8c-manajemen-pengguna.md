@@ -37,7 +37,7 @@ Implementasi pengelolaan siklus hidup akun pengguna dan dosen untuk Administrato
 ### Langkah 1: Akses Portal Admin
 1. Buka peramban ke alamat:
    ```text
-   http://127.0.0.1:8001/hayo-admin
+   http://127.0.0.1:8001/<nilai ADMIN_LOGIN_PATH di .env>
    ```
 2. Pada lingkungan lokal (`ALLOW_DEV_OAUTH_MOCK=true`), masukkan email pemilik sistem sesuai `ADMIN_OWNER_EMAIL` di `.env`. Tidak ada kata sandi admin; identitas berasal dari alur masuk Google atau simulasi lokal.
 3. Masukkan kode TOTP 6 digit (pada lingkungan lokal kode ditampilkan di halaman MFA).

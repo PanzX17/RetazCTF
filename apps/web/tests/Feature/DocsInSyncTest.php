@@ -34,7 +34,8 @@ class DocsInSyncTest extends TestCase
     {
         $doc = $this->doc('alur-sistem-kancil.md');
 
-        $this->assertStringContainsString('/hayo-admin', $doc);
+        $this->assertStringContainsString('ADMIN_LOGIN_PATH', $doc);
+        $this->assertStringNotContainsString('hayo-admin', $doc);
         $this->assertStringNotContainsString('admin.localhost', $doc);
         $this->assertStringContainsString('potongan 10%', $doc);
         $this->assertStringNotContainsString('penalti 15%', $doc);

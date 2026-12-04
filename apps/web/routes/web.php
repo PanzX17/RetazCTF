@@ -13,9 +13,6 @@ Route::get('/belajar', [PageController::class, 'belajar']);
 Route::get('/masuk', [PageController::class, 'masuk']);
 Route::get('/masuk/mfa', [PageController::class, 'mfa']);
 Route::get('/dosen/masuk', [PageController::class, 'dosenMasuk'])->name('dosen.masuk');
-Route::get('/portal-admin/masuk', function () {
-    return redirect('/hayo-admin');
-})->name('admin.portal-redirect');
 Route::get('/daftar', [PageController::class, 'daftar']);
 Route::get('/aturan-main', [PageController::class, 'aturanMain']);
 Route::get('/placement-quiz', [PageController::class, 'placementQuiz']);

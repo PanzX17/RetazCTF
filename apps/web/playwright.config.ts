@@ -14,7 +14,7 @@ export default defineConfig({
   },
   webServer: {
     // AUDIT_HMAC_KEY must match phpunit.xml: both write the same admin_audit chain in the test database.
-    command: `DB_DATABASE=${process.env.DB_DATABASE ?? "kancil_test"} AUDIT_HMAC_KEY=test-audit-hmac-key-0123456789abcdef0123456789abcdef ALLOW_DEV_OAUTH_MOCK=true COOKIE_SECURE=false /usr/bin/php8.4 artisan serve --host=127.0.0.1 --port=3000`,
+    command: `DB_DATABASE=${process.env.DB_DATABASE ?? "kancil_test"} AUDIT_HMAC_KEY=test-audit-hmac-key-0123456789abcdef0123456789abcdef ADMIN_LOGIN_PATH=${process.env.ADMIN_LOGIN_PATH ?? "pintu-e2e-lokal"} ALLOW_DEV_OAUTH_MOCK=true COOKIE_SECURE=false /usr/bin/php8.4 artisan serve --host=127.0.0.1 --port=3000`,
     url: "http://127.0.0.1:3000/masuk",
     reuseExistingServer: !process.env.CI,
     timeout: 60000,

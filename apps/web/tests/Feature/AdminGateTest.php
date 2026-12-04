@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Services\AuthService;
 use App\Services\CryptoService;
+use App\Support\AdminLoginPath;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -57,21 +58,41 @@ class AdminGateTest extends TestCase
             ->get('/soc')->assertStatus(404);
     }
 
-    public function test_hayo_admin_is_declared_in_exactly_one_route_file(): void
+    public function test_the_sign_in_page_exists_only_at_the_configured_address(): void
     {
-        // The route collection silently overwrites duplicates, so count the declarations themselves.
-        $declarations = 0;
-        foreach (glob(base_path('routes/*.php')) ?: [] as $file) {
-            $declarations += preg_match_all("#Route::get\(\s*['\"]/hayo-admin['\"]#", (string) file_get_contents($file));
+        $this->get('/pintu-uji-rahasia')->assertStatus(200);
+        foreach (['/hayo-admin', '/admin/masuk', '/portal-admin/masuk', '/pintu-uji-lain'] as $path) {
+            $this->get($path)->assertStatus(404);
         }
 
-        $this->assertSame(1, $declarations);
-        $this->get('/hayo-admin')->assertStatus(200);
+        // The address follows the configuration at request time, so a route cache cannot freeze it.
+        config(['admin.login_path' => 'alamat-baru-sekali']);
+        $this->get('/alamat-baru-sekali')->assertStatus(200);
+        $this->get('/pintu-uji-rahasia')->assertStatus(404);
+    }
+
+    public function test_a_missing_or_short_address_means_no_sign_in_page(): void
+    {
+        foreach (['', 'pendek', 'ada spasi di sini'] as $value) {
+            config(['admin.login_path' => $value]);
+            $this->assertNull(AdminLoginPath::path(), $value);
+        }
+        config(['admin.login_path' => '']);
+        $this->get('/pintu-uji-rahasia')->assertStatus(404);
+    }
+
+    public function test_anonymous_visitors_are_never_told_the_address(): void
+    {
+        $this->get('/admin/mfa')->assertStatus(404);
+        $this->post('/admin/mfa', ['totp_code' => '000000'])->assertStatus(404);
+        foreach (['/', '/masuk', '/daftar', '/dosen/masuk'] as $path) {
+            $this->assertStringNotContainsString('pintu-uji-rahasia', (string) $this->get($path)->getContent(), $path);
+        }
     }
 
     public function test_login_page_never_prints_the_owner_email(): void
     {
-        foreach (['/hayo-admin', '/admin/masuk'] as $path) {
+        foreach (['/pintu-uji-rahasia'] as $path) {
             $res = $this->get($path);
             $res->assertStatus(200);
             $this->assertStringNotContainsStringIgnoringCase(self::OWNER, (string) $res->getContent(), $path);

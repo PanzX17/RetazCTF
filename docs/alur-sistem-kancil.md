@@ -95,7 +95,7 @@ Setelah flag benar, panel **Analisis Kode** terbuka dengan dua jalur:
    - **Ekspor Data Riset (CSV)**: Mengekspor log pembelajaran yang hanya memuat mahasiswa yang memberi consent riset, dengan nama disamarkan menjadi pseudonim.
 
 ### Alur 7: Portal Admin Pemilik & SOC
-1. Admin memakai domain yang sama dengan platform (keputusan butir 3). Halaman masuk ada di `/hayo-admin` dan `/admin/masuk`, verifikasi TOTP di `/admin/mfa`, dasbor di `/admin`. Siapa pun yang bukan pemilik, atau yang belum lolos TOTP, menerima `404 Not Found` (endpoint cloaking).
+1. Admin memakai domain yang sama dengan platform (keputusan butir 3). Halaman masuk hanya ada di alamat rahasia dari `ADMIN_LOGIN_PATH` pada `.env`, verifikasi TOTP di `/admin/mfa`, dasbor di `/admin`. Siapa pun yang bukan pemilik, atau yang belum lolos TOTP, menerima `404 Not Found` (endpoint cloaking).
 2. Login dikunci hanya ke satu email pemilik dari file lingkungan (`.env`).
 3. Dilengkapi verifikasi **TOTP MFA** (Google Authenticator) dengan sesi pendek (30 menit).
 4. **Dual Operational Mode**: Mode Harian (Normal) dan Mode Darurat (Incident Response). Pergantian mode mewajibkan alasan tertulis dan autentikasi ulang TOTP.
@@ -165,7 +165,7 @@ Bagian ini harus diketahui dengan jujur karena merupakan batas antara lingkungan
 | **Login pop-up modal tanpa pindah halaman, background blur** | Modal pop-up dialog dengan `backdrop-filter: blur(14px)` dan `background: rgba(10,15,29,0.72)`. | **100% Sesuai** |
 | **Klik menu Tantangan, Ruang Tanya, Mentor memicu modal login** | Seluruh navigasi tamu mengarah ke pemanggilan `window.openAuthModal()` secara mulus di sisi klien. | **100% Sesuai** |
 | **Pemisahan gerbang login Dosen dan Mentor** | Disediakan tab Dosen di modal dan halaman mandiri di `/dosen/masuk` dengan aksen hijau lumut. | **100% Sesuai** |
-| **Isolasi URL login Admin** | Domain yang sama dengan platform; halaman masuk `/hayo-admin` dan `/admin/masuk`, alias `/portal-admin/masuk`, 404 cloaking untuk selain pemilik. | **100% Sesuai** |
+| **Isolasi URL login Admin** | Domain yang sama dengan platform; halaman masuk di alamat rahasia `ADMIN_LOGIN_PATH`, 404 cloaking untuk selain pemilik. | **100% Sesuai** |
 | **Pendaftaran untuk umum (bukan mahasiswa saja)** | Form pendaftaran di `/daftar` dengan kolom Nama, Email, Profesi (Mahasiswa, Siswa, Dosen, Praktisi, Umum), dan Kata Sandi. | **100% Sesuai** |
 | **Token kelas tidak dipaksakan di layar utama** | Token kelas menjadi opsional saat pendaftaran awal. | **100% Sesuai** |
 | **Token kelas ala PIN Kahoot di dalam dashboard** | Widget "Punya Token Kelas Praktikum?" di `/beranda` dengan input PIN dan respons instan. | **100% Sesuai** |

@@ -8,14 +8,13 @@ use App\Http\Controllers\AdminSupervisorController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\PartnerManagementController;
 use App\Http\Controllers\SocCaseController;
+use App\Support\AdminLoginPath;
 use Illuminate\Support\Facades\Route;
 
 // Rute Administratif (Domain Tunggal - Terisolasi Lewat Kebijakan Pemilik & MFA)
 Route::group(['middleware' => ['web']], function () {
 
-    // 1. Rute Masuk & Verifikasi MFA Khusus Admin (Dapat diakses via /hayo-admin atau /admin/masuk)
-    Route::get('/hayo-admin', [AdminDashboardController::class, 'masuk'])->name('admin.secret-login');
-    Route::get('/admin/masuk', [AdminDashboardController::class, 'masuk'])->name('admin.masuk');
+    // 1. Rute Verifikasi MFA Khusus Admin. Halaman masuk ada di akhir berkas ini.
     Route::post('/admin/dev-login', [AdminDashboardController::class, 'devLogin'])->name('admin.dev-login');
     Route::get('/admin/mfa', [AdminDashboardController::class, 'mfa'])->name('admin.mfa');
     Route::post('/admin/mfa', [AdminDashboardController::class, 'verifyMfa'])->name('admin.mfa.verify');
@@ -70,3 +69,9 @@ Route::group(['middleware' => ['web']], function () {
     });
 
 });
+
+// The sign-in page lives at ADMIN_LOGIN_PATH. The address is compared at request time so that it
+// never ends up in the route cache. Keep this route last: every explicit route must win over it.
+Route::get('/{adminLoginPath}', [AdminDashboardController::class, 'masuk'])
+    ->where('adminLoginPath', AdminLoginPath::PATTERN)
+    ->name('admin.secret-login');

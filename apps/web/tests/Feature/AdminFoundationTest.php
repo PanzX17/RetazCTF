@@ -26,20 +26,14 @@ class AdminFoundationTest extends TestCase
     }
 
     /**
-     * 1. Halaman login admin dapat diakses di domain tunggal via /hayo-admin dan /admin/masuk,
+     * 1. Halaman login admin dapat diakses di domain tunggal lewat ADMIN_LOGIN_PATH,
      *    sedangkan dashboard /admin tersembunyi (404 Not Found) jika belum login.
      */
     public function test_admin_secret_login_accessible_on_single_domain_while_dashboard_cloaked(): void
     {
-        // Akses via secret route /hayo-admin pada domain utama
-        $resSecret = $this->get('/hayo-admin');
+        $resSecret = $this->get('/pintu-uji-rahasia');
         $resSecret->assertStatus(200);
         $resSecret->assertSee('Masuk Portal Administratif');
-
-        // Akses via /admin/masuk pada domain utama
-        $resLogin = $this->get('/admin/masuk');
-        $resLogin->assertStatus(200);
-        $resLogin->assertSee('Masuk Portal Administratif');
 
         // Akses langsung ke dashboard tanpa otentikasi menghasilkan 404 (cloaking)
         $resDashboard = $this->get('/admin');

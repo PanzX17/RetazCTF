@@ -103,7 +103,7 @@ class AdminSessionTtlTest extends TestCase
             ])
             ->get('/admin');
 
-        $res->assertRedirectContains('/admin/masuk');
+        $res->assertRedirectContains('/pintu-uji-rahasia');
         $this->assertStringContainsString('5 menit', rawurldecode((string) $res->headers->get('Location')));
         $this->assertStringNotContainsString('15 menit', rawurldecode((string) $res->headers->get('Location')));
     }
