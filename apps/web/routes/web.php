@@ -98,6 +98,7 @@ Route::get('/api/classes/{classId}/ringkasan', [ApiController::class, 'classSumm
 Route::post('/api/classes/{classId}/ringkasan', [ApiController::class, 'classSummaryCreate']);
 Route::post('/api/umpan-balik/{draftId}/keputusan', [ApiController::class, 'decideFeedbackDraft']);
 Route::post('/api/classes/{classId}/leaderboard-toggle', [ApiController::class, 'toggleLeaderboard']);
+Route::get('/api/classes/{classId}/export-grades', [ApiController::class, 'exportGrades']);
 Route::get('/api/classes/{classId}/export-research', [ApiController::class, 'exportResearchData']);
 Route::get('/api/classes/{classId}/leaderboard', [ApiController::class, 'classLeaderboardData']);
 

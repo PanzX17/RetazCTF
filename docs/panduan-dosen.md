@@ -76,6 +76,12 @@ Dosen memiliki kendali penuh atas visibilitas papan peringkat kompetitif kelas:
 
 ---
 
+## Unduh Nilai Kelas
+
+Tombol **Unduh Nilai (CSV)** pada Beranda Dosen mengunduh satu baris per mahasiswa: nama, email, skor dan status perbaikan tiap tantangan, serta total skor. Hanya dosen pemilik kelas yang bisa mengunduhnya. Berkas ini memuat data pribadi, jadi simpan di tempat yang aman dan jangan dibagikan di luar keperluan penilaian.
+
+---
+
 ## 7. Ekspor Data Penelitian (Kepatuhan UU PDP)
 
 Untuk keperluan penelitian skripsi atau evaluasi pedagogis:

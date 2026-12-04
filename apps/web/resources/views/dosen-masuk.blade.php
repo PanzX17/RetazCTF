@@ -66,14 +66,12 @@
 
           <form
             id="dosen-login-form"
-            action="/api/auth/dev-callback"
+            action="/api/auth/login"
             method="POST"
             class="form-stack"
             novalidate
           >
             @csrf
-            <input type="hidden" name="targetRole" value="dosen" />
-
             <div class="form-field">
               <label for="dosen-email" class="form-label" style="font-size: 13.5px; font-weight: 500;">
                 Alamat Email Pengajar
@@ -99,6 +97,7 @@
                 id="dosen-password"
                 name="password"
                 type="password"
+                required
                 autocomplete="current-password"
                 placeholder="Masukkan kata sandi pengajar"
                 class="form-input"
@@ -170,19 +169,28 @@
         return;
       }
 
+      var passwordInput = document.getElementById("dosen-password");
+      var password = passwordInput ? passwordInput.value : "";
+      if (!password) {
+        if (errText) errText.textContent = "Kata sandi wajib diisi.";
+        if (errNotice) errNotice.style.display = "block";
+        if (passwordInput) passwordInput.focus();
+        return;
+      }
+
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.innerHTML = "<span>Memverifikasi...</span>";
       }
 
       try {
-        var res = await fetch("/api/auth/dev-callback", {
+        var res = await fetch("/api/auth/login", {
           method: "POST",
           headers: { 
             "content-type": "application/json",
             "x-requested-with": "XMLHttpRequest"
           },
-          body: JSON.stringify({ email: email, roleHint: "dosen" })
+          body: JSON.stringify({ email: email, password: password })
         });
         var data = await res.json();
         if (!res.ok || !data.ok) {

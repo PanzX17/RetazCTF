@@ -120,6 +120,15 @@
           <a id="ringkasan-link" href="#" class="btn-secondary btn-sm">Ringkasan kelas</a>
 
           <a
+            id="export-grades-btn"
+            href="#"
+            class="btn-secondary btn-sm"
+            data-testid="export-grades-btn"
+          >
+            Unduh Nilai (CSV)
+          </a>
+
+          <a
             id="export-research-btn"
             href="#"
             class="btn-secondary btn-sm"
@@ -515,6 +524,7 @@
     async function loadClassData(classId) {
       if (!classId) return;
 
+      document.getElementById("export-grades-btn").href = "/api/classes/" + encodeURIComponent(classId) + "/export-grades";
       exportResearchBtn.href = "/api/classes/" + encodeURIComponent(classId) + "/export-research";
       document.getElementById("penjelasan-link").href = "/dosen/kelas/" + encodeURIComponent(classId) + "/penjelasan";
       document.getElementById("ringkasan-link").href = "/dosen/kelas/" + encodeURIComponent(classId) + "/ringkasan";

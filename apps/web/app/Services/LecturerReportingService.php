@@ -12,7 +12,8 @@ class LecturerReportingService
 {
     public function __construct(
         private readonly SecurityLogService $securityLog,
-        private readonly CryptoService $crypto
+        private readonly CryptoService $crypto,
+        private readonly LearningEventService $learningEvents
     ) {}
 
     /**
@@ -454,6 +455,54 @@ class LecturerReportingService
         return $this->formatCsv($rows);
     }
 
+    /**
+     * Grade sheet with real names, one row per student. Only the lecturer who owns the class may
+     * take it: assistants never see names, and research uses the pseudonymous export instead.
+     */
+    public function exportGradesCsv(string $classId, string $actorId, ?string $correlationId = null): string
+    {
+        $overview = $this->getClassOverview($classId, $actorId, 'dosen');
+
+        $passed = DB::table('challenge_patches')
+            ->whereIn('user_id', array_column($overview['students'], 'id'))
+            ->where('submission_type', 'patch')
+            ->where('status', 'passed')
+            ->get(['user_id', 'challenge_id'])
+            ->mapWithKeys(fn ($row): array => [$row->user_id.'|'.$row->challenge_id => true]);
+
+        $header = ['Nama', 'Email'];
+        foreach ($overview['challenges'] as $challenge) {
+            $header[] = 'Skor: '.$challenge['title'];
+            $header[] = 'Perbaikan: '.$challenge['title'];
+        }
+        $header[] = 'Total skor';
+        $rows = [$header];
+
+        $students = $overview['students'];
+        usort($students, fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+
+        foreach ($students as $student) {
+            $row = [$student['name'], $student['email']];
+            foreach ($overview['challenges'] as $challenge) {
+                $progress = $student['challenges'][$challenge['id']];
+                $row[] = $progress['score'];
+                $row[] = isset($passed[$student['id'].'|'.$challenge['id']])
+                    ? 'Lulus'
+                    : ($progress['patchStatus'] === 'none' ? '-' : 'Belum lulus');
+            }
+            $row[] = $student['totalScore'];
+            $rows[] = $row;
+        }
+
+        $this->learningEvents->record($actorId, 'nilai_diunduh', payload: [
+            'kelas_id' => $classId,
+            'jumlah_mahasiswa' => count($students),
+        ], correlationId: $correlationId);
+
+        // The byte order mark makes spreadsheet programs read the file as UTF-8.
+        return "\u{FEFF}".$this->formatCsv($rows);
+    }
+
     public function toggleLeaderboard(string $classId, string $actorId): bool
     {
         $class = $this->verifyClassAccess($classId, $actorId, 'dosen');
@@ -563,7 +612,11 @@ class LecturerReportingService
     {
         $f = fopen('php://memory', 'r+');
         foreach ($rows as $row) {
-            fputcsv($f, $row);
+            // Text starting like a formula is quoted so a spreadsheet never runs it.
+            fputcsv($f, array_map(
+                static fn ($cell) => is_string($cell) && preg_match('/^[=+\-@\t\r]/', $cell) === 1 && $cell !== '-' ? "'".$cell : $cell,
+                $row
+            ), ',', '"', '');
         }
         rewind($f);
         $csv = stream_get_contents($f);

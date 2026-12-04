@@ -1688,6 +1688,24 @@ class ApiController extends Controller
         }
     }
 
+    public function exportGrades(Request $request, string $classId): Response
+    {
+        $correlationId = $this->getCorrelationId($request);
+        try {
+            $ctx = $this->auth->requireRole($this->auth->getSessionFromRequest($request), ['dosen']);
+            $csv = $this->reporting->exportGradesCsv($classId, (string) $ctx['user']['id'], $correlationId);
+
+            return response($csv, 200, [
+                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => sprintf('attachment; filename="retazctf-nilai-%s.csv"', $classId),
+                'Cache-Control' => 'no-store',
+                'x-correlation-id' => $correlationId,
+            ]);
+        } catch (\Throwable $e) {
+            return $this->jsonError($e, $correlationId);
+        }
+    }
+
     public function classLeaderboardData(Request $request, string $classId): JsonResponse
     {
         $correlationId = $this->getCorrelationId($request);
