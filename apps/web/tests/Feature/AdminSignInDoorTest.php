@@ -63,12 +63,12 @@ class AdminSignInDoorTest extends TestCase
 
         foreach ([[], $this->door('state-lain'), [AdminDoor::COOKIE => 'buka|'.(now()->timestamp + 300)]] as $cookies) {
             $res = $this->googleBack($cookies);
-            $res->assertRedirect('/?masuk=1')->assertSessionHas('auth_error', 'Akun ini ditolak. Gunakan halaman masuk admin.');
+            $res->assertRedirect('/?masuk=1')->assertSessionHas('auth_error', 'Akun ini ditolak.');
             $res->assertCookieMissing(AuthService::SESSION_COOKIE_NAME);
         }
         $this->assertSame($before, $this->sessionsOf($owner->id));
-        $this->withSession(['auth_error' => 'Akun ini ditolak. Gunakan halaman masuk admin.'])->get('/?masuk=1')
-            ->assertSee('Akun ini ditolak. Gunakan halaman masuk admin.');
+        $this->withSession(['auth_error' => 'Akun ini ditolak.'])->get('/?masuk=1')
+            ->assertSee('Akun ini ditolak.');
 
         $this->postJson('/api/auth/dev-callback', ['email' => self::OWNER])
             ->assertStatus(403)->assertJsonPath('code', 'ADMIN_ACCOUNT_REJECTED');

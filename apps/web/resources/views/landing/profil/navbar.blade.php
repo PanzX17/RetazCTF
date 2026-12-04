@@ -57,7 +57,7 @@
           <ul class="v2-mega__grid">
             @foreach ($tantangan as $t)
               <li>
-                <a href="/tantangan/{{ $t['id'] }}" class="v2-mega__item" data-mega-item>
+                <a href="/tantangan/{{ $t['id'] }}" class="v2-mega__item" data-mega-item @if (empty($sesiAdmin)) data-open-auth-modal="mahasiswa" @endif>
                   <span class="v2-mega__title">{{ $t['judul'] }}</span>
                   <span class="v2-mega__desc">
                     @if ($t['kategori'] !== '') {{ $t['kategori'] }} · @endif{{ $t['tingkat'] }}

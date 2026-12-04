@@ -46,7 +46,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ApiController extends Controller
 {
-    private const OWNER_REJECTED = 'Akun ini ditolak. Gunakan halaman masuk admin.';
+    private const OWNER_REJECTED = 'Akun ini ditolak.';
 
     public function __construct(
         private readonly AuthService $auth,

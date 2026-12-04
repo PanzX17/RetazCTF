@@ -136,21 +136,23 @@ class PageController extends Controller
 
     public function belajar(Request $request): View|RedirectResponse
     {
+        // Learning material is for signed in users only.
         $ctx = $this->auth->getSessionFromRequest($request);
-        if ($ctx !== null) {
-            if (($ctx['user']['status'] ?? '') === 'suspended' || ($ctx['user']['status'] ?? '') === 'banned') {
-                return redirect('/banding');
-            }
-            if ($ctx['user']['role'] === 'admin' && empty($ctx['mfaVerified'])) {
-                return redirect('/masuk/mfa');
-            }
-            if ($ctx['user']['status'] === 'pending_onboarding' || $ctx['user']['tosAcceptedAt'] === null) {
-                return redirect('/aturan-main');
-            }
+        if ($ctx === null) {
+            return redirect('/?masuk=1');
+        }
+        if (($ctx['user']['status'] ?? '') === 'suspended' || ($ctx['user']['status'] ?? '') === 'banned') {
+            return redirect('/banding');
+        }
+        if ($ctx['user']['role'] === 'admin' && empty($ctx['mfaVerified'])) {
+            return redirect('/masuk/mfa');
+        }
+        if ($ctx['user']['status'] === 'pending_onboarding' || $ctx['user']['tosAcceptedAt'] === null) {
+            return redirect('/aturan-main');
         }
 
         return view('belajar', [
-            'user' => $ctx['user'] ?? null,
+            'user' => $ctx['user'],
             'challenges' => $this->challenges->listAllDescriptors(),
         ]);
     }

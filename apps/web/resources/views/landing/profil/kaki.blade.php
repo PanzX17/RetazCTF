@@ -11,7 +11,7 @@
         <h3>Platform</h3>
         <ul>
           <li><a href="/">Profil</a></li>
-          <li><a href="/belajar">Belajar dan kurikulum</a></li>
+          <li><a href="/belajar"@if (empty($sesiAdmin)) data-open-auth-modal="mahasiswa" @endif>Belajar dan kurikulum</a></li>
           <li><a href="/tantangan" data-open-auth-modal="mahasiswa">Katalog tantangan</a></li>
           <li><a href="/placement-quiz" data-open-auth-modal="mahasiswa">Placement quiz</a></li>
         </ul>

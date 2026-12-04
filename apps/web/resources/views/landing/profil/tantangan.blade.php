@@ -20,7 +20,7 @@
               @if ($t['ringkasan'] !== '')
                 <p>{{ $t['ringkasan'] }}</p>
               @endif
-              <a href="/tantangan/{{ $t['id'] }}" class="v2-link">Buka tantangan <span aria-hidden="true">→</span></a>
+              <a href="/tantangan/{{ $t['id'] }}" class="v2-link"@if (empty($sesiAdmin)) data-open-auth-modal="mahasiswa" @endif>Buka tantangan <span aria-hidden="true">→</span></a>
             </li>
           @endforeach
         </ul>
