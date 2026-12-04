@@ -55,20 +55,22 @@ class ClassSummaryService
             return ['students' => [], 'challenges' => []];
         }
 
-        $solved = DB::table('user_scores')->whereIn('user_id', $ids)->get(['user_id', 'challenge_id'])
+        $challengeIds = app(ChallengeAccess::class)->idsForClass($classId);
+
+        $solved = DB::table('user_scores')->whereIn('user_id', $ids)->whereIn('challenge_id', $challengeIds)->get(['user_id', 'challenge_id'])
             ->groupBy('user_id')->map(fn ($rows) => $rows->pluck('challenge_id')->map(fn ($c) => (string) $c)->all());
 
-        $wrongRows = DB::table('learning_events')->whereIn('user_id', $ids)->where('event_type', 'jawaban_dikirim')
+        $wrongRows = DB::table('learning_events')->whereIn('user_id', $ids)->whereIn('challenge_id', $challengeIds)->where('event_type', 'jawaban_dikirim')
             ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(payload_json, '$.verdict')) = 'incorrect'")
             ->groupBy('user_id', 'challenge_id')->get(['user_id', 'challenge_id', DB::raw('COUNT(*) AS n')]);
-        $startedRows = DB::table('learning_events')->whereIn('user_id', $ids)->whereNotNull('challenge_id')
+        $startedRows = DB::table('learning_events')->whereIn('user_id', $ids)->whereIn('challenge_id', $challengeIds)
             ->whereIn('event_type', ['tugas_mulai', 'bilik_mulai', 'jawaban_dikirim', 'patch_dikirim'])
             ->groupBy('user_id', 'challenge_id')->get(['user_id', 'challenge_id']);
         $lastRows = DB::table('learning_events')->whereIn('user_id', $ids)->groupBy('user_id')
             ->get(['user_id', DB::raw('MAX(created_at) AS last_at')])->keyBy('user_id');
-        $hintRows = DB::table('hint_unlocks')->whereIn('user_id', $ids)->groupBy('user_id', 'challenge_id')
+        $hintRows = DB::table('hint_unlocks')->whereIn('user_id', $ids)->whereIn('challenge_id', $challengeIds)->groupBy('user_id', 'challenge_id')
             ->get(['user_id', 'challenge_id', DB::raw('MAX(hint_level) AS lvl')]);
-        $patchRows = DB::table('challenge_patches')->whereIn('user_id', $ids)->where('submission_type', 'patch')->where('status', '<>', 'passed')
+        $patchRows = DB::table('challenge_patches')->whereIn('user_id', $ids)->whereIn('challenge_id', $challengeIds)->where('submission_type', 'patch')->where('status', '<>', 'passed')
             ->groupBy('user_id')->get(['user_id', DB::raw('COUNT(*) AS n')])->keyBy('user_id');
 
         $wrongBy = [];

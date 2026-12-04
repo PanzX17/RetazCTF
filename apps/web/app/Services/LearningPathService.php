@@ -89,7 +89,10 @@ class LearningPathService
         $finished = [];
         $titles = [];
         foreach ($list as $item) {
-            $catalog[] = ['id' => $item['id'], 'category' => $item['owaspCategory'], 'level' => $item['skillLevel']];
+            // Class quizzes are set by the lecturer, so they are never recommended.
+            if (empty($item['classQuiz'])) {
+                $catalog[] = ['id' => $item['id'], 'category' => $item['owaspCategory'], 'level' => $item['skillLevel']];
+            }
             $titles[$item['id']] = $item['title'];
             if (! empty($item['solved'])) {
                 $finished[] = $item['id'];
@@ -125,7 +128,7 @@ class LearningPathService
 
     public function logClicked(string $userId, string $challengeId, string $method, ?string $correlationId = null): void
     {
-        $exists = DB::table('challenges')->where('id', $challengeId)->where('status', 'published')->exists();
+        $exists = DB::table('challenges')->where('id', $challengeId)->where('status', 'published')->whereNull('lecturer_id')->exists();
         if (! $exists) {
             throw new AppErrorException(404, 'CHALLENGE_NOT_FOUND', 'Tantangan tidak ditemukan.');
         }

@@ -101,9 +101,12 @@ class ChallengeScoringService
         $this->ensureChallengesSynced();
         $nowStr = CarbonImmutable::now('UTC')->format('Y-m-d H:i:s.v');
 
+        $visible = app(ChallengeAccess::class)->visibleTo($userId)->pluck('challenges.id')->flip();
+
         $rows = DB::select(
             "SELECT
                 c.id,
+                c.lecturer_id,
                 c.version,
                 c.title,
                 c.summary,
@@ -135,6 +138,9 @@ class ChallengeScoringService
         $result = [];
 
         foreach ($rows as $row) {
+            if (! $visible->has((string) $row->id)) {
+                continue;
+            }
             $expiresAtRaw = $row->active_instance_expires_at !== null ? (string) $row->active_instance_expires_at : null;
             $remainingMinutes = null;
             if ($expiresAtRaw !== null) {
@@ -144,6 +150,7 @@ class ChallengeScoringService
 
             $result[] = [
                 'id' => (string) $row->id,
+                'classQuiz' => $row->lecturer_id !== null,
                 'version' => (string) $row->version,
                 'title' => (string) $row->title,
                 'summary' => (string) $row->summary,

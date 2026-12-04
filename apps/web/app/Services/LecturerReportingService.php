@@ -104,8 +104,10 @@ class LecturerReportingService
             ->orderBy('u.full_name')
             ->get();
 
-        // Fetch all challenges
+        // Challenges and results that belong to this class; other classes' quizzes stay out.
+        $challengeIds = app(ChallengeAccess::class)->idsForClass($classId);
         $challenges = DB::table('challenges')
+            ->whereIn('id', $challengeIds)
             ->select(['id', 'title', 'owasp_category', 'skill_level', 'base_points'])
             ->orderBy('id')
             ->get();
@@ -113,6 +115,7 @@ class LecturerReportingService
         // Fetch all scores
         $scores = DB::table('user_scores')
             ->whereIn('user_id', $students->pluck('id'))
+            ->whereIn('challenge_id', $challengeIds)
             ->get()
             ->groupBy('user_id');
 
@@ -263,10 +266,12 @@ class LecturerReportingService
         }
 
         $signals = [];
+        $challengeIds = app(ChallengeAccess::class)->idsForClass($classId);
 
         // 1. Foreign flag submissions
         $foreignSubs = DB::table('flag_submissions')
             ->whereIn('user_id', $studentIds)
+            ->whereIn('challenge_id', $challengeIds)
             ->where('verdict', 'foreign_flag')
             ->orderBy('created_at', 'desc')
             ->get();
@@ -292,6 +297,7 @@ class LecturerReportingService
         // 2. Abnormal solve durations (< 30 seconds from instance creation or solved without bilik)
         $scores = DB::table('user_scores')
             ->whereIn('user_id', $studentIds)
+            ->whereIn('challenge_id', $challengeIds)
             ->get();
 
         // One query for every student's instances; the newest per (user, challenge) wins.
@@ -333,6 +339,7 @@ class LecturerReportingService
         // 3. Writeup similarity (explanation text similarity in challenge_patches)
         $explanations = DB::table('challenge_patches')
             ->whereIn('user_id', $studentIds)
+            ->whereIn('challenge_id', $challengeIds)
             ->where('submission_type', 'line_explanation')
             ->whereNotNull('explanation')
             ->select(['id', 'user_id', 'challenge_id', 'explanation', 'created_at'])
@@ -405,7 +412,7 @@ class LecturerReportingService
         $patches = DB::table('challenge_patches')->whereIn('user_id', $studentIds)->get()->groupBy('user_id');
         $submissions = DB::table('flag_submissions')->whereIn('user_id', $studentIds)->get()->groupBy('user_id');
         $instances = DB::table('lab_instances')->whereIn('user_id', $studentIds)->get()->groupBy('user_id');
-        $challenges = DB::table('challenges')->select(['id'])->get();
+        $challenges = DB::table('challenges')->whereIn('id', app(ChallengeAccess::class)->idsForClass($classId))->select(['id'])->get();
 
         foreach ($consentedStudents as $st) {
             $stId = (string) $st->id;
@@ -560,7 +567,9 @@ class LecturerReportingService
             ->get();
 
         $studentIds = $students->pluck('id')->all();
-        $scores = DB::table('user_scores')->whereIn('user_id', $studentIds)->get()->groupBy('user_id');
+        $scores = DB::table('user_scores')->whereIn('user_id', $studentIds)
+            ->whereIn('challenge_id', app(ChallengeAccess::class)->idsForClass($classId))
+            ->get()->groupBy('user_id');
         $badges = DB::table('user_badges')->whereIn('user_id', $studentIds)->get()->groupBy('user_id');
 
         $leaderboard = [];
