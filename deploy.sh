@@ -321,6 +321,27 @@ ${TLS_BLOCK}	root * "$APP/public"
 	file_server
 }
 CADDY
+  # The jagain.id WAF is a separate site on the same VPS. Keep its block when it is installed,
+  # otherwise rewriting this file would take it offline. Skipped where /var/www/jagain is absent.
+  JAGAIN_ROOT="${JAGAIN_ROOT:-/var/www/jagain/public}"
+  if [ -d "$JAGAIN_ROOT" ]; then
+    cat >> "$NEW_CADDYFILE" <<CADDY
+
+jagain.$DOMAIN {
+	root * $JAGAIN_ROOT
+	encode zstd gzip
+	php_fastcgi unix//run/php/php$FPM_VER-fpm.sock
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+	}
+	file_server
+}
+CADDY
+  fi
   # Validate before replacing, so a bad file never overwrites a working one.
   # The module echoes a malformed token in its error message, so redact before printing.
   if ! VALIDATION="$(CLOUDFLARE_API_TOKEN="$CF_TOKEN" caddy validate --config "$NEW_CADDYFILE" \
