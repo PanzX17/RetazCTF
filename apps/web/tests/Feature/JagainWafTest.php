@@ -47,6 +47,18 @@ class JagainWafTest extends TestCase
         $this->get('/')->assertStatus(429)->assertSee('KAMU DIBLOKIR');
     }
 
+    public function test_login_attack_gets_the_normal_failed_login_answer(): void
+    {
+        Http::fake(['waf.test/*' => Http::response(['action' => 'BLOCKED', 'decoy' => true, 'page' => 'DITOLAK'])]);
+
+        $response = $this->postJson('/api/auth/login', ['email' => "admin' OR '1'='1", 'password' => 'x']);
+
+        // A well-formed random address reaches the app, so it fails as a wrong login, not as bad input.
+        $this->assertNotSame(403, $response->status());
+        $this->assertStringNotContainsString('DITOLAK', (string) $response->getContent());
+        $this->assertStringNotContainsString('INVALID_INPUT', (string) $response->getContent());
+    }
+
     public function test_exercise_payloads_are_not_sent(): void
     {
         Http::fake(['waf.test/*' => Http::response(['action' => 'ALLOWED'])]);

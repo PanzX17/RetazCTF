@@ -78,6 +78,8 @@ class JagainWaf
 
             if ($response->status() !== 200) {
                 Log::warning('WAF jagain: respons tidak berhasil, request diteruskan.', ['status' => $response->status()]);
+            } elseif ($response->json('decoy')) {
+                $this->decoy($request); // the app answers "wrong password" itself; the payload never reaches it
             } elseif ($response->json('page')) {
                 return $remember(response((string) $response->json('page'), (int) $response->json('page_status', 403))
                     ->header('Content-Type', 'text/html; charset=utf-8'));
@@ -90,6 +92,17 @@ class JagainWaf
         }
 
         return $remember($next($request));
+    }
+
+    private function decoy(Request $request): void
+    {
+        $fields = $request->isJson() ? $request->json() : $request->request;
+        foreach (array_keys($fields->all()) as $name) {
+            if (! preg_match('/token|csrf|_method|remember/i', (string) $name)) {
+                $fields->set($name, bin2hex(random_bytes(8)).(stripos((string) $name, 'mail') !== false ? '@example.invalid' : ''));
+            }
+        }
+        $request->query->replace([]);
     }
 
     private function skipPath(Request $request): bool
