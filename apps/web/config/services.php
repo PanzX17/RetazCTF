@@ -14,6 +14,12 @@ return [
     |
     */
 
+    'jagain' => [
+        'enabled' => (bool) env('JAGAIN_ENABLED', false),
+        'url' => env('JAGAIN_URL', 'https://jagain.retaz.my.id'),
+        'key' => env('JAGAIN_API_KEY'),
+    ],
+
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],

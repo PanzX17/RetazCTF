@@ -10,6 +10,7 @@ use App\Http\Middleware\EnsureAdminOwner;
 use App\Http\Middleware\EnsureAdminPath;
 use App\Http\Middleware\EnsureAdminSubdomain;
 use App\Http\Middleware\EnsureAdminTotp;
+use App\Http\Middleware\JagainWaf;
 use App\Http\Middleware\SecurityHeaders;
 use App\Services\AuthService;
 use Illuminate\Foundation\Application;
@@ -32,6 +33,10 @@ $app = Application::configure(basePath: dirname(__DIR__))
             AuthService::PENDING_JOIN_COOKIE_NAME,
             AuthService::OAUTH_STATE_COOKIE_NAME,
             AuthService::OAUTH_VERIFIER_COOKIE_NAME,
+        ]);
+
+        $middleware->web(prepend: [
+            JagainWaf::class,
         ]);
 
         $middleware->web(append: [
