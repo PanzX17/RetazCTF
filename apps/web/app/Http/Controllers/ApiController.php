@@ -891,7 +891,12 @@ class ApiController extends Controller
                 $correlationId
             );
 
-            $redirectTo = $updatedUser['role'] === 'dosen' ? '/dosen' : '/';
+            // A new student is invited to the placement test once; staff go to their own home.
+            $redirectTo = match (true) {
+                $updatedUser['role'] === 'dosen' => '/dosen',
+                $updatedUser['role'] === 'mahasiswa' && ! DB::table('placement_results')->where('user_id', (string) $updatedUser['id'])->exists() => '/placement-quiz',
+                default => '/',
+            };
 
             return response()->json([
                 'ok' => true,
@@ -1934,62 +1939,6 @@ class ApiController extends Controller
             return response()->json([
                 'ok' => true,
                 ...$summary,
-                'correlationId' => $correlationId,
-            ], 200, ['x-correlation-id' => $correlationId]);
-        } catch (\Throwable $e) {
-            return $this->jsonError($e, $correlationId);
-        }
-    }
-
-    public function submitPlacementQuiz(Request $request): JsonResponse
-    {
-        $correlationId = $this->getCorrelationId($request);
-        try {
-            $ctx = $this->auth->requireRole(
-                $this->auth->getSessionFromRequest($request),
-                ['mahasiswa', 'dosen', 'asisten', 'admin']
-            );
-
-            $userId = (string) $ctx['user']['id'];
-            $answers = (array) $request->input('answers', []);
-
-            $key = [
-                'q1' => 'A', // GET
-                'q2' => 'A', // 404 Not Found
-                'q3' => 'A', // SQLi Concatenation
-                'q4' => 'A', // htmlspecialchars
-                'q5' => 'A', // MD5 Weakness
-            ];
-
-            $score = 0;
-            foreach ($key as $q => $correct) {
-                if (isset($answers[$q]) && strtoupper((string) $answers[$q]) === $correct) {
-                    $score++;
-                }
-            }
-
-            $isAdvanced = $score >= 4;
-            $skillLevel = $isAdvanced ? 'Dasar' : 'Pemula';
-            $redirectTo = $isAdvanced ? '/tantangan' : '/tantangan/00-pengenalan-http';
-            $explanation = $isAdvanced
-                ? "Selamat! Anda menguasai konsep dasar keamanan web dengan baik ({$score}/5). Anda ditempatkan pada Tingkat Dasar dan dapat langsung mengerjakan tantangan di katalog, atau mempelajari Tingkat 0 sebagai penyegaran."
-                : "Hasil quiz menunjukkan Anda akan sangat terbantu dengan memulai dari Tingkat 0: Pengenalan ({$score}/5). Anda akan dipandu memahami alur kerja laboratorium ".config('identitas.nama').'.';
-
-            $buttonText = $isAdvanced ? 'Buka Katalog Tantangan' : 'Mulai Tantangan 0 (Pengenalan)';
-
-            DB::table('users')->where('id', $userId)->update([
-                'skill_level' => $skillLevel,
-                'updated_at' => CarbonImmutable::now('UTC')->format('Y-m-d H:i:s.v'),
-            ]);
-
-            return response()->json([
-                'ok' => true,
-                'score' => $score,
-                'total' => count($key),
-                'skillLevel' => $skillLevel,
-                'explanation' => $explanation,
-                'redirectTo' => $redirectTo,
-                'buttonText' => $buttonText,
                 'correlationId' => $correlationId,
             ], 200, ['x-correlation-id' => $correlationId]);
         } catch (\Throwable $e) {

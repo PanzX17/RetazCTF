@@ -1,0 +1,110 @@
+# Bank soal tes penempatan (draf untuk ditinjau pemilik sebelum dipakai).
+# Urutan di berkas ini adalah urutan tampil. Kunci jawaban hanya dibaca server dan tidak pernah dikirim ke peramban.
+# jenis: pilihan_ganda (dinilai, tingkat 0 sampai 3), skala (tidak dinilai, konteks bagi langkah AI), singkat (aktif setelah langkah AI).
+soal:
+  - id: q01
+    jenis: pilihan_ganda
+    tingkat: 0
+    teks: "Metode HTTP mana yang lazim dipakai untuk mengirim isi formulir masuk, supaya kata sandi tidak tampil di alamat URL?"
+    pilihan:
+      A: "GET"
+      B: "POST"
+      C: "HEAD"
+      D: "OPTIONS"
+    kunci: B
+
+  - id: q02
+    jenis: pilihan_ganda
+    tingkat: 0
+    teks: "Peladen menjawab dengan kode status HTTP 403. Apa artinya?"
+    pilihan:
+      A: "Halaman yang diminta tidak ditemukan"
+      B: "Peladen mengalami galat internal"
+      C: "Permintaan dipahami, tetapi akses ke sumber dayanya ditolak"
+      D: "Pengguna dialihkan ke alamat lain"
+    kunci: C
+
+  - id: s01
+    jenis: skala
+    teks: "Seberapa Anda menilai pengalaman Anda dengan keamanan siber atau ethical hacking? Jawaban ini tidak dinilai benar atau salah."
+    pilihan:
+      "1": "Belum pernah mempelajarinya"
+      "2": "Pernah membaca atau menonton materi dasar"
+      "3": "Pernah mencoba latihan sendiri, misalnya CTF atau lab"
+      "4": "Terbiasa menemukan dan memperbaiki celah"
+
+  - id: q03
+    jenis: pilihan_ganda
+    tingkat: 1
+    teks: "Anda membuka /dokumen?id=105 milik Anda, lalu mengubah angkanya menjadi 106 dan melihat dokumen milik orang lain. Apa nama celah ini?"
+    pilihan:
+      A: "Cross-Site Scripting"
+      B: "SQL Injection"
+      C: "Clickjacking"
+      D: "Insecure Direct Object Reference (IDOR)"
+    kunci: D
+
+  - id: q04
+    jenis: pilihan_ganda
+    tingkat: 1
+    teks: "Berkas config.php.bak tertinggal di direktori web yang bisa diakses publik. Apa risiko utamanya?"
+    pilihan:
+      A: "Isi berkas, misalnya kredensial, dapat diunduh dan dibaca sebagai teks biasa"
+      B: "Peladen menjadi lambat karena berkas ganda"
+      C: "Berkas otomatis dijalankan sebagai skrip dan merusak data"
+      D: "Sertifikat TLS situs menjadi tidak valid"
+    kunci: A
+
+  - id: q05
+    jenis: pilihan_ganda
+    tingkat: 2
+    teks: "Kueri aplikasi: SELECT * FROM users WHERE name = '$name'. Perbaikan mana yang paling tepat untuk mencegah SQL Injection?"
+    pilihan:
+      A: "Menghapus tanda kutip dari masukan dengan str_replace"
+      B: "Menyembunyikan pesan galat database dari pengguna"
+      C: "Memakai prepared statement dengan parameter terikat"
+      D: "Mengganti nama tabel agar sulit ditebak"
+    kunci: C
+
+  - id: q06
+    jenis: pilihan_ganda
+    tingkat: 2
+    teks: "Kata kunci pencarian dipantulkan ke halaman tanpa disaring, sehingga tag <script> dieksekusi di peramban korban. Pertahanan utama di sisi keluaran adalah..."
+    pilihan:
+      A: "Mengganti metode GET menjadi POST"
+      B: "Menambah panjang minimum masukan"
+      C: "Mengompres respons HTML"
+      D: "Melakukan escaping keluaran sesuai konteks, misalnya htmlspecialchars"
+    kunci: D
+
+  - id: q07
+    jenis: pilihan_ganda
+    tingkat: 3
+    teks: "Mengapa menyimpan kata sandi dengan MD5 tanpa salt dianggap lemah?"
+    pilihan:
+      A: "MD5 terlalu lambat sehingga membebani peladen"
+      B: "Kata sandi yang sama menghasilkan hash yang sama dan MD5 sangat cepat dihitung, sehingga mudah ditebak dengan kamus atau rainbow table"
+      C: "MD5 menghasilkan hash yang terlalu panjang"
+      D: "MD5 hanya dapat dipakai di PHP"
+    kunci: B
+
+  - id: q08
+    jenis: pilihan_ganda
+    tingkat: 3
+    teks: "Cara mana yang paling tepat untuk menyimpan kata sandi pengguna di PHP?"
+    pilihan:
+      A: "password_hash dengan PASSWORD_ARGON2ID atau PASSWORD_BCRYPT"
+      B: "hash('sha256', $kataSandi)"
+      C: "md5($kataSandi . $garam)"
+      D: "base64_encode($kataSandi)"
+    kunci: A
+
+  - id: j01
+    jenis: singkat
+    teks: "Dengan kata-kata Anda sendiri, apa yang dimaksud dengan ethical hacking?"
+    maks: 400
+
+  - id: j02
+    jenis: singkat
+    teks: "Sebutkan satu celah keamanan aplikasi web yang Anda ketahui dan cara mencegahnya."
+    maks: 400

@@ -230,7 +230,8 @@ class AuthAndRegistrationTest extends IsolatedTestCase
             ]);
         $consentRes->assertStatus(200);
         $consentRes->assertJsonPath('ok', true);
-        $consentRes->assertJsonPath('redirectTo', '/');
+        // A new student is invited to the placement test right after accepting the rules.
+        $consentRes->assertJsonPath('redirectTo', '/placement-quiz');
 
         // Sekarang akses ke halaman utama berhasil
         $this->withCredentials()
