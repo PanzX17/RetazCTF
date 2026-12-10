@@ -62,7 +62,7 @@ RetazCTF menerapkan pendekatan **Human-in-the-Loop**: sistem mendeteksi anomali 
 | Jenis Sinyal         | Arti dan Penyebab Terjadinya                                                                        | Tindakan yang Disarankan                                                 |
 | :------------------- | :-------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------- |
 | `foreign_flag`       | Mahasiswa mengirimkan flag yang dihasilkan untuk bilik milik mahasiswa lain (terjadi berbagi flag). | Panggil mahasiswa yang bersangkutan untuk klarifikasi pemahaman mandiri. |
-| `abnormal_duration`  | Tantangan diselesaikan dalam durasi sangat singkat (< 30 detik sejak bilik dibuka).                 | Minta mahasiswa mendemonstrasikan ulang teknik eksploitasinya.           |
+| `abnormal_duration`  | Waktu dari bilik pertama dibuka sampai flag benar sangat singkat: di bawah 60 detik, atau jauh di bawah rata-rata mahasiswa lain pada tantangan yang sama (perlu minimal 8 yang menyelesaikan). Kolom `method` menunjukkan `aturan`, `z`, atau `z+aturan`, dan `evidence` memuat detik, median, serta ukuran kelompok. | Minta mahasiswa mendemonstrasikan ulang teknik eksploitasinya.           |
 | `writeup_similarity` | Penjelasan kerentanan pada Jalur 1 Analisis Kode memiliki kemiripan tinggi dengan mahasiswa lain.   | Tinjau redaksi penjelasan bersama asisten pengajar.                      |
 
 ---
@@ -103,3 +103,47 @@ Jika akun mahasiswa mengalami penangguhan sementara (_temporary suspension_) aki
 2. Permohonan banding akan masuk ke antrean **Permohonan Banding Akun** pada dashboard Dosen dan dashboard SOC Administrator.
 3. Dosen dapat membaca penjelasan mahasiswa, lalu memilih tombol **Setujui** (mencabut penangguhan) atau **Tolak**.
 4. **Sanksi akademik tidak pernah dijatuhkan secara otomatis oleh sistem.**
+
+---
+
+## 9. Kuis Dosen
+
+Dosen dapat membuat kuis teks untuk kelasnya sendiri di `/dosen/kuis`.
+
+- Kuis dibuat lewat formulir manual yang sama dengan formulir panel admin. Alur AI pembuat tantangan untuk dosen masih nonaktif (KEPUTUSAN butir 40); tidak ada draf AI untuk sementara.
+- Kuis hanya terlihat oleh mahasiswa di kelas yang Anda pilih. Kuis yang kelasnya terhapus menjadi tersembunyi, bukan publik.
+- Kuis wajib ditinjau admin sebelum terbit. Admin hanya menyetujui, menolak, atau mengarsipkan, dan tidak mengubah isinya. Admin memiliki sakelar untuk mematikan kewajiban tinjauan itu; bila dimatikan, kuis yang diajukan langsung terbit.
+- Poin kuis hanya dihitung di papan peringkat dan laporan kelas yang diberi kuis itu. Kuis tidak masuk rekomendasi tantangan.
+
+---
+
+## 10. Panel Mode Ujian
+
+Tantangan yang diberikan ke kelas (token kelas) berjalan dalam mode ujian. Dashboard dosen memuat panel yang menampilkan data mentah per mahasiswa, diurutkan dari jumlah jenis sinyal terbanyak. Panel tidak memberi vonis, dan sistem tidak pernah menjatuhkan sanksi.
+
+| Data | Arti |
+| :--- | :--- |
+| Tab disembunyikan | Berapa kali halaman tantangan tidak terlihat, dan totalnya dalam detik. |
+| Keluar layar penuh | Dicatat hanya bila admin mengaktifkan pencatatan layar penuh untuk tantangan itu. Mahasiswa diajak masuk layar penuh lewat catatan di atas halaman, dan boleh menutupnya. |
+| Salin soal | Teks soal disalin. Menyalin di dalam kolom isian, misalnya menempel flag, tidak dihitung dan isi salinan tidak pernah dikirim. |
+| Waktu penyelesaian | Dari bilik pertama dibuka sampai flag benar, dinilai dengan aturan yang sama seperti `abnormal_duration` di bagian 5. |
+| Sesi bersamaan | Jumlah sesi login yang tumpang tindih dengan pengerjaan, disertai "N IP berbeda" bila datanya lengkap. |
+
+Batasan yang perlu Anda ketahui sebelum membaca angkanya:
+
+- Sistem tidak mendeteksi tangkapan layar, foto layar, atau perangkat kedua.
+- Sesi bersamaan bisa positif palsu: ponsel dan laptop milik mahasiswa yang sama, atau satu jaringan kampus, tampak seperti sesi ganda. Satu IP bukan bukti satu orang, dan beberapa IP bukan bukti kecurangan.
+- Hitungan sesi dan IP hanya mencakup sesi yang masih tersimpan. Sesi yang berakhir karena keluar akun tidak ikut. Hash IP dihapus setelah 14 hari, sehingga jumlah IP berbeda untuk pengerjaan yang lebih lama tidak tersedia dan tampil kosong.
+- Mahasiswa yang membuka bilik lalu meninggalkannya berjam-jam tampak lambat, dan tidak ditandai.
+- Asisten melihat nama yang disamarkan.
+
+Gunakan panel sebagai bahan untuk bertanya kepada mahasiswa, bukan sebagai bukti.
+
+---
+
+## 11. Pengaturan Petunjuk
+
+Admin menetapkan dua pengaturan petunjuk pada tantangan token kelas:
+
+- **Kuota petunjuk.** Batas jumlah petunjuk yang boleh dibuka setiap mahasiswa pada tantangan itu. Kosong berarti tanpa batas, dan 0 berarti tidak ada petunjuk. Server menolak pembukaan di atas kuota, dan membuka ulang petunjuk yang sudah terbuka tidak memakai kuota.
+- **Editor petunjuk.** Bila admin memilih `admin_dosen`, dosen pengampu kelas yang diberi tantangan itu boleh menulis ulang teks petunjuk setelah terbit. Hanya teksnya yang berubah, tidak tingkat dan tidak potongan poin, dan setiap perubahan dicatat tanpa isi teksnya. Dosen kelas lain ditolak. Rutenya sudah ada, tetapi belum ada layar di dashboard dosen untuk memakainya; penyuntingan lewat peramban baru tersedia setelah layar itu dibuat.

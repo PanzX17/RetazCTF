@@ -12,16 +12,18 @@ use Illuminate\Testing\TestResponse;
 use Tests\Support\AssertsModulScreen;
 use Tests\Support\CreatesAdminChallenge;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * Sub-stage 6b: the Bantuan zone of the Lab (ordered hints for both hint systems, and a plain Pemandu panel).
  */
-class ModulLabBantuanTest extends TestCase
+class ModulLabBantuanTest extends IsolatedTestCase
 {
     use AssertsModulScreen;
     use CreatesAdminChallenge;
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const BUNDLED = '00-pengenalan-http';
 

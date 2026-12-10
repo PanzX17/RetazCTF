@@ -13,10 +13,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\FakeOrchestrator;
 use Tests\Support\FlagHelper;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
-class ChallengeAndScoringTest extends TestCase
+class ChallengeAndScoringTest extends IsolatedTestCase
 {
+    use SyncsBundledChallenges;
     /**
      * @return array{lecturerCtx: array<string, mixed>, studentACtx: array<string, mixed>, studentBCtx: array<string, mixed>}
      */

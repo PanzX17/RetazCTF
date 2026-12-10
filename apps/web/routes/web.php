@@ -25,6 +25,7 @@ Route::post('/dosen/kuis', [LecturerQuizController::class, 'store']);
 Route::get('/dosen/kuis/{quizId}/ubah', [LecturerQuizController::class, 'edit']);
 Route::post('/dosen/kuis/{quizId}', [LecturerQuizController::class, 'update']);
 Route::post('/dosen/kuis/{quizId}/status', [LecturerQuizController::class, 'status']);
+Route::post('/dosen/kuis/{quizId}/petunjuk', [LecturerQuizController::class, 'hint']);
 Route::get('/dosen/kelas/{classId}/penjelasan', [PageController::class, 'dosenPenjelasan']);
 Route::get('/dosen/kelas/{classId}/ringkasan', [PageController::class, 'dosenRingkasan']);
 Route::get('/bilik', [PageController::class, 'bilik']);
@@ -98,6 +99,8 @@ Route::get('/api/threat-intelligence', [ApiController::class, 'threatIntelligenc
 // Rute API Fase 6: Dashboard Dosen, Integritas, Banding, Papan Peringkat, dan SOC
 Route::get('/api/classes/{classId}/progress', [ApiController::class, 'classProgress']);
 Route::get('/api/classes/{classId}/integrity-signals', [ApiController::class, 'classIntegritySignals']);
+Route::get('/api/classes/{classId}/exam-integrity', [ApiController::class, 'classExamIntegrity']);
+Route::post('/api/challenges/{challengeId}/integrity-event', [ApiController::class, 'integrityEvent']);
 Route::get('/api/classes/{classId}/penjelasan', [ApiController::class, 'classExplanations']);
 Route::get('/api/classes/{classId}/penjelasan/kappa', [ApiController::class, 'classExplanationKappa']);
 Route::post('/api/penjelasan/{evaluationId}/keputusan', [ApiController::class, 'decideExplanation']);

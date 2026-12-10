@@ -8,10 +8,12 @@ use App\Services\AuthService;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Support\Facades\DB;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
-class DemoStudentSeederTest extends TestCase
+class DemoStudentSeederTest extends IsolatedTestCase
 {
+    use SyncsBundledChallenges;
     public function test_demo_seeder_creates_accessible_student_accounts_with_password(): void
     {
         $this->seed(DemoSeeder::class);

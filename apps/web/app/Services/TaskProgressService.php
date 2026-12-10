@@ -250,7 +250,7 @@ class TaskProgressService
             throw new AppErrorException(400, 'INVALID_HINT_LEVEL', 'Tingkat petunjuk harus bernilai 1, 2, atau 3.');
         }
 
-        $result = DB::transaction(function () use ($userId, $task, $level): array {
+        $result = DB::transaction(function () use ($userId, $task, $level, $challengeId): array {
             $this->ensureProgressRow($userId, $task);
             // Serialise concurrent unlocks and answers for this student and task.
             $progress = DB::selectOne('SELECT status FROM task_progress WHERE user_id = ? AND task_id = ? FOR UPDATE', [$userId, (string) $task->id]);
@@ -269,6 +269,7 @@ class TaskProgressService
                 if ($level > 1 && ! ($hints[$level - 1]['opened'] ?? false)) {
                     throw new AppErrorException(400, 'HINT_PREREQUISITE_REQUIRED', 'Buka petunjuk tingkat sebelumnya lebih dulu.');
                 }
+                HintQuota::assertCanOpenAnother($userId, $challengeId);
                 $after = $this->pointsAfterDeduction((int) $task->base_points, max($this->highestDeduction($hints), $hints[$level]['deduction']));
                 DB::table('hint_openings')->insert([
                     'id' => (string) Str::uuid(),

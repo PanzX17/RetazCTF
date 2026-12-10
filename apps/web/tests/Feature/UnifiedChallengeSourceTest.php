@@ -11,14 +11,16 @@ use App\Services\ChallengeScoringService;
 use App\Services\CryptoService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-18: one canonical schema and one source of truth, so a challenge an admin creates can be
  * opened by a student the same way a repository challenge can.
  */
-class UnifiedChallengeSourceTest extends TestCase
+class UnifiedChallengeSourceTest extends IsolatedTestCase
 {
+    use SyncsBundledChallenges;
     private string $ownerEmail = 'admin.unified@kampus.ac.id';
 
     protected function setUp(): void
@@ -54,6 +56,7 @@ class UnifiedChallengeSourceTest extends TestCase
             'id' => $id,
             'title' => 'Tantangan Buatan Admin Uji',
             'summary' => 'Tantangan konten yang dibuat admin dan harus bisa dibuka mahasiswa.',
+            'nav_teaser' => 'Satu kalimat pemancing tanpa bocoran.',
             'owasp_category' => 'A03:2021-Injection',
             'skill_level' => 'Dasar',
             'estimated_minutes' => 20,
@@ -172,6 +175,7 @@ class UnifiedChallengeSourceTest extends TestCase
             'mode' => 'content',
             'title' => 'Tantangan Konten Uji',
             'summary' => 'Ringkasan tantangan konten yang cukup panjang.',
+            'nav_teaser' => 'Satu kalimat pemancing tanpa bocoran.',
             'description' => 'Deskripsi tantangan konten yang lebih dari tiga puluh karakter.',
             'owaspCategory' => 'A03:2021 - Injection',
             'skillLevel' => 'Dasar',

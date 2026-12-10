@@ -16,15 +16,17 @@ use Tests\Support\CreatesStudentSession;
 use Tests\Support\FakeAiProvider;
 use Tests\Support\FakeOrchestrator;
 use Tests\Support\FlagHelper;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * P5 sub-stage 5.1: the Evaluator (role 3). It reads a finished student's explanation, scores it against
  * the three rubric items as a SUGGESTION, and the student only ever sees a short formative text, never a number.
  */
-class EvaluatorTest extends TestCase
+class EvaluatorTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const IDOR = '03-dokumen-idor';
 

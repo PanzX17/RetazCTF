@@ -6,11 +6,13 @@ namespace Tests\Feature;
 
 use App\Services\ChallengeScoringService;
 use App\Support\PublicChallengeCard;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /** D2: the public landing in identity v2 shows only real, safe data and a keyboard-operable navbar. */
-class LandingV2Test extends TestCase
+class LandingV2Test extends IsolatedTestCase
 {
+    use SyncsBundledChallenges;
     private function guestHtml(): string
     {
         $this->defaultCookies = [];
@@ -32,7 +34,7 @@ class LandingV2Test extends TestCase
             'image' => ['digest' => 'sha256:abc'],
         ]);
 
-        $this->assertSame(['id', 'judul', 'kategori', 'tingkat', 'tingkatSlug', 'ringkasan'], array_keys($card));
+        $this->assertSame(['id', 'judul', 'kategori', 'tingkat', 'tingkatSlug', 'ringkasan', 'navTeaser'], array_keys($card));
         $this->assertSame('menengah', $card['tingkatSlug']);
         $this->assertStringNotContainsString('RAHASIA-SOLUSI', json_encode($card));
     }
@@ -54,7 +56,7 @@ class LandingV2Test extends TestCase
         $cards = $response->viewData('tantangan');
         $this->assertNotEmpty($cards);
         foreach ($cards as $card) {
-            $this->assertSame(['id', 'judul', 'kategori', 'tingkat', 'tingkatSlug', 'ringkasan'], array_keys($card));
+            $this->assertSame(['id', 'judul', 'kategori', 'tingkat', 'tingkatSlug', 'ringkasan', 'navTeaser'], array_keys($card));
         }
     }
 

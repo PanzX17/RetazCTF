@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * Visual identity v2 (docs/KEPUTUSAN.md items 26 to 28): tokens, contrast, the single name
  * constant, the logo component, and isolation from the v1 pages.
  */
-class IdentitasV2Test extends TestCase
+class IdentitasV2Test extends IsolatedTestCase
 {
     private const CSS = 'public/css/identitas-v2.css';
 

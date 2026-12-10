@@ -11,12 +11,12 @@ use App\Services\CryptoService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-29: purging only removes accounts marked as dummy (@example.test), and the web action needs a TOTP.
  */
-class PurgeDummyUsersTest extends TestCase
+class PurgeDummyUsersTest extends IsolatedTestCase
 {
     private const OWNER = 'admin.soc@kampus.ac.id';
 

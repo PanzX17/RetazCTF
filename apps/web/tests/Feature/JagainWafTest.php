@@ -7,9 +7,9 @@ namespace Tests\Feature;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class JagainWafTest extends TestCase
+class JagainWafTest extends IsolatedTestCase
 {
     protected function setUp(): void
     {

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /** T-34: the compose file matches the stack that is actually used, and carries no password. */
-class ComposeFileTest extends TestCase
+class ComposeFileTest extends IsolatedTestCase
 {
     private function compose(): string
     {

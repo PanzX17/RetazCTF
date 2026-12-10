@@ -14,17 +14,25 @@ abstract class TestCase extends BaseTestCase
     /** Fixed secret used only by tests so they can compute valid TOTP codes. */
     protected const TEST_TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
 
-    protected function setUp(): void
+    /**
+     * The guard runs before any trait boots. RefreshDatabase runs migrate:fresh while the traits boot, so a
+     * check placed after parent::setUp() would come too late to stop it from wiping the wrong database.
+     */
+    protected function setUpTraits()
     {
-        parent::setUp();
-
-        // Refuse to run against anything that is not a dedicated test database.
         $database = (string) config('database.connections.mysql.database');
         if (! str_ends_with($database, '_test')) {
             throw new RuntimeException(
                 "Pengujian harus memakai basis data berakhiran _test, bukan '{$database}'."
             );
         }
+
+        return parent::setUpTraits();
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
 
         // Rate limit counters are stored in the database and must not leak between tests.
         DB::table('rate_limits')->delete();

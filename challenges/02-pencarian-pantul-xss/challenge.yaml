@@ -2,6 +2,7 @@ id: "02-pencarian-pantul-xss"
 version: "1.0.0"
 title: "Pencarian Pengumuman yang Memantulkan Masukan"
 summary: "Mengidentifikasi celah Reflected Cross-Site Scripting (XSS) pada fitur pencarian pengumuman akademik yang merender parameter kueri tanpa encoding."
+navTeaser: "Ketik sesuatu di kolom cari — lihat apa yang dikembalikan halaman ke kamu."
 description: |
   Halaman papan pengumuman jurusan memiliki fitur pencarian kata kunci untuk memudahkan mahasiswa menemukan arsip pengumuman semester berjalan. Ketika kata kunci tidak ditemukan, aplikasi menampilkan kembali istilah yang diketik pengguna di dalam halaman hasil pencarian.
 

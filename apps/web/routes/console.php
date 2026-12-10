@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Services\Ai\AiGatewayService;
 use App\Services\Ai\RedTeamRoleEvaluator;
 use App\Services\ChallengeDescriptorService;
+use App\Services\SessionIpRetention;
 use App\Services\ThreatIntelligenceService;
 use App\Support\LearningPath;
 use Carbon\CarbonImmutable;
@@ -295,3 +296,15 @@ Artisan::command('kancil:refresh-threat-intel', function () {
 })->purpose('Segarkan cache buletin ancaman dari feed (dijadwalkan per jam)');
 
 Schedule::command('kancil:refresh-threat-intel')->hourly();
+
+// Clears raw IP hashes from sessions after 14 days, after writing the per-day counts. Needs the scheduler
+// (`php artisan schedule:run` from cron); without it nothing is cleared.
+Artisan::command('kancil:prune-session-ips', function () {
+    /** @var SessionIpRetention $retention */
+    $retention = app(SessionIpRetention::class);
+    $this->info('Hash IP sesi dibersihkan: '.$retention->prune().' sesi.');
+
+    return 0;
+})->purpose('Hapus hash IP mentah di sesi yang lebih tua dari 14 hari setelah mencatat agregat harian');
+
+Schedule::command('kancil:prune-session-ips')->daily();

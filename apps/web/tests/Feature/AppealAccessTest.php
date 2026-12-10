@@ -12,13 +12,13 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-12: appeals need a session or a one-time emailed token; the email path never reveals
  * whether an address is registered, and it is rate limited.
  */
-class AppealAccessTest extends TestCase
+class AppealAccessTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
 

@@ -9,13 +9,13 @@ use App\Services\CryptoService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-25: security headers on every response, a strict nonce-based CSP on the admin dashboard,
  * and no third-party scripts anywhere in the admin area.
  */
-class SecurityHeadersTest extends TestCase
+class SecurityHeadersTest extends IsolatedTestCase
 {
     private const OWNER = 'admin.soc@kampus.ac.id';
 

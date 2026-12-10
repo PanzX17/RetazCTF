@@ -5,19 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Services\AuthService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesAdminChallenge;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class LecturerQuizFormTest extends TestCase
+class LecturerQuizFormTest extends IsolatedTestCase
 {
     use CreatesAdminChallenge;
     use CreatesStudentSession;
-    use RefreshDatabase;
 
     /** @var array<string, mixed> */
     private array $mine;

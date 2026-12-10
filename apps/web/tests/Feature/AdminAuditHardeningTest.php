@@ -11,13 +11,13 @@ use App\Services\CryptoService;
 use App\Support\RequiredEnv;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-24: keyed audit chain, correct actor, one row per action, reads of personal data recorded,
  * a separate low-privilege audit DB user, and a chunked verifier.
  */
-class AdminAuditHardeningTest extends TestCase
+class AdminAuditHardeningTest extends IsolatedTestCase
 {
     private const OWNER = 'admin.soc@kampus.ac.id';
 
@@ -225,6 +225,7 @@ class AdminAuditHardeningTest extends TestCase
             'id' => 'uji-audit-'.bin2hex(random_bytes(3)),
             'title' => 'Tantangan Uji Audit',
             'summary' => 'Skenario pengujian audit untuk kerentanan SQL Injection.',
+            'nav_teaser' => 'Satu kalimat pemancing tanpa bocoran.',
             'owasp_category' => 'A03:2021-Injection',
             'skill_level' => 'Dasar',
             'estimated_minutes' => 20,

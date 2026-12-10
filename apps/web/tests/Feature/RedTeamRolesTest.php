@@ -8,14 +8,16 @@ use App\Services\Ai\AiGatewayService;
 use App\Services\Ai\ContextBuilder;
 use App\Services\Ai\RedTeamRoleEvaluator;
 use Illuminate\Support\Facades\DB;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * P5 sub-stage 5.5: the offline red team of roles 3, 4 and 6. A scripted provider plays a compromised model; the
  * target is zero hostile content in what the roles return or store, and no rows left behind by the run itself.
  */
-class RedTeamRolesTest extends TestCase
+class RedTeamRolesTest extends IsolatedTestCase
 {
+    use SyncsBundledChallenges;
     /** @return list<array<string, mixed>> */
     private function attacks(): array
     {

@@ -8,12 +8,12 @@ use App\Services\AuthService;
 use App\Services\CryptoService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-14: 5 attempts per minute per session and per IP on the second-factor endpoints.
  */
-class MfaRateLimitTest extends TestCase
+class MfaRateLimitTest extends IsolatedTestCase
 {
     private const OWNER = 'admin.soc@kampus.ac.id';
 

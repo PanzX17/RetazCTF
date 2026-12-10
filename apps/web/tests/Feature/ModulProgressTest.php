@@ -11,16 +11,18 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesAdminChallenge;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * Sub-stage 9: the catalog knows where a student is in the module flow and the single entry
  * /tantangan/{id}/lanjut takes them to the right screen.
  */
-class ModulProgressTest extends TestCase
+class ModulProgressTest extends IsolatedTestCase
 {
     use CreatesAdminChallenge;
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const IDOR = '03-dokumen-idor';       // has a verifiable patch (Perbaiki applies)
 

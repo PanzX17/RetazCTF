@@ -11,14 +11,16 @@ use Illuminate\Support\Str;
 use Tests\Support\CreatesStudentSession;
 use Tests\Support\FakeOrchestrator;
 use Tests\Support\FlagHelper;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-23: atomic flag rate limit, indexed foreign-flag lookup, no per-row queries in reporting.
  */
-class FlagSubmissionEfficiencyTest extends TestCase
+class FlagSubmissionEfficiencyTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const CHALLENGE = '01-berkas-cadangan-terlupa';
 

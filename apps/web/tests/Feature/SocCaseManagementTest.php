@@ -12,9 +12,9 @@ use App\Services\AuthService;
 use App\Services\CryptoService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class SocCaseManagementTest extends TestCase
+class SocCaseManagementTest extends IsolatedTestCase
 {
     protected string $ownerEmail = 'admin.soc@kampus.ac.id';
 

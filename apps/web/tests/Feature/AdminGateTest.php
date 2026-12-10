@@ -12,12 +12,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-21: one admin gate (/admin), no legacy /soc, no duplicate login route, no owner email on the login page.
  */
-class AdminGateTest extends TestCase
+class AdminGateTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
 

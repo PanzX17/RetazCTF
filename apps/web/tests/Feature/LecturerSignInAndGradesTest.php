@@ -7,14 +7,12 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Services\AuthService;
 use App\Services\ClassService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class LecturerSignInAndGradesTest extends TestCase
+class LecturerSignInAndGradesTest extends IsolatedTestCase
 {
-    use RefreshDatabase;
 
     private const PASSWORD = 'Sandi-Uji-Panjang-1';
 

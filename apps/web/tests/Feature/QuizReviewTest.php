@@ -8,19 +8,17 @@ use App\Models\AdminAudit;
 use App\Services\AuthService;
 use App\Services\CryptoService;
 use App\Services\QuizReviewPolicy;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesAdminChallenge;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class QuizReviewTest extends TestCase
+class QuizReviewTest extends IsolatedTestCase
 {
     use CreatesAdminChallenge;
     use CreatesStudentSession;
-    use RefreshDatabase;
 
     private const OWNER = 'admin.tinjau@kampus.ac.id';
 

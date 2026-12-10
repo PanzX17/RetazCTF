@@ -205,7 +205,8 @@ sudo crontab -e
 Isi dengan:
 
 ```cron
-# Laravel Scheduler (pembersihan pesan AI kedaluwarsa & reset kuota harian)
+# Laravel Scheduler (pembersihan pesan AI kedaluwarsa, reset kuota harian, dan penghapusan hash IP sesi
+# setelah 14 hari lewat kancil:prune-session-ips; tanpa entri ini hash IP tidak pernah dihapus)
 * * * * * cd /var/www/kancil/apps/web && /usr/bin/php8.4 artisan schedule:run >> /dev/null 2>&1
 
 # Pencadangan Basis Data Terenkripsi (Setiap Pukul 02:00 Pagi)

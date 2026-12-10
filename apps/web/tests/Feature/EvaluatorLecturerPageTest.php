@@ -6,9 +6,9 @@ namespace Tests\Feature;
 
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class EvaluatorLecturerPageTest extends TestCase
+class EvaluatorLecturerPageTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
 

@@ -10,9 +10,9 @@ use App\Services\ClassService;
 use App\Services\CryptoService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class AuthzAndIdorTest extends TestCase
+class AuthzAndIdorTest extends IsolatedTestCase
 {
     public function test_forbids_student_a_from_reading_student_b_data_and_logs_security_event(): void
     {

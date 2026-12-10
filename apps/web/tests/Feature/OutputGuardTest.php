@@ -14,15 +14,17 @@ use Tests\Support\CreatesStudentSession;
 use Tests\Support\FakeAiProvider;
 use Tests\Support\FakeOrchestrator;
 use Tests\Support\FlagHelper;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-15: the output guard catches flags and task answers in raw, base64 and hex form. The platform
  * only stores hashes of both, so the guard matches by hash and never receives a raw secret.
  */
-class OutputGuardTest extends TestCase
+class OutputGuardTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const FLAG = 'KANCIL{9f2c4a7e1b3d5f60a8c2e4b6d8f01234}';
 

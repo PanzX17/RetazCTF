@@ -16,6 +16,7 @@ use App\Services\ChallengeScoringService;
 use App\Services\ClassService;
 use App\Services\ClassSummaryService;
 use App\Services\CryptoService;
+use App\Services\ExamIntegrityService;
 use App\Services\ExplanationReviewService;
 use App\Services\JelaskanService;
 use App\Services\LearningPathService;
@@ -67,7 +68,8 @@ class ApiController extends Controller
         private readonly JelaskanService $jelaskan,
         private readonly ExplanationReviewService $explanationReview,
         private readonly LearningPathService $learningPath,
-        private readonly ClassSummaryService $classSummary
+        private readonly ClassSummaryService $classSummary,
+        private readonly ExamIntegrityService $examIntegrity
     ) {}
 
     private function extractClientIp(Request $request): string
@@ -1535,6 +1537,70 @@ class ApiController extends Controller
             return response()->json([
                 'ok' => true,
                 ...$overview,
+                'correlationId' => $correlationId,
+            ], 200, ['x-correlation-id' => $correlationId]);
+        } catch (\Throwable $e) {
+            return $this->jsonError($e, $correlationId);
+        }
+    }
+
+    /**
+     * One proxy signal from a student's browser during a class-token (exam) challenge. Anything else is refused,
+     * so behaviour is never collected outside an exam.
+     */
+    public function integrityEvent(Request $request, string $challengeId): JsonResponse
+    {
+        $correlationId = $this->getCorrelationId($request);
+        try {
+            $ctx = $this->auth->requireRole($this->auth->getSessionFromRequest($request), ['mahasiswa']);
+            $userId = (string) $ctx['user']['id'];
+
+            if (! \Illuminate\Support\Facades\DB::table('challenges')->where('id', $challengeId)->exists()) {
+                throw new AppErrorException(404, 'CHALLENGE_NOT_FOUND', 'Tantangan tidak ditemukan.');
+            }
+            if (! $this->examIntegrity->isExam($challengeId)) {
+                throw new AppErrorException(409, 'NOT_EXAM_MODE', 'Tantangan ini bukan mode ujian, jadi tidak ada data perilaku yang dicatat.');
+            }
+            if (! $this->examIntegrity->studentInExam($userId, $challengeId)) {
+                throw new AppErrorException(403, 'NOT_IN_EXAM_CLASS', 'Anda tidak terdaftar pada kelas yang mengerjakan tantangan ini.');
+            }
+
+            $data = $this->validated($request, [
+                'kind' => ['required', 'string', 'in:'.implode(',', ExamIntegrityService::KINDS)],
+                'durationMs' => ['nullable', 'integer', 'min:0', 'max:86400000'],
+                'target' => ['nullable', 'string', 'in:soal'],
+            ]);
+            if ($data['kind'] === 'fullscreen_exit' && ! $this->examIntegrity->requiresFullscreen($challengeId)) {
+                throw new AppErrorException(422, 'FULLSCREEN_NOT_REQUIRED', 'Tantangan ini tidak mewajibkan layar penuh.');
+            }
+
+            $recorded = $this->examIntegrity->record(
+                $userId,
+                $challengeId,
+                (string) $data['kind'],
+                isset($data['durationMs']) ? (int) $data['durationMs'] : null,
+                $data['kind'] === 'copy_task' ? ['target' => (string) ($data['target'] ?? 'soal')] : null
+            );
+
+            return response()->json(['ok' => true, 'recorded' => $recorded, 'correlationId' => $correlationId], 202, ['x-correlation-id' => $correlationId]);
+        } catch (\Throwable $e) {
+            return $this->jsonError($e, $correlationId);
+        }
+    }
+
+    /** Raw exam signals of one class, for the class lecturer. No verdicts. */
+    public function classExamIntegrity(Request $request, string $classId): JsonResponse
+    {
+        $correlationId = $this->getCorrelationId($request);
+        try {
+            $ctx = $this->auth->requireRole($this->auth->getSessionFromRequest($request), ['dosen', 'asisten', 'admin']);
+            $role = (string) $ctx['user']['role'];
+            $this->reporting->verifyClassAccess($classId, (string) $ctx['user']['id'], $role);
+
+            return response()->json([
+                'ok' => true,
+                'note' => 'Data mentah untuk ditinjau dosen, bukan vonis.',
+                'challenges' => $this->examIntegrity->summaryForClass($classId, $role === 'asisten'),
                 'correlationId' => $correlationId,
             ], 200, ['x-correlation-id' => $correlationId]);
         } catch (\Throwable $e) {

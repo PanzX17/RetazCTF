@@ -11,13 +11,15 @@ use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Http;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-06: the platform never fakes a lab and never holds the flag secret.
  */
-class OrchestratorFallbackTest extends TestCase
+class OrchestratorFallbackTest extends IsolatedTestCase
 {
+    use SyncsBundledChallenges;
     /** @var array<string, string|null> */
     private array $saved = [];
 

@@ -19,15 +19,17 @@ use Tests\Support\CreatesStudentSession;
 use Tests\Support\FakeAiProvider;
 use Tests\Support\FakeOrchestrator;
 use Tests\Support\FlagHelper;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-26: the Gemini key never travels in a URL, composer output goes through the guard,
  * and simulated (mock) answers are labelled and recorded as such.
  */
-class AiProviderSecurityTest extends TestCase
+class AiProviderSecurityTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const KEY = 'AIzaSyUJI-KUNCI-RAHASIA-0123456789abcdef';
 
@@ -160,11 +162,19 @@ class AiProviderSecurityTest extends TestCase
 
     public function test_composer_calls_are_recorded_with_the_guard_outcome(): void
     {
-        $this->compose('Ringkasan biasa.');
-        $this->compose('Ringkasan '.(string) env('ORCHESTRATOR_API_SECRET'));
-
         $adminId = $this->adminCtx()['user']['id'];
-        $results = DB::table('ai_queries')->where('user_id', $adminId)->where('role', 'penyusun')->orderBy('created_at')->pluck('guard_result')->all();
+        $known = DB::table('ai_queries')->where('user_id', $adminId)->where('role', 'penyusun')->pluck('id')->all();
+
+        // Read each call's own row by id, not by created_at: two rows can share a millisecond.
+        $results = [];
+        foreach (['Ringkasan biasa.', 'Ringkasan '.(string) env('ORCHESTRATOR_API_SECRET')] as $summary) {
+            $this->compose($summary);
+            $row = DB::table('ai_queries')->where('user_id', $adminId)->where('role', 'penyusun')->whereNotIn('id', $known)->get(['id', 'guard_result']);
+            $this->assertCount(1, $row);
+            $known[] = $row[0]->id;
+            $results[] = $row[0]->guard_result;
+        }
+
         $this->assertSame(['clean', 'intercepted'], $results);
     }
 

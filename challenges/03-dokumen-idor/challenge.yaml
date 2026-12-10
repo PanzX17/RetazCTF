@@ -2,6 +2,7 @@ id: "03-dokumen-idor"
 version: "1.0.0"
 title: "Dokumen Transkrip Milik Pengguna Lain"
 summary: "Menguji celah Insecure Direct Object Reference (IDOR) pada fitur unduhan arsip catatan akademik yang tidak memeriksa pemilik dokumen di peladen."
+navTeaser: "Transkrip kamu di URL ini. Transkrip orang lain... di mana ya?"
 description: |
   Layanan arsip dokumen praktikum mengizinkan mahasiswa yang sudah masuk untuk melihat lembar evaluasi praktikum miliknya melalui parameter nomor dokumen pada URL.
 

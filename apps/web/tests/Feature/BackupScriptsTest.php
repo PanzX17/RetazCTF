@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-04: backup/restore scripts read secrets from env only and fail closed.
  */
-class BackupScriptsTest extends TestCase
+class BackupScriptsTest extends IsolatedTestCase
 {
     private function scriptPath(string $name): string
     {

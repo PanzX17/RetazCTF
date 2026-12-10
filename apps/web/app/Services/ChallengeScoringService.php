@@ -94,6 +94,35 @@ class ChallengeScoringService
     }
 
     /**
+     * How many distinct students tried, and how many solved, the shared challenges of one category and level.
+     * Null when nobody has tried any. Used to ground the scenario recommendation in measured data.
+     *
+     * @return array{attempted: int, solved: int}|null
+     */
+    public function solveRateFor(string $category, string $level): ?array
+    {
+        $where = "c.owasp_category = ? AND c.skill_level = ? AND c.lecturer_id IS NULL AND c.status IN ('published', 'archived')";
+        $attempted = (int) (DB::selectOne(
+            "SELECT COUNT(DISTINCT t.user_id) AS n FROM (
+                SELECT tp.user_id FROM task_progress tp JOIN challenges c ON c.id = tp.challenge_id WHERE $where
+                UNION
+                SELECT li.user_id FROM lab_instances li JOIN challenges c ON c.id = li.challenge_id WHERE $where
+            ) t",
+            [$category, $level, $category, $level]
+        )->n ?? 0);
+        if ($attempted === 0) {
+            return null;
+        }
+
+        $solved = (int) (DB::selectOne(
+            "SELECT COUNT(DISTINCT us.user_id) AS n FROM user_scores us JOIN challenges c ON c.id = us.challenge_id WHERE $where",
+            [$category, $level]
+        )->n ?? 0);
+
+        return ['attempted' => $attempted, 'solved' => min($solved, $attempted)];
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function listPublishedChallengesForUser(string $userId): array
@@ -694,11 +723,17 @@ class ChallengeScoringService
         }
 
         $nowStr = CarbonImmutable::now('UTC')->format('Y-m-d H:i:s.v');
-        $newlyOpened = DB::affectingStatement(
-            'INSERT IGNORE INTO hint_unlocks (id, user_id, challenge_id, hint_level, correlation_id, unlocked_at)
-             VALUES (?, ?, ?, ?, ?, ?)',
-            [(string) Str::uuid(), $userId, $challengeId, $level, $corrId, $nowStr]
-        ) > 0;
+        $newlyOpened = DB::transaction(function () use ($userId, $challengeId, $level, $corrId, $nowStr, $unlockedLevels): bool {
+            if (! in_array($level, $unlockedLevels, true)) {
+                HintQuota::assertCanOpenAnother($userId, $challengeId);
+            }
+
+            return DB::affectingStatement(
+                'INSERT IGNORE INTO hint_unlocks (id, user_id, challenge_id, hint_level, correlation_id, unlocked_at)
+                 VALUES (?, ?, ?, ?, ?, ?)',
+                [(string) Str::uuid(), $userId, $challengeId, $level, $corrId, $nowStr]
+            ) > 0;
+        });
 
         $hintText = $hintDefFound['text'];
         $hintTier = $hintDefFound['tier'];

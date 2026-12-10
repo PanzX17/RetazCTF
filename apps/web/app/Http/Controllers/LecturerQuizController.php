@@ -9,6 +9,7 @@ use App\Services\ChallengeContentService;
 use App\Services\ChallengeDescriptorService;
 use App\Services\LearningEventService;
 use App\Services\QuizReviewPolicy;
+use App\Services\SecurityLogService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
@@ -33,7 +34,8 @@ class LecturerQuizController extends Controller
         private readonly AuthService $auth,
         private readonly ChallengeContentService $content,
         private readonly LearningEventService $events,
-        private readonly QuizReviewPolicy $policy
+        private readonly QuizReviewPolicy $policy,
+        private readonly SecurityLogService $securityLog
     ) {}
 
     public function index(Request $request): View
@@ -106,6 +108,47 @@ class LecturerQuizController extends Controller
         }
 
         return $this->saved($lecturerId, $id, $status);
+    }
+
+    /**
+     * Rewrite the text of one hint of a published challenge. Allowed only when the admin set
+     * hint_editor_scope to admin_dosen and the challenge is assigned to a class this lecturer owns.
+     * Level and point cost never change here.
+     */
+    public function hint(Request $request, string $quizId): RedirectResponse
+    {
+        $lecturerId = $this->lecturerId($request);
+
+        $challenge = DB::table('challenges')->where('id', $quizId)->where('status', 'published')->first();
+        $ownsAssignedClass = $challenge !== null && DB::table('challenge_classes')
+            ->join('classes', 'classes.id', '=', 'challenge_classes.class_id')
+            ->where('challenge_classes.challenge_id', $quizId)
+            ->where('classes.lecturer_id', $lecturerId)
+            ->exists();
+        abort_unless($ownsAssignedClass, 404);
+        abort_unless((string) $challenge->hint_editor_scope === 'admin_dosen', 403);
+
+        $data = $request->validate([
+            'task_id' => 'required|string|max:64',
+            'level' => 'required|integer|in:1,2,3',
+            'content' => 'required|string|min:5|max:1000',
+        ]);
+
+        $updated = DB::table('hints')
+            ->where('challenge_id', $quizId)
+            ->where('task_id', $data['task_id'])
+            ->where('hint_level', (int) $data['level'])
+            ->update(['content' => $data['content']]);
+        abort_if($updated === 0, 404);
+
+        $this->securityLog->logSecurityEvent('lecturer_hint_edited', 'lecturer', 'low', [
+            'challenge_id' => $quizId,
+            'task_id' => $data['task_id'],
+            'level' => (int) $data['level'],
+            'length' => mb_strlen($data['content']),
+        ], null, $lecturerId);
+
+        return redirect('/dosen/kuis')->with('success', 'Teks petunjuk diperbarui.');
     }
 
     /** Submit for review, take back to draft, or archive, without touching the content. */

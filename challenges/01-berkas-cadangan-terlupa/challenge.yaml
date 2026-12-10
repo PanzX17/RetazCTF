@@ -2,6 +2,7 @@ id: "01-berkas-cadangan-terlupa"
 version: "1.0.0"
 title: "Berkas Cadangan Konfigurasi yang Terlupa"
 summary: "Menemukan berkas salinan cadangan (.bak) di direktori web publik yang tidak sengaja menyajikan isi konfigurasi rahasia dalam teks biasa."
+navTeaser: "Satu berkas yang lupa dihapus developer bisa membongkar semuanya."
 description: |
   Tim pengembang portal inventaris laboratorium baru saja melakukan pembaruan konfigurasi basis data secara manual di peladen. Sebelum menyunting berkas konfigurasi utama, administrator membuat salinan cadangan di direktori yang sama agar mudah dipulihkan bila terjadi kesalahan.
 

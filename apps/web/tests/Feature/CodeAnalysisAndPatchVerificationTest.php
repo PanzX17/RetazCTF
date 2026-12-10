@@ -11,10 +11,12 @@ use App\Services\ClassService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
-class CodeAnalysisAndPatchVerificationTest extends TestCase
+class CodeAnalysisAndPatchVerificationTest extends IsolatedTestCase
 {
+    use SyncsBundledChallenges;
     /**
      * @return array{lecturerCtx: array<string, mixed>, studentCtx: array<string, mixed>, sessionToken: string}
      */

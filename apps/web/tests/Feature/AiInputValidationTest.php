@@ -13,15 +13,17 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesStudentSession;
 use Tests\Support\FakeAiProvider;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-27: API input is validated with schemas and length limits, internal error text never reaches
  * the client, and the prompt bar no longer builds HTML from file names.
  */
-class AiInputValidationTest extends TestCase
+class AiInputValidationTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const CHALLENGE = '01-berkas-cadangan-terlupa';
 

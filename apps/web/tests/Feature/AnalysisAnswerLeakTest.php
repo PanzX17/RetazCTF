@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-02: the code-analysis answer key must never reach a participant.
  */
-class AnalysisAnswerLeakTest extends TestCase
+class AnalysisAnswerLeakTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     /** @return list<array{string}> */
     public static function challengeIds(): array

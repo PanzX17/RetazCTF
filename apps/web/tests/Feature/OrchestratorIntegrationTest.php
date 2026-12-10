@@ -14,10 +14,12 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
-class OrchestratorIntegrationTest extends TestCase
+class OrchestratorIntegrationTest extends IsolatedTestCase
 {
+    use SyncsBundledChallenges;
     /**
      * @return array{studentACtx: array<string, mixed>, studentBCtx: array<string, mixed>}
      */

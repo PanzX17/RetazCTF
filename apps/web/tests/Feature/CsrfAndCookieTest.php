@@ -11,12 +11,12 @@ use Illuminate\Support\Env;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-09: /api/* is covered by CSRF protection and session cookies are Secure outside local.
  */
-class CsrfAndCookieTest extends TestCase
+class CsrfAndCookieTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
 

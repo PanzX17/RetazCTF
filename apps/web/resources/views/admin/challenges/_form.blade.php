@@ -3,6 +3,11 @@
   $edit ??= null;
   $v = $edit['values'] ?? [];
   $locked = $edit['locked'] ?? false;
+  $guide = old('creator_guide', $v['creator_guide'] ?? []);
+  $guide = array_pad(array_values((array) $guide), 3, ['alat' => '', 'keluaran' => '', 'hampir' => '']);
+  $level = old('skill_level', $v['skill_level'] ?? 'Dasar');
+  $tokenClass = (bool) ($edit['token_class'] ?? false);
+  $videoLocked = $tokenClass || ! in_array($level, ['Pemula', 'Dasar'], true);
   $blank = ['type' => 'text', 'question' => '', 'hints' => [], 'has_key' => false];
   $tasks = $edit['tasks'] ?? [$blank + ['base_points' => 30], $blank + ['base_points' => 70]];
   if (is_array(old('tasks'))) {
@@ -46,6 +51,15 @@
                   placeholder="Ringkasan singkat skenario praktikum untuk kartu katalog...">{{ old('summary', $v['summary'] ?? '') }}</textarea>
       </div>
 
+      <div>
+        <label for="formNavTeaser" class="block text-xs font-semibold text-slate-300 mb-1">Teaser Menu Tantangan (Maks 80 Karakter) <span class="text-rose-400">*</span></label>
+        <input type="text" id="formNavTeaser" name="nav_teaser" required maxlength="80"
+               value="{{ old('nav_teaser', $v['nav_teaser'] ?? '') }}"
+               class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2 focus:outline-none"
+               placeholder="Satu kalimat pemancing rasa penasaran, tanpa menyebut teknik atau jawaban." />
+        <p class="text-[11px] text-slate-500 mt-1">Ditulis dan ditinjau manusia. Tampil di menu publik, jadi jangan membocorkan teknik eksploitasi.</p>
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div>
           <label for="formOwasp" class="block text-xs font-semibold text-slate-300 mb-1">Kategori OWASP <span class="text-rose-400">*</span></label>
@@ -78,6 +92,7 @@
                   class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2 focus:outline-none">
             <option value="published" @selected(old('status', 'published') === 'published')>Terbit (Dapat Diakses)</option>
             <option value="draft" @selected(old('status', 'published') === 'draft')>Draf (Tinjauan Internal)</option>
+            <option value="review" @selected(old('status', 'published') === 'review')>Ajukan tinjauan admin</option>
             <option value="archived" @selected(old('status', 'published') === 'archived')>Arsip</option>
           </select>
         </div>
@@ -158,6 +173,60 @@
         @endunless
       </div>
 
+      {{-- Panduan pembuat, kerangka kode, dan panel pengaturan: hanya terlihat oleh admin --}}
+      <div class="border border-amber-900/60 rounded p-4 space-y-4" id="composerExtras">
+        <div>
+          <p class="text-xs font-semibold text-amber-300">Panduan pembuat tantangan (tidak pernah tampil ke mahasiswa)</p>
+          <p class="text-[11px] text-slate-400">Langkah pengerjaan sebagai pembuat: alat yang dipakai, keluaran yang diharapkan, dan tanda hampir berhasil.</p>
+        </div>
+        <div class="space-y-2" id="creatorGuideRows">
+          @foreach ($guide as $i => $g)
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <input type="text" name="creator_guide[{{ $i }}][alat]" maxlength="300" value="{{ $g['alat'] ?? '' }}" placeholder="Alat yang dipakai" class="bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2" />
+              <input type="text" name="creator_guide[{{ $i }}][keluaran]" maxlength="300" value="{{ $g['keluaran'] ?? '' }}" placeholder="Keluaran yang diharapkan" class="bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2" />
+              <input type="text" name="creator_guide[{{ $i }}][hampir]" maxlength="300" value="{{ $g['hampir'] ?? '' }}" placeholder="Tanda hampir berhasil" class="bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2" />
+            </div>
+          @endforeach
+        </div>
+
+        <div>
+          <label for="formCodeSkeleton" class="block text-xs font-semibold text-slate-300 mb-1">Kerangka kode rentan <span class="text-amber-300">(DRAF: Tinjau sebelum publish)</span></label>
+          <textarea id="formCodeSkeleton" name="code_skeleton" rows="8" maxlength="20000"
+                    class="w-full bg-slate-900 border border-slate-700 text-xs font-mono text-slate-100 rounded px-3 py-2 focus:outline-none"
+                    placeholder="Kerangka kode dari AI. Hanya disimpan sebagai teks; tidak pernah dijalankan atau dipasang ke bilik otomatis.">{{ old('code_skeleton', $v['code_skeleton'] ?? '') }}</textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="formHintQuota" class="block text-xs font-semibold text-slate-300 mb-1">Kuota petunjuk (token kelas atau ujian)</label>
+            <input type="number" id="formHintQuota" name="hint_quota" min="0" max="50" value="{{ old('hint_quota', $v['hint_quota'] ?? '') }}"
+                   class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2" placeholder="Kosong = tanpa batas" />
+          </div>
+          <div>
+            <label for="formHintScope" class="block text-xs font-semibold text-slate-300 mb-1">Siapa boleh mengubah petunjuk setelah terbit</label>
+            <select id="formHintScope" name="hint_editor_scope" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2">
+              <option value="admin" @selected(old('hint_editor_scope', $v['hint_editor_scope'] ?? 'admin') === 'admin')>Hanya admin</option>
+              <option value="admin_dosen" @selected(old('hint_editor_scope', $v['hint_editor_scope'] ?? 'admin') === 'admin_dosen')>Admin dan dosen pengampu kelas itu</option>
+            </select>
+          </div>
+          <div>
+            <span class="block text-xs font-semibold text-slate-300 mb-1">Video simulasi</span>
+            <label class="flex items-center gap-2 text-xs text-slate-200">
+              <input type="hidden" name="video_sim_enabled" value="0" />
+              <input type="checkbox" id="formVideoSim" name="video_sim_enabled" value="1" @checked(old('video_sim_enabled', $v['video_sim_enabled'] ?? 0)) @disabled($videoLocked) />
+              Nyalakan video simulasi
+            </label>
+            <p class="text-[11px] text-slate-500 mt-1" id="videoSimNote">Hanya untuk tingkat Pemula atau Dasar dan bukan tantangan token kelas. Aturan ini juga dijaga di server.</p>
+            <label class="flex items-center gap-2 text-xs text-slate-200 mt-3">
+              <input type="hidden" name="require_fullscreen" value="0" />
+              <input type="checkbox" id="formFullscreen" name="require_fullscreen" value="1" @checked(old('require_fullscreen', $v['require_fullscreen'] ?? 0)) />
+              Catat keluar dari layar penuh (mode ujian)
+            </label>
+            <p class="text-[11px] text-slate-500 mt-1">Hanya mencatat untuk ditinjau dosen; tidak memaksa atau memblokir mahasiswa.</p>
+          </div>
+        </div>
+      </div>
+
       {{-- Tombol Aksi Simpan --}}
       <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
         <a href="{{ route('admin.challenges.index') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs font-semibold transition-colors">
@@ -170,3 +239,19 @@
       </div>
     </form>
     <script src="/js/task-rows.js" defer nonce="{{ \App\Support\Csp::nonce() }}"></script>
+    <script nonce="{{ \App\Support\Csp::nonce() }}">
+      // Mirrors the server rule: simulation video only for Pemula or Dasar, and never for a class-token challenge.
+      (function () {
+        var level = document.getElementById('formSkillLevel');
+        var box = document.getElementById('formVideoSim');
+        if (!level || !box) { return; }
+        var tokenClass = {{ $tokenClass ? 'true' : 'false' }};
+        function sync() {
+          var allowed = !tokenClass && (level.value === 'Pemula' || level.value === 'Dasar');
+          box.disabled = !allowed;
+          if (!allowed) { box.checked = false; }
+        }
+        level.addEventListener('change', sync);
+        sync();
+      })();
+    </script>

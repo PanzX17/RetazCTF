@@ -51,6 +51,7 @@ class ModulService
             'skillLevel' => (string) $descriptor['skillLevel'],
             'story' => $this->story($descriptor),
             'card' => $card,
+            'videoSimulation' => VideoSimulation::enabledFor($challengeId),
             'actors' => $animation['actors'] ?? [],
             'steps' => $animation['steps'] ?? [],
         ];

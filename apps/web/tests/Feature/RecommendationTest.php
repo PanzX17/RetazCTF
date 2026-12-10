@@ -14,14 +14,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * P5 5.2: the learning adapter (role 5). A plain rule is the baseline; an Elo estimate per OWASP category is
  * used once a student has history. It is a system role (no LLM), shown on the home page, and every showing and
  * click is written to learning_events.
  */
-class RecommendationTest extends TestCase
+class RecommendationTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
 

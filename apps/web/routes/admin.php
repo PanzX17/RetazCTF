@@ -51,6 +51,7 @@ Route::group(['prefix' => '{adminPath}', 'where' => ['adminPath' => AdminLoginPa
         Route::post('/pengguna/purge-dummy', [AdminUserController::class, 'purgeDummy'])->name('admin.users.purge-dummy');
         Route::get('/tantangan', [AdminChallengeController::class, 'index'])->name('admin.challenges.index');
         Route::get('/tantangan/buat', [AdminChallengeController::class, 'create'])->name('admin.challenges.create');
+        Route::post('/tantangan/skenario', [AdminChallengeController::class, 'proposeScenarios'])->name('admin.challenges.scenarios');
         Route::post('/tantangan/generate-ai', [AdminChallengeController::class, 'generateAi'])->name('admin.challenges.generate-ai');
         Route::post('/tantangan', [AdminChallengeController::class, 'store'])->name('admin.challenges.store');
         Route::get('/tantangan/{id}/edit', [AdminChallengeController::class, 'edit'])->name('admin.challenges.edit');

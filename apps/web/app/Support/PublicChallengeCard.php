@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
  * Whitelisted projection of a challenge descriptor for the public landing page.
  *
  * A descriptor carries reference solutions, flag settings and image digests. None of that may reach
- * a page served to a guest, so the landing receives only these five display fields.
+ * a page served to a guest, so the landing receives only these display fields.
  */
 final class PublicChallengeCard
 {
@@ -19,9 +19,12 @@ final class PublicChallengeCard
 
     private const SUMMARY_LIMIT = 150;
 
+    /** A teaser longer than this is dropped, not cut, so the dropdown falls back to category and level. */
+    public const TEASER_LIMIT = 80;
+
     /**
      * @param  array<string, mixed>  $descriptor
-     * @return array{id: string, judul: string, kategori: string, tingkat: string, tingkatSlug: string, ringkasan: string}|null
+     * @return array{id: string, judul: string, kategori: string, tingkat: string, tingkatSlug: string, ringkasan: string, navTeaser: string}|null
      */
     public static function fromDescriptor(array $descriptor): ?array
     {
@@ -41,12 +44,23 @@ final class PublicChallengeCard
             'tingkat' => $level !== '' ? $level : ucfirst($slug),
             'tingkatSlug' => $slug,
             'ringkasan' => Str::limit(is_string($descriptor['summary'] ?? null) ? trim($descriptor['summary']) : '', self::SUMMARY_LIMIT),
+            'navTeaser' => self::teaser($descriptor['navTeaser'] ?? null),
         ];
+    }
+
+    private static function teaser(mixed $value): string
+    {
+        if (! is_string($value)) {
+            return '';
+        }
+        $value = trim($value);
+
+        return mb_strlen($value) <= self::TEASER_LIMIT ? $value : '';
     }
 
     /**
      * @param  list<array<string, mixed>>  $descriptors
-     * @return list<array{id: string, judul: string, kategori: string, tingkat: string, tingkatSlug: string, ringkasan: string}>
+     * @return list<array{id: string, judul: string, kategori: string, tingkat: string, tingkatSlug: string, ringkasan: string, navTeaser: string}>
      */
     public static function fromDescriptors(array $descriptors): array
     {

@@ -14,13 +14,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\FakeAiProvider;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * P5 sub-stage 5.4: the Pengawas (role 6). It proposes from pseudonymised counts and never acts; identity and
  * conversation access need a reason, leave a hash-chained audit row, and conversations need a fresh authenticator code.
  */
-class SupervisorTest extends TestCase
+class SupervisorTest extends IsolatedTestCase
 {
     protected string $ownerEmail = 'admin.pengawas@kampus.ac.id';
 

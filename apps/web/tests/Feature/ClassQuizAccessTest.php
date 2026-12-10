@@ -7,21 +7,22 @@ namespace Tests\Feature;
 use App\Services\AuthService;
 use App\Services\ClassSummaryService;
 use App\Services\LecturerReportingService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Tests\Support\CreatesAdminChallenge;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class ClassQuizAccessTest extends TestCase
+class ClassQuizAccessTest extends IsolatedTestCase
 {
     use CreatesAdminChallenge;
     use CreatesStudentSession;
-    use RefreshDatabase;
 
     private const QUIZ = 'kuis-kelas-uji';
+
+    /** Unique on purpose: the shared fixture title also appears on public challenges other tests leave behind. */
+    private const TITLE = 'Kuis Kelas Uji Khusus Kelas';
 
     /** @var array<string, mixed> */
     private array $member;
@@ -37,7 +38,7 @@ class ClassQuizAccessTest extends TestCase
         $this->outsider = $this->createStudentSession('luar');
 
         $this->storeAdminChallenge($this->threeTaskPayload(self::QUIZ))->assertSessionHasNoErrors();
-        DB::table('challenges')->where('id', self::QUIZ)->update(['lecturer_id' => $this->member['lecturerId']]);
+        DB::table('challenges')->where('id', self::QUIZ)->update(['lecturer_id' => $this->member['lecturerId'], 'title' => self::TITLE]);
         DB::table('challenge_classes')->insert(['challenge_id' => self::QUIZ, 'class_id' => $this->member['classId']]);
     }
 
@@ -94,7 +95,7 @@ class ClassQuizAccessTest extends TestCase
                 $client = $this->as_($token);
                 $response = str_starts_with($url, '/api/') ? $client->json($method, $url) : $client->call($method, $url);
                 $this->assertSame(404, $response->getStatusCode(), "{$method} {$url}");
-                $this->assertStringNotContainsString('Tantangan Tiga Tugas Uji', (string) $response->getContent());
+                $this->assertStringNotContainsString(self::TITLE, (string) $response->getContent());
             }
         }
     }
@@ -160,7 +161,7 @@ class ClassQuizAccessTest extends TestCase
             $this->assertSame($total, $board['students'][0]['totalScore']);
 
             $grades = $reports->exportGradesCsv($who['classId'], $who['lecturerId']);
-            $this->assertSame($listed, str_contains($grades, 'Tantangan Tiga Tugas Uji'));
+            $this->assertSame($listed, str_contains($grades, self::TITLE));
 
             DB::table('users')->where('id', $who['userId'])->update(['research_consent' => 1]);
             $research = $reports->exportResearchCsv($who['classId'], $who['lecturerId'], 'dosen');

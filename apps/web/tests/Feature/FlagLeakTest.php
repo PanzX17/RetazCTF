@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-01: the real dynamic flag must never reach the browser.
  */
-class FlagLeakTest extends TestCase
+class FlagLeakTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const CHALLENGE_ID = '01-berkas-cadangan-terlupa';
 

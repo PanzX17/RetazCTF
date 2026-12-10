@@ -9,16 +9,18 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * A real booth address carries a signed ticket of about 300 characters. It used to overflow
  * VARCHAR(255), so every real student failed to start a booth, and the failing query was logged
  * with the ticket in it.
  */
-class LabInstanceAddressTest extends TestCase
+class LabInstanceAddressTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private function fakeSpawnWithTicketOfLength(int $ticketLength): void
     {

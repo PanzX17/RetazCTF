@@ -8,12 +8,12 @@ use App\Services\AuthService;
 use App\Services\CryptoService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-08: the short admin session cannot be bypassed through sessions.mfa_verified.
  */
-class AdminSessionTtlTest extends TestCase
+class AdminSessionTtlTest extends IsolatedTestCase
 {
     private const OWNER = 'admin.soc@kampus.ac.id';
 

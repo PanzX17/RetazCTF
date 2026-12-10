@@ -18,6 +18,8 @@ use App\Services\ChallengeDescriptorService;
 use App\Services\ChallengeScoringService;
 use App\Services\Concerns\LogsLearningEvents;
 use App\Services\SecurityLogService;
+use App\Support\ScenarioProposalParser;
+use App\Support\ScenarioRecommender;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -576,6 +578,91 @@ class AiGatewayService
             'ok' => true,
             'draft' => $decoded,
             'tokensUsed' => (int) ($response['totalTokens'] ?? 0),
+            'simulated' => str_contains(strtolower((string) ($response['provider'] ?? '')), 'mock'),
+        ];
+    }
+
+    /**
+     * Composer step 2 and 3: three scenario drafts for a category and level. The AI only drafts; which one is
+     * recommended, and why, is decided here from measured solve rates. The lecturer stays free to pick any.
+     *
+     * @param  array{user: array<string, mixed>, correlationId?: string}  $ctx
+     * @param  array{owaspCategory: string, skillLevel: string, storyContext?: ?string, sebelumnya?: list<string>}  $spec
+     * @return array{ok: bool, options?: list<array<string, mixed>>, history?: array{attempted: int, solved: int}|null, simulated?: bool, error?: string}
+     */
+    public function proposeScenarios(array $ctx, array $spec, ?string $correlationId = null): array
+    {
+        $role = $ctx['user']['role'] ?? '';
+        if (! in_array($role, ['admin', 'dosen'], true)) {
+            throw new AppErrorException(403, 'FORBIDDEN_ROLE', 'Akses ditolak. Hanya pengguna dengan peran Admin atau Dosen yang berhak menggunakan AI Penyusun Tantangan.');
+        }
+
+        $userId = (string) $ctx['user']['id'];
+        $corrId = $this->securityLog->ensureCorrelationId($correlationId ?? ($ctx['correlationId'] ?? null));
+        $payload = $this->contextBuilder->buildScenarioContext($spec);
+        $startedAt = hrtime(true);
+
+        $track = function (string $guard, ?string $reason, array $response = []) use ($userId, $corrId, $startedAt): void {
+            try {
+                $this->queryLogger->record([
+                    'role' => 'penyusun',
+                    'provider' => (string) ($response['provider'] ?? 'none'),
+                    'model' => isset($response['model']) ? (string) $response['model'] : null,
+                    'prompt_version' => ContextBuilder::PROMPT_VERSION_SKENARIO,
+                    'tokens_in' => (int) ($response['promptTokens'] ?? 0),
+                    'tokens_out' => (int) ($response['completionTokens'] ?? 0),
+                    'guard_result' => $guard,
+                    'guard_reason' => $reason,
+                    'user_id' => $userId,
+                    'challenge_id' => null,
+                    'latency_ms' => (int) round((hrtime(true) - $startedAt) / 1_000_000),
+                    'correlation_id' => $corrId,
+                ]);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        };
+
+        try {
+            $response = $this->getPrimaryProvider()->generateResponse($payload, ['temperature' => 0.7, 'maxTokens' => 1500]);
+        } catch (\Throwable) {
+            try {
+                $response = $this->getFallbackProvider()->generateResponse($payload, ['temperature' => 0.7, 'maxTokens' => 1500]);
+            } catch (\Throwable $fallbackError) {
+                $track('provider_error', 'primary_and_fallback_failed');
+                throw $fallbackError;
+            }
+        }
+
+        $raw = trim((string) ($response['content'] ?? ''));
+        $guard = $this->outputSanitizer->sanitizeDraft($raw, $userId, $corrId);
+        $track($guard['intercepted'] ? 'intercepted' : 'clean', $guard['reason'] ?? null, $response);
+        if ($guard['intercepted']) {
+            return ['ok' => false, 'error' => 'Keluaran AI ditahan oleh filter keamanan peladen karena memuat informasi sensitif. Coba lagi.'];
+        }
+
+        $options = ScenarioProposalParser::parse($raw);
+        if ($options === null) {
+            return ['ok' => false, 'error' => 'AI tidak mengembalikan tepat tiga skenario yang valid. Coba lagi.'];
+        }
+
+        $descriptors = app(ChallengeDescriptorService::class);
+        $category = $descriptors->canonicalOwaspCategory($spec['owaspCategory']) ?? $spec['owaspCategory'];
+        $history = $this->challengeScoring->solveRateFor($category, $spec['skillLevel']);
+
+        $this->securityLog->recordSecurityEvent([
+            'eventType' => 'ai_scenarios_proposed',
+            'source' => 'ai_gateway',
+            'severity' => 'low',
+            'userId' => $userId,
+            'correlationId' => $corrId,
+            'metadata' => ['owasp_category' => $category, 'skill_level' => $spec['skillLevel'], 'had_history' => $history !== null],
+        ]);
+
+        return [
+            'ok' => true,
+            'options' => ScenarioRecommender::recommend($options, $history),
+            'history' => $history,
             'simulated' => str_contains(strtolower((string) ($response['provider'] ?? '')), 'mock'),
         ];
     }

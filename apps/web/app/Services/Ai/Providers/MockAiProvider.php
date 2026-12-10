@@ -53,6 +53,26 @@ class MockAiProvider implements AiProviderInterface
 
         $lowerMsg = strtolower($lastUserMsg);
 
+        // Respons Peran 2, langkah skenario: tiga opsi tetap, berlabel simulasi di sisi pemanggil
+        if (str_contains($system, 'PERAN: PENYUSUN SKENARIO')) {
+            $reply = (string) json_encode(['opsi' => [
+                ['judul' => 'Portal nilai dengan parameter mudah ditebak', 'pola' => 'Parameter pada alamat halaman dipercaya begitu saja sehingga data pengguna lain bisa dibuka dengan mengubah nilainya.', 'kesulitan' => 'mudah', 'langkahRantai' => 2],
+                ['judul' => 'Formulir pencarian yang memantulkan masukan', 'pola' => 'Masukan pada kolom pencarian ditampilkan kembali tanpa penyaringan sehingga halaman dapat dimanipulasi.', 'kesulitan' => 'sedang', 'langkahRantai' => 3],
+                ['judul' => 'Rantai dua celah pada layanan arsip', 'pola' => 'Dua kelemahan kecil yang digabung membuka akses ke berkas yang seharusnya tertutup.', 'kesulitan' => 'sulit', 'langkahRantai' => 5],
+            ]], JSON_UNESCAPED_UNICODE);
+            $promptTokens = (int) ceil((strlen($system) + strlen($lastUserMsg)) / 4);
+            $completionTokens = (int) ceil(strlen($reply) / 4);
+
+            return [
+                'content' => $reply,
+                'promptTokens' => $promptTokens,
+                'completionTokens' => $completionTokens,
+                'totalTokens' => $promptTokens + $completionTokens,
+                'model' => $this->modelName,
+                'provider' => 'mock',
+            ];
+        }
+
         // Respons Peran 2: Penyusun Tantangan
         if (str_contains($system, 'PERAN: PENYUSUN TANTANGAN')) {
             $reply = $this->generateMockChallengeDraft($lastUserMsg);
@@ -229,6 +249,14 @@ class MockAiProvider implements AiProviderInterface
                 'dampak' => 'Kemampuan mahasiswa menganalisis dampak eksploitasi terhadap kerahasiaan data.',
                 'mitigasi' => 'Kemampuan mahasiswa merancang dan menerapkan perbaikan kode aman.',
             ],
+            'creator_guide' => [
+                'langkah' => [
+                    ['alat' => 'Peramban dan curl', 'keluaran' => 'Respons halaman normal untuk masukan biasa.', 'hampir' => 'Respons berubah ukuran atau memuat pesan galat.'],
+                    ['alat' => 'Burp Suite Repeater', 'keluaran' => 'Respons berbeda saat parameter diubah.', 'hampir' => 'Data yang bukan milik akun mulai muncul sebagian.'],
+                    ['alat' => 'Peramban', 'keluaran' => 'Flag tampil pada halaman hasil.', 'hampir' => 'Halaman memuat data tetapi flag belum terlihat.'],
+                ],
+            ],
+            'code_skeleton' => "// DRAF kerangka kode rentan: tinjau sebelum publish.\napp.get('/cari', (req, res) => {\n  const q = req.query.q;\n  res.send('Hasil untuk: ' + q);\n});\n",
             'application_blueprint' => [
                 'system_target' => $systemTarget,
                 'vulnerability_type' => $technique,

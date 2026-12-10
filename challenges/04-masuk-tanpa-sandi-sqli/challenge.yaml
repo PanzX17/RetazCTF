@@ -2,6 +2,7 @@ id: "04-masuk-tanpa-sandi-sqli"
 version: "1.0.0"
 title: "Otentikasi Pengelola Sistem Tanpa Kata Sandi"
 summary: "Mengidentifikasi celah SQL Injection pada formulir masuk pengelola sistem yang menggabungkan masukan pengguna langsung ke dalam string kueri SQL."
+navTeaser: "Form login percaya pada apa yang kamu ketik. Masalahnya: terlalu percaya."
 description: |
   Portal pengelola sistem akademik menyediakan formulir masuk bagi administrator dan staf jurusan untuk mengelola inventaris laboratorium.
 

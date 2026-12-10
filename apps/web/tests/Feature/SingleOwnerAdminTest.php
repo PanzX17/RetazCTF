@@ -11,12 +11,12 @@ use App\Services\CryptoService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-20: the owner is the only admin; admin can neither be granted nor mass-assigned.
  */
-class SingleOwnerAdminTest extends TestCase
+class SingleOwnerAdminTest extends IsolatedTestCase
 {
     private const OWNER = 'admin.soc@kampus.ac.id';
 

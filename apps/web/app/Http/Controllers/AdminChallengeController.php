@@ -8,7 +8,9 @@ use App\Services\AdminAuditService;
 use App\Services\Ai\AiGatewayService;
 use App\Services\ChallengeContentService;
 use App\Services\ChallengeDescriptorService;
+use App\Services\VideoSimulation;
 use App\Support\AdminOwner;
+use App\Support\ChallengeStatusPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -169,6 +171,58 @@ class AdminChallengeController extends Controller
     }
 
     /**
+     * Composer steps 2 and 3: three scenario drafts for the chosen category and level (also used for "coba lagi").
+     * Nothing is saved; the lecturer picks one in the browser and continues.
+     */
+    public function proposeScenarios(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'owaspCategory' => 'required|string|max:120',
+            'skillLevel' => 'required|string|in:Pemula,Dasar,Menengah,Mahir,Ahli',
+            'storyContext' => 'nullable|string|max:1000',
+            'sebelumnya' => 'nullable|array|max:3',
+            'sebelumnya.*' => 'string|max:120',
+        ]);
+
+        $adminUser = $request->attributes->get('admin_user');
+        $ctx = [
+            'user' => [
+                'id' => (string) ($adminUser['id'] ?? auth()->user()?->id ?? 'admin-owner'),
+                'email' => (string) ($adminUser['email'] ?? auth()->user()?->email ?? config('admin.owner_email')),
+                'role' => 'admin',
+            ],
+            'correlationId' => (string) Str::uuid(),
+        ];
+
+        try {
+            $result = $this->aiGateway->proposeScenarios($ctx, $validated);
+        } catch (\Throwable $e) {
+            $correlationId = (string) Str::uuid();
+            Log::error('AI scenario proposal failed', ['correlation_id' => $correlationId, 'exception' => get_class($e)]);
+
+            return response()->json([
+                'ok' => false,
+                'message' => 'Terjadi kesalahan sistem saat menghubungi AI Gateway. Sebutkan kode ini ke pengelola bila berulang: '.$correlationId,
+                'correlationId' => $correlationId,
+            ], 500);
+        }
+
+        if (empty($result['ok'])) {
+            return response()->json(['ok' => false, 'message' => $result['error'] ?? 'Gagal menyusun skenario dari AI.'], 422);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'options' => $result['options'],
+            'history' => $result['history'] ?? null,
+            'simulated' => (bool) ($result['simulated'] ?? false),
+            'message' => ! empty($result['simulated'])
+                ? 'Skenario simulasi (layanan AI sungguhan sedang tidak aktif). Isinya contoh tetap, bukan hasil model.'
+                : 'Tiga skenario berhasil disusun. Pilih salah satu; rekomendasi hanya saran.',
+        ]);
+    }
+
+    /**
      * Simpan tantangan baru ke basis data.
      */
     public function store(Request $request): RedirectResponse|Response
@@ -188,11 +242,16 @@ class AdminChallengeController extends Controller
                     $fail('ID ini sudah dipakai tantangan bawaan. Pilih ID lain.');
                 }
             }],
-            'status' => 'required|string|in:published,draft,archived',
-        ] + $this->content->rules());
+            'status' => 'required|string|in:published,review,draft,archived',
+        ] + $this->adminRules());
+
+        $this->assertVideoAllowed($validated, null);
+        if (($reason = ChallengeStatusPolicy::check('new', $validated['status'], classToken: false, creatorIsAdmin: true)) !== null) {
+            throw ValidationException::withMessages(['status' => $reason]);
+        }
 
         $challengeId = $validated['id'];
-        $this->content->create($challengeId, $validated, $validated['status']);
+        $this->content->create($challengeId, $validated, $validated['status'], $this->composerColumns($validated));
 
         // Catat audit admin
         $adminUser = $request->attributes->get('admin_user');
@@ -230,6 +289,7 @@ class AdminChallengeController extends Controller
                 'status' => (string) $challenge->status,
                 'locked' => $this->content->hasStudentActivity($id),
                 'tasks' => $this->content->tasksForForm($id),
+                'token_class' => $this->isClassToken($id),
                 'values' => [
                     'title' => $challenge->title,
                     'summary' => $challenge->summary,
@@ -237,6 +297,13 @@ class AdminChallengeController extends Controller
                     'skill_level' => $challenge->skill_level,
                     'estimated_minutes' => $challenge->estimated_minutes,
                     'story' => $challenge->story,
+                    'nav_teaser' => (string) (json_decode((string) $challenge->descriptor_json, true)['navTeaser'] ?? ''),
+                    'creator_guide' => (json_decode((string) $challenge->creator_guide_json, true) ?: [])['langkah'] ?? [],
+                    'code_skeleton' => (string) $challenge->code_skeleton,
+                    'hint_quota' => $challenge->hint_quota,
+                    'video_sim_enabled' => (int) $challenge->video_sim_enabled,
+                    'hint_editor_scope' => (string) $challenge->hint_editor_scope,
+                    'require_fullscreen' => (int) $challenge->require_fullscreen,
                 ] + $card,
             ],
         ]);
@@ -256,8 +323,9 @@ class AdminChallengeController extends Controller
     private function saveChanges(Request $request, object $challenge): RedirectResponse
     {
         $id = (string) $challenge->id;
-        $validated = $request->validate($this->content->rules());
-        $keyChanged = $this->content->update($challenge, $validated, (string) $challenge->status);
+        $validated = $request->validate($this->adminRules());
+        $this->assertVideoAllowed($validated, $id);
+        $keyChanged = $this->content->update($challenge, $validated, (string) $challenge->status, $this->composerColumns($validated));
 
         $this->audit($request, 'update_challenge', $id, ['title' => $validated['title'], 'answer_key_changed' => $keyChanged]);
 
@@ -270,11 +338,15 @@ class AdminChallengeController extends Controller
      */
     public function status(Request $request, string $id): RedirectResponse
     {
-        $status = $request->validate(['status' => 'required|string|in:published,draft,archived'])['status'];
+        $status = $request->validate(['status' => 'required|string|in:published,review,draft,archived'])['status'];
         // A lecturer quiz can only be archived here; publishing it goes through the review page.
         $challenge = $this->editableChallenge($id, allowLecturerQuiz: $status === 'archived');
 
         if ($status === 'published') {
+            $reason = ChallengeStatusPolicy::check((string) $challenge->status, $status, $this->isClassToken($id), $challenge->lecturer_id === null);
+            if ($reason !== null) {
+                return redirect()->route('admin.challenges.index')->with('error', $reason);
+            }
             try {
                 $this->content->assertPublishable(DB::table('tasks')->where('challenge_id', $id)->get()
                     ->map(static fn (object $t): array => ['type' => (string) $t->type, 'has_key' => $t->expected_answer_hash !== null])
@@ -290,9 +362,87 @@ class AdminChallengeController extends Controller
         ]);
         $this->audit($request, 'set_challenge_status', $id, ['from' => $challenge->status, 'to' => $status]);
 
-        $label = ['published' => 'diterbitkan', 'draft' => 'dijadikan draf', 'archived' => 'diarsipkan'][$status];
+        $label = ['published' => 'diterbitkan', 'review' => 'diajukan untuk tinjauan admin', 'draft' => 'dijadikan draf', 'archived' => 'diarsipkan'][$status];
 
         return redirect()->route('admin.challenges.index')->with('success', "Tantangan '{$challenge->title}' {$label}.");
+    }
+
+    /**
+     * The shared content rules plus the teaser, which an admin must write by hand: it appears on the
+     * public menu, so it is never filled in by the AI and never left empty.
+     *
+     * @return array<string, mixed>
+     */
+    private function adminRules(): array
+    {
+        return [
+            'nav_teaser' => ['required', 'string', 'min:5', 'max:80'],
+            'creator_guide' => ['nullable', 'array', 'max:8'],
+            'creator_guide.*.alat' => ['nullable', 'string', 'max:300'],
+            'creator_guide.*.keluaran' => ['nullable', 'string', 'max:300'],
+            'creator_guide.*.hampir' => ['nullable', 'string', 'max:300'],
+            'code_skeleton' => ['nullable', 'string', 'max:20000'],
+            'hint_quota' => ['nullable', 'integer', 'min:0', 'max:50'],
+            'video_sim_enabled' => ['nullable', 'boolean'],
+            'require_fullscreen' => ['nullable', 'boolean'],
+            'hint_editor_scope' => ['nullable', 'string', 'in:admin,admin_dosen'],
+        ] + $this->content->rules();
+    }
+
+    /**
+     * The simulation video is for beginners only and never for a class-token (exam) challenge. This is the real
+     * check; the form only mirrors it by disabling the switch.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function assertVideoAllowed(array $validated, ?string $challengeId): void
+    {
+        if (! (bool) ($validated['video_sim_enabled'] ?? false)) {
+            return;
+        }
+        if (! VideoSimulation::levelAllows((string) ($validated['skill_level'] ?? ''))) {
+            throw ValidationException::withMessages(['video_sim_enabled' => 'Video simulasi hanya boleh untuk tingkat Pemula atau Dasar.']);
+        }
+        if ($challengeId !== null && $this->isClassToken($challengeId)) {
+            throw ValidationException::withMessages(['video_sim_enabled' => 'Video simulasi tidak boleh dinyalakan untuk tantangan token kelas (mode ujian).']);
+        }
+    }
+
+    /** A class-token (exam) challenge is one that has been given to a class. */
+    private function isClassToken(string $challengeId): bool
+    {
+        return VideoSimulation::isClassToken($challengeId);
+    }
+
+    /**
+     * Columns written next to the descriptor. The guide and the skeleton stay out of the descriptor on purpose.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function composerColumns(array $validated): array
+    {
+        $steps = [];
+        foreach ((array) ($validated['creator_guide'] ?? []) as $row) {
+            $step = [
+                'alat' => trim((string) ($row['alat'] ?? '')),
+                'keluaran' => trim((string) ($row['keluaran'] ?? '')),
+                'hampir' => trim((string) ($row['hampir'] ?? '')),
+            ];
+            if ($step['alat'] !== '' || $step['keluaran'] !== '' || $step['hampir'] !== '') {
+                $steps[] = $step;
+            }
+        }
+        $skeleton = trim((string) ($validated['code_skeleton'] ?? ''));
+
+        return [
+            'creator_guide_json' => $steps === [] ? null : json_encode(['langkah' => $steps], JSON_UNESCAPED_UNICODE),
+            'code_skeleton' => $skeleton === '' ? null : $skeleton,
+            'hint_quota' => isset($validated['hint_quota']) ? (int) $validated['hint_quota'] : null,
+            'video_sim_enabled' => (bool) ($validated['video_sim_enabled'] ?? false) ? 1 : 0,
+            'hint_editor_scope' => (string) ($validated['hint_editor_scope'] ?? 'admin'),
+            'require_fullscreen' => (bool) ($validated['require_fullscreen'] ?? false) ? 1 : 0,
+        ];
     }
 
     /** @return array<string, mixed> */

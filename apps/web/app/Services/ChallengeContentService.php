@@ -25,6 +25,7 @@ class ChallengeContentService
         return [
             'title' => 'required|string|max:160',
             'summary' => 'required|string|max:280',
+            'nav_teaser' => 'nullable|string|max:80',
             'owasp_category' => 'required|string|max:120',
             'skill_level' => 'required|string|in:Pemula,Dasar,Menengah,Mahir,Ahli',
             'estimated_minutes' => 'required|integer|min:5|max:180',
@@ -276,6 +277,7 @@ class ChallengeContentService
             'mode' => 'content',
             'title' => $data['title'],
             'summary' => $data['summary'],
+            'navTeaser' => trim((string) ($data['nav_teaser'] ?? '')),
             'description' => $data['story'],
             'owaspCategory' => $owasp,
             'skillLevel' => $data['skill_level'],

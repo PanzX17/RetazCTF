@@ -10,9 +10,9 @@ use App\Services\AuthService;
 use App\Services\CryptoService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class AdminChallengeAndAiGeneratorTest extends TestCase
+class AdminChallengeAndAiGeneratorTest extends IsolatedTestCase
 {
     protected string $ownerEmail = 'admin.challenge@kampus.ac.id';
 
@@ -156,6 +156,7 @@ class AdminChallengeAndAiGeneratorTest extends TestCase
             'id' => $challengeId,
             'title' => 'Tantangan Injeksi SQL Pengujian',
             'summary' => 'Skenario pengujian integrasi database untuk kerentanan SQL Injection.',
+            'nav_teaser' => 'Satu kalimat pemancing tanpa bocoran.',
             'owasp_category' => 'A03:2021-Injection',
             'skill_level' => 'Dasar',
             'estimated_minutes' => 20,

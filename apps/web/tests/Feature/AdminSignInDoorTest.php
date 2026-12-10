@@ -13,10 +13,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /** The owner signs in only from the secret page; a trusted browser may skip the code. */
-class AdminSignInDoorTest extends TestCase
+class AdminSignInDoorTest extends IsolatedTestCase
 {
     private const OWNER = 'admin.pintu@kampus.ac.id';
 

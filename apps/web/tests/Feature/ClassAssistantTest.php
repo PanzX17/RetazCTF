@@ -12,15 +12,17 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesStudentSession;
 use Tests\Support\FakeAiProvider;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * P5 sub-stage 5.3: the Asisten dosen (role 4). It sees pseudonymised class aggregates only, every reference in its
  * reply is checked against that data, and nothing reaches a student until the lecturer approves the draft.
  */
-class ClassAssistantTest extends TestCase
+class ClassAssistantTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const IDOR = '03-dokumen-idor';
 

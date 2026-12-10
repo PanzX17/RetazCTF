@@ -8,13 +8,13 @@ use App\Services\CryptoService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * The admin sidebar link "Ke Beranda Platform" points at "/". An admin used to be redirected
  * straight back to /admin, so the home page could never be reached.
  */
-class AdminHomeTest extends TestCase
+class AdminHomeTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
 

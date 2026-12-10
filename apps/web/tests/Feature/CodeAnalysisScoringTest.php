@@ -10,15 +10,17 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-22: Analisis Kode points (A) are only for a patch that passed verification, line guesses are
  * rate limited, and the base points per level come from one place.
  */
-class CodeAnalysisScoringTest extends TestCase
+class CodeAnalysisScoringTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const XSS = '02-pencarian-pantul-xss';
 

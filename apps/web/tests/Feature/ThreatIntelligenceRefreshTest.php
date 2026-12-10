@@ -9,12 +9,12 @@ use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-28: the public threat feed cannot be used to force outbound fetches.
  */
-class ThreatIntelligenceRefreshTest extends TestCase
+class ThreatIntelligenceRefreshTest extends IsolatedTestCase
 {
     private const FEED = 'https://feed.invalid/ancaman.json';
 

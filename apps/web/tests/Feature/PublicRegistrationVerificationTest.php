@@ -11,13 +11,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Testing\TestResponse;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-11 (K1 = B): registration stays public, but an account gets no session until its email is verified,
  * and the owner and staff addresses can never be claimed through public sign-up.
  */
-class PublicRegistrationVerificationTest extends TestCase
+class PublicRegistrationVerificationTest extends IsolatedTestCase
 {
     private const PASSWORD = 'RahasiaKuat123#';
 

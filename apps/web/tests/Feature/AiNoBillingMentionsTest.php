@@ -12,14 +12,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\CreatesStudentSession;
 use Tests\Support\FakeAiProvider;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * The website never talks about tokens, budgets or cost: no message, no API field, no dashboard tile.
  */
-class AiNoBillingMentionsTest extends TestCase
+class AiNoBillingMentionsTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const FORBIDDEN = '/token|biaya|anggaran|tagihan|harga|usd|dolar|\$/i';
 

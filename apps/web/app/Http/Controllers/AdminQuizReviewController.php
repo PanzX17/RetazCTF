@@ -10,6 +10,7 @@ use App\Services\AppErrorException;
 use App\Services\ChallengeContentService;
 use App\Services\LearningEventService;
 use App\Services\QuizReviewPolicy;
+use App\Support\ChallengeStatusPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,10 +34,10 @@ class AdminQuizReviewController extends Controller
             'adminUser' => $request->attributes->get('admin_user'),
             'required' => $this->policy->isRequired(),
             'quizzes' => DB::table('challenges')
-                ->join('users', 'users.id', '=', 'challenges.lecturer_id')
+                ->leftJoin('users', 'users.id', '=', 'challenges.lecturer_id')
                 ->where('challenges.status', 'review')
                 ->orderBy('challenges.updated_at')
-                ->get(['challenges.id', 'challenges.title', 'challenges.updated_at', 'users.full_name']),
+                ->get(['challenges.id', 'challenges.title', 'challenges.updated_at', DB::raw("COALESCE(users.full_name, 'Admin') AS full_name")]),
         ]);
     }
 
@@ -50,7 +51,7 @@ class AdminQuizReviewController extends Controller
             'quiz' => $quiz,
             'card' => json_decode((string) $quiz->attack_card_json, true) ?: [],
             'tasks' => $this->content->tasksForForm($id),
-            'lecturer' => DB::table('users')->where('id', $quiz->lecturer_id)->value('full_name'),
+            'lecturer' => $quiz->lecturer_id === null ? 'Admin' : DB::table('users')->where('id', $quiz->lecturer_id)->value('full_name'),
             'classes' => DB::table('challenge_classes')
                 ->join('classes', 'classes.id', '=', 'challenge_classes.class_id')
                 ->where('challenge_classes.challenge_id', $id)
@@ -69,6 +70,10 @@ class AdminQuizReviewController extends Controller
 
         $approve = $data['keputusan'] === 'setujui';
         $quiz = $this->pendingQuiz($id);
+        if ($approve && $quiz !== null) {
+            $reason = ChallengeStatusPolicy::check('review', 'published', $this->isClassToken($id), $quiz->lecturer_id === null, viaReview: true);
+            abort_if($reason !== null, 422, $reason);
+        }
 
         // "versi" ties the decision to what was on screen: a quiz saved again since then is not touched.
         $changed = $quiz === null ? 0 : DB::table('challenges')
@@ -118,7 +123,12 @@ class AdminQuizReviewController extends Controller
 
     private function pendingQuiz(string $id): ?object
     {
-        return DB::table('challenges')->where('id', $id)->whereNotNull('lecturer_id')->where('status', 'review')->first();
+        return DB::table('challenges')->where('id', $id)->where('status', 'review')->first();
+    }
+
+    private function isClassToken(string $id): bool
+    {
+        return DB::table('challenge_classes')->where('challenge_id', $id)->exists();
     }
 
     /** @param  array<string, mixed>  $details */

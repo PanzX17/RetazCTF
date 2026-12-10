@@ -180,3 +180,35 @@ pnpm vitest run services/orchestrator/tests/patch-runner.test.ts
 ```
 
 Jika seluruh tantangan berstatus `[LULUS]`, tantangan siap diintegrasikan ke platform RetazCTF.
+
+---
+
+## 6. Membuat Tantangan Lewat Panel Admin
+
+Selain berkas `challenge.yaml`, admin dapat membuat dan menyunting tantangan teks dari panel admin. Aturan di bagian ini berlaku untuk panel itu.
+
+### Teaser nav
+
+Setiap tantangan memerlukan teaser satu kalimat (5 sampai 80 karakter) yang tampil di menu Tantangan. Teaser ditulis manual oleh admin dan tidak pernah diisi AI. Isinya memancing rasa ingin tahu tanpa membocorkan celah, solusi, atau flag.
+
+### Tiga skenario AI
+
+Penyusun AI mengusulkan tepat tiga skenario, dan sistem memberi satu rekomendasi berdasarkan data: tingkat keberhasilan historis pada kategori dan tingkat yang sama (minimal 5 peserta), atau, tanpa riwayat, skenario dengan langkah rantai paling sedikit. AI hanya mengusulkan; admin yang memilih dan menyunting. Tidak ada penerbitan otomatis. Panduan pembuat dan kerangka kode dari draf AI hanya terlihat oleh pembuat, ditandai "Tinjau sebelum publish", dan tidak pernah dijalankan.
+
+### Pengaturan panel
+
+| Pengaturan | Aturan |
+| :--- | :--- |
+| Kuota petunjuk | Batas petunjuk yang boleh dibuka tiap mahasiswa. Kosong berarti tanpa batas, 0 berarti tidak ada. Hanya berlaku untuk tantangan token kelas. Ditegakkan di server. |
+| Editor petunjuk | `admin` (bawaan) atau `admin_dosen`. Dengan `admin_dosen`, dosen pengampu kelas pemilik tantangan boleh menulis ulang teks petunjuk setelah terbit. |
+| Video simulasi | Hanya untuk tingkat Pemula atau Dasar dan bukan tantangan token kelas (mode ujian). Aturan dijaga di server, bukan hanya di formulir. Saat ini baru penanda di layar Pahami yang tersedia; sumber video dan pemutarnya belum dibuat. |
+| Catat layar penuh | Mencatat keluar dari layar penuh pada tantangan token kelas untuk ditinjau dosen, dan menampilkan ajakan masuk layar penuh kepada mahasiswa. Tidak memaksa atau memblokir apa pun. |
+
+### Status dan tinjauan
+
+Tantangan berstatus draf, ditinjau, atau terbit. Admin menerbitkan tantangan biasa langsung. Tantangan yang sudah diberikan ke kelas (token kelas) hanya terbit dari status ditinjau lewat halaman Tinjauan, dan kuis dosen mengikuti butir 40: wajib ditinjau, dengan sakelar admin untuk mematikan kewajiban itu.
+
+### Dosen belum memakai alur AI
+
+Alur AI pembuat tantangan untuk dosen masih nonaktif (KEPUTUSAN butir 40). Dosen menulis kuis lewat formulir manual yang sama dengan formulir panel admin, tanpa draf AI untuk sementara.
+

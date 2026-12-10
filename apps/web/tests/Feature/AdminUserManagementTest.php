@@ -13,9 +13,9 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class AdminUserManagementTest extends TestCase
+class AdminUserManagementTest extends IsolatedTestCase
 {
     protected string $ownerEmail = 'admin.users@kampus.ac.id';
 

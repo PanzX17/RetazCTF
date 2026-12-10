@@ -13,9 +13,9 @@ use App\Services\CryptoService;
 use App\Services\LandingPartnerService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class PartnerManagementTest extends TestCase
+class PartnerManagementTest extends IsolatedTestCase
 {
     protected string $ownerEmail = 'admin.partner@kampus.ac.id';
 

@@ -97,6 +97,17 @@ Rancangan: `docs/rancangan-kotak-serang-vnc.md` (KEPUTUSAN butir 30).
 
 Sisa risiko yang diterima: mahasiswa bisa membanjiri biliknya sendiri dari desktop; dampaknya terbatas pada bilik itu oleh batas CPU, memori, dan PID.
 
+## 5c. Sinyal Mode Ujian dan Data Pribadi
+
+Tantangan token kelas mencatat sinyal pendukung untuk ditinjau dosen. Sinyal ini bukan bukti dan tidak pernah memicu sanksi otomatis.
+
+- **Yang dicatat:** tab disembunyikan atau ditampilkan lagi, keluar dari layar penuh (bila diaktifkan admin), penyalinan teks soal di luar kolom isian, serta waktu penyelesaian. Isi salinan tidak pernah dikirim. Data disimpan di tabel `integrity_events`, terpisah dari log keamanan dan log audit admin, dengan batas laju per jenis dan batas baris per mahasiswa.
+- **Yang tidak dilakukan:** tidak ada kamera, rekam layar, pembacaan papan klip, atau pemblokiran klik kanan, tombol, dan penutupan halaman. Ajakan masuk layar penuh hanya mengajak, dapat ditutup, dan tidak menutupi halaman. Sistem tidak mendeteksi tangkapan layar.
+- **IP login:** setiap sesi menyimpan hash IP berkunci (HMAC dengan `IP_HASH_SECRET`), bukan IP mentah. Dosen hanya melihat jumlah IP berbeda, tidak pernah hash-nya. Hash IP mentah dihapus setelah 14 hari oleh perintah `kancil:prune-session-ips` (harian), yang lebih dulu menulis satu baris agregat per mahasiswa per hari di `session_ip_daily` (jumlah sesi dan jumlah IP berbeda, tanpa hash) untuk laporan kelas.
+- **Syarat operasional:** perintah itu hanya berjalan bila cron memanggil `php artisan schedule:run` setiap menit (lihat panduan instalasi node platform, bagian 5). Tanpa cron, hash IP tidak terhapus dan janji 14 hari tidak terpenuhi. Pemasangan cron di server belum diverifikasi.
+- **Batas data:** sesi yang dihapus saat keluar akun tidak masuk hitungan, sehingga angka bisa lebih kecil dari kenyataan. Sesi bersamaan dan jumlah IP bisa positif palsu (beberapa perangkat milik satu orang, jaringan kampus bersama).
+- **Editor petunjuk dosen:** hanya untuk dosen pemilik kelas yang diberi tantangan itu dan hanya bila admin memilih `admin_dosen`. Yang diubah hanya teks petunjuk, dan perubahan dicatat sebagai `lecturer_hint_edited` tanpa isi teksnya.
+
 ## 6. Prosedur Tanggap Darurat dan Kill-Switch
 
 Bila terjadi anomali kritis pada bilik praktikum:

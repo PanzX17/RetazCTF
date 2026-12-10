@@ -12,9 +12,9 @@ use App\Services\CryptoService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class AdminFoundationTest extends TestCase
+class AdminFoundationTest extends IsolatedTestCase
 {
     protected string $ownerEmail = 'admin.soc@kampus.ac.id';
 

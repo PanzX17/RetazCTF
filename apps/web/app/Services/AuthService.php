@@ -136,7 +136,7 @@ class AuthService
     }
 
     /**
-     * @param  array{userId: string, correlationId?: ?string, mfaVerified?: bool}  $params
+     * @param  array{userId: string, correlationId?: ?string, mfaVerified?: bool, ipHash?: ?string}  $params
      * @return array{rawToken: string, sessionId: string, expiresAt: CarbonImmutable}
      */
     public function createSession(array $params): array
@@ -152,6 +152,7 @@ class AuthService
             'token_hash' => $tokenHash,
             'user_id' => $params['userId'],
             'mfa_verified' => ! empty($params['mfaVerified']) ? 1 : 0,
+            'ip_hash' => $params['ipHash'] ?? null,
             'expires_at' => $expiresAt->format('Y-m-d H:i:s.v'),
             'correlation_id' => $correlationId,
             'created_at' => CarbonImmutable::now('UTC')->format('Y-m-d H:i:s.v'),
@@ -469,6 +470,7 @@ class AuthService
             $session = $this->createSession([
                 'userId' => (string) $existingUser->id,
                 'correlationId' => $correlationId,
+                'ipHash' => $params['ipHash'] ?? null,
                 'mfaVerified' => false,
             ]);
 
@@ -534,6 +536,7 @@ class AuthService
             $session = $this->createSession([
                 'userId' => $staffId,
                 'correlationId' => $correlationId,
+                'ipHash' => $params['ipHash'] ?? null,
                 'mfaVerified' => false,
             ]);
 
@@ -610,6 +613,7 @@ class AuthService
             $session = $this->createSession([
                 'userId' => $newUserId,
                 'correlationId' => $correlationId,
+                'ipHash' => $params['ipHash'] ?? null,
                 'mfaVerified' => false,
             ]);
 
@@ -747,6 +751,7 @@ class AuthService
         $session = $this->createSession([
             'userId' => (string) $createdUser['id'],
             'correlationId' => $correlationId,
+            'ipHash' => $params['ipHash'] ?? null,
             'mfaVerified' => false,
         ]);
 

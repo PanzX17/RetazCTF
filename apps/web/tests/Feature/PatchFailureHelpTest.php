@@ -12,16 +12,18 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesStudentSession;
 use Tests\Support\FakeAiProvider;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * P5 5.1b: a short explanation of why the last patch failed. It reads only what the student already sees on
  * the Perbaiki screen (the verdict of the sandbox and its feedback), never the student's code, the reference
  * fix or the Kartu Serangan defence text.
  */
-class PatchFailureHelpTest extends TestCase
+class PatchFailureHelpTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const IDOR = '03-dokumen-idor';
 

@@ -216,6 +216,38 @@
         </div>
       </div>
 
+      <!-- Exam mode signals (class-token challenges): raw data only -->
+      <div class="panel" style="margin-bottom: 20px">
+        <div style="margin-bottom: 12px">
+          <h3 class="heading-md" style="margin: 0">Sinyal Mode Ujian (Tantangan Token Kelas)</h3>
+          <div class="text-xs text-muted" style="margin-top: 4px">
+            Data mentah untuk Anda nilai sendiri, bukan vonis. Pindah tab, keluar layar penuh, dan menyalin teks soal bisa terjadi pada mahasiswa yang jujur. Pencatatan tidak bisa mendeteksi tangkapan layar.
+            Diurutkan berdasarkan jumlah jenis sinyal.
+          </div>
+        </div>
+        <div id="exam-integrity-container" class="table-wrapper" tabindex="0" role="region" aria-label="Sinyal mode ujian">
+          <table class="data-table" data-testid="exam-integrity-table">
+            <thead>
+              <tr>
+                <th scope="col">Tantangan</th>
+                <th scope="col">Mahasiswa</th>
+                <th scope="col">Pindah tab</th>
+                <th scope="col">Keluar layar penuh</th>
+                <th scope="col">Salin teks soal</th>
+                <th scope="col">Waktu bilik ke flag</th>
+                <th scope="col">Sesi bersamaan</th>
+                <th scope="col">Peristiwa terakhir</th>
+              </tr>
+            </thead>
+            <tbody id="exam-integrity-body">
+              <tr>
+                <td colspan="8" class="text-muted text-center" style="padding: 16px">Memuat sinyal mode ujian...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Class Appeals Review Queue -->
       <div class="panel" style="margin-bottom: 20px">
         <h3 class="heading-md" style="margin-bottom: 12px">Antrean Permohonan Banding Mahasiswa Kelas</h3>
@@ -545,6 +577,12 @@
           renderIntegritySignals(sData.signals);
         }
 
+        var eRes = await fetch("/api/classes/" + encodeURIComponent(classId) + "/exam-integrity");
+        var eData = await eRes.json();
+        if (eData.ok) {
+          renderExamIntegrity(eData.challenges);
+        }
+
         var aRes = await fetch("/api/appeals?classId=" + encodeURIComponent(classId));
         var aData = await aRes.json();
         if (aData.ok) {
@@ -650,6 +688,37 @@
         html += '<td class="font-mono text-xs text-muted">' + escapeHtml(formatDateId(sig.detectedAt)) + '</td></tr>';
       }
       body.innerHTML = html;
+    }
+
+    var EXAM_KIND_LABEL = { tab_hidden: "tab disembunyikan", tab_visible: "kembali ke tab", fullscreen_exit: "keluar layar penuh", copy_task: "salin teks soal" };
+
+    function renderExamIntegrity(challenges) {
+      var body = document.getElementById("exam-integrity-body");
+      if (!body) return;
+      var html = "";
+      for (var i = 0; i < (challenges || []).length; i++) {
+        var ch = challenges[i];
+        for (var j = 0; j < ch.students.length; j++) {
+          var st = ch.students[j];
+          var solve = st.solveTime
+            ? st.solveTime.evidence.seconds + " dtk (median " + st.solveTime.evidence.median + " dtk, " + escapeHtml(st.solveTime.method) + ")"
+            : "-";
+          var recent = [];
+          for (var k = 0; k < Math.min(st.events.length, 5); k++) {
+            var ev = st.events[k];
+            recent.push(escapeHtml(formatDateId(ev.at)) + " " + escapeHtml(EXAM_KIND_LABEL[ev.kind] || ev.kind) + (ev.durationMs ? " (" + Math.round(ev.durationMs / 1000) + " dtk)" : ""));
+          }
+          html += "<tr><td class=\"font-mono text-xs\">" + escapeHtml(ch.title) + "</td>";
+          html += "<td style=\"font-weight:500\">" + escapeHtml(st.studentName) + "</td>";
+          html += "<td>" + Number(st.counts.tab_hidden) + "x, " + Number(st.hiddenSeconds) + " dtk</td>";
+          html += "<td>" + Number(st.counts.fullscreen_exit) + "x</td>";
+          html += "<td>" + Number(st.counts.copy_task) + "x</td>";
+          html += "<td class=\"text-sm\">" + solve + "</td>";
+          html += "<td>" + Number(st.activeSessions) + (st.distinctIps === null ? "" : " (" + Number(st.distinctIps) + " IP berbeda)") + "</td>";
+          html += "<td class=\"text-xs text-muted\">" + (recent.join("<br>") || "-") + "</td></tr>";
+        }
+      }
+      body.innerHTML = html || '<tr><td colspan="8" class="text-muted text-center" style="padding:16px">Belum ada sinyal pada tantangan token kelas ini.</td></tr>';
     }
 
     function renderClassAppeals(appeals) {

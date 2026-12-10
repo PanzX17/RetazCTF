@@ -12,14 +12,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\CreatesStudentSession;
 use Tests\Support\FakeAiProvider;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-16: every AI call (and every guard rejection) leaves one ai_queries row, without any message content.
  */
-class AiQueryLogTest extends TestCase
+class AiQueryLogTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const CHALLENGE = '01-berkas-cadangan-terlupa';
 

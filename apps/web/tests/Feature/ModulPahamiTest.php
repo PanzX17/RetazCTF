@@ -9,16 +9,18 @@ use Illuminate\Testing\TestResponse;
 use Tests\Support\AssertsModulScreen;
 use Tests\Support\CreatesAdminChallenge;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * Sub-stage 4: the Pahami screen (Kartu Serangan, then a step-by-step attack animation).
  */
-class ModulPahamiTest extends TestCase
+class ModulPahamiTest extends IsolatedTestCase
 {
     use AssertsModulScreen;
     use CreatesAdminChallenge;
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private string $challengeId = '';
 

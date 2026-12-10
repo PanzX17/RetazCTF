@@ -15,10 +15,12 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
-class LecturerDashboardAndSocTest extends TestCase
+class LecturerDashboardAndSocTest extends IsolatedTestCase
 {
+    use SyncsBundledChallenges;
     public function test_stored_xss_payload_in_security_logs_is_escaped_in_soc_dashboard(): void
     {
         $suffix = bin2hex(random_bytes(4));

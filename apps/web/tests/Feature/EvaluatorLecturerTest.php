@@ -9,15 +9,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * P5 sub-stage 5.1, lecturer side: the AI suggestions of one's own class, the lecturer's decision (the only
  * score that counts), and the agreement between the two (weighted kappa). AI proposes, the human decides.
  */
-class EvaluatorLecturerTest extends TestCase
+class EvaluatorLecturerTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const IDOR = '03-dokumen-idor';
 

@@ -10,12 +10,12 @@ use App\Services\CryptoService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-30: TOTP and base32 come from an established library, and a code is accepted once per time step.
  */
-class TotpLibraryAndReplayTest extends TestCase
+class TotpLibraryAndReplayTest extends IsolatedTestCase
 {
     private const OWNER = 'admin.soc@kampus.ac.id';
 

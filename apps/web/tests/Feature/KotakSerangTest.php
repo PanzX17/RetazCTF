@@ -10,15 +10,17 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * KEPUTUSAN butir 30: the Kotak Serang on the platform side. The platform asks the orchestrator
  * for a desktop, never stores its address, and only redirects a student to their own desktop.
  */
-class KotakSerangTest extends TestCase
+class KotakSerangTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const OFFERED = '04-masuk-tanpa-sandi-sqli';
 

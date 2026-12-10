@@ -58,6 +58,7 @@ trait CreatesAdminChallenge
             'estimated_minutes' => 20,
             'container_template' => 'node-express-sqlite',
             'status' => $status,
+            'nav_teaser' => 'Satu kalimat pemancing tanpa bocoran.',
             'story' => 'Sebuah portal akademik diduga rentan terhadap manipulasi parameter nama pengguna.',
             'target' => 'Portal Nilai Mahasiswa',
             'celah' => 'String concatenation pada query SQL',

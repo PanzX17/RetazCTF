@@ -12,17 +12,19 @@ use Illuminate\Testing\TestResponse;
 use Tests\Support\AssertsModulScreen;
 use Tests\Support\CreatesAdminChallenge;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * Sub-stage 8: the Jelaskan screen (replay, three summary cards, and the student's own 3 to 5 sentence
  * explanation, kept as append-only versions).
  */
-class ModulJelaskanTest extends TestCase
+class ModulJelaskanTest extends IsolatedTestCase
 {
     use AssertsModulScreen;
     use CreatesAdminChallenge;
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const IDOR = '03-dokumen-idor';
 

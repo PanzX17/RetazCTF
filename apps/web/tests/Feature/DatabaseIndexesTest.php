@@ -6,10 +6,10 @@ namespace Tests\Feature;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /** T-33: filtered columns have an index, and the email lookup can use its unique index. */
-class DatabaseIndexesTest extends TestCase
+class DatabaseIndexesTest extends IsolatedTestCase
 {
     /** @return array<string, array{0: string, 1: string}> */
     public static function indexedColumns(): array

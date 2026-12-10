@@ -11,13 +11,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-10 (K2 = B): a safe password login. password_verify always runs, empty passwords never pass,
  * attempts are rate limited, and failures look the same whether or not the address exists.
  */
-class PasswordLoginTest extends TestCase
+class PasswordLoginTest extends IsolatedTestCase
 {
     private const PASSWORD = 'RahasiaKuat123#';
 

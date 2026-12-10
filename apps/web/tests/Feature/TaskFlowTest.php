@@ -9,16 +9,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesAdminChallenge;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-17 (data side): tasks, hints and progress for the student, per task, in order. Score and
  * progress are separate: finishing with every hint open still opens the next task.
  */
-class TaskFlowTest extends TestCase
+class TaskFlowTest extends IsolatedTestCase
 {
     use CreatesAdminChallenge;
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private string $challengeId = '';
 

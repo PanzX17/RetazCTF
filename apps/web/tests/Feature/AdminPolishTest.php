@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * Admin panel polish: one font family (Inter, monospace for technical data), the motion assets
  * loaded on every admin page, and the four headline numbers marked for the count-up.
  */
-class AdminPolishTest extends TestCase
+class AdminPolishTest extends IsolatedTestCase
 {
     public function test_admin_views_have_no_serif_font_left(): void
     {

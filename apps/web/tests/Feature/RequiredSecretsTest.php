@@ -13,13 +13,15 @@ use Illuminate\Support\Env;
 use Illuminate\Support\Facades\DB;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-04: no default secrets in code, and fail-closed when required env is empty.
  */
-class RequiredSecretsTest extends TestCase
+class RequiredSecretsTest extends IsolatedTestCase
 {
+    use SyncsBundledChallenges;
     private const DEFAULT_TOTP = 'JBSWY3DPEHPK3PXP';
 
     /** @var array<string, string|null> */

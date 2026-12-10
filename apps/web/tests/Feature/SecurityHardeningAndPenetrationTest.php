@@ -9,10 +9,12 @@ use App\Services\AutoBanService;
 use App\Services\ClassService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
-class SecurityHardeningAndPenetrationTest extends TestCase
+class SecurityHardeningAndPenetrationTest extends IsolatedTestCase
 {
+    use SyncsBundledChallenges;
     private function setupLecturerAndToken(string $prefix): array
     {
         $suffix = bin2hex(random_bytes(3));

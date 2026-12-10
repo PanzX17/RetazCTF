@@ -6,10 +6,10 @@ namespace Tests\Feature;
 
 use App\Services\AuthService;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /** T-38: signing out lands on the public home page, not on the sign-in modal route. */
-class LogoutRedirectTest extends TestCase
+class LogoutRedirectTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
 

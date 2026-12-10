@@ -10,15 +10,17 @@ use App\Services\AuthService;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\CreatesStudentSession;
 use Tests\Support\FakeAiProvider;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * A confused student inside a challenge must get help, not an off-topic refusal. Flags and answers are
  * still protected by the output guard and the hint ladder, so relaxing this filter leaks nothing.
  */
-class TopicClassifierInChallengeTest extends TestCase
+class TopicClassifierInChallengeTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const CHALLENGE = '00-pengenalan-http';
 

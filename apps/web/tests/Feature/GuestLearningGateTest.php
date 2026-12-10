@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /** Learning pages need a session; the public landing opens the sign-in dialog instead. */
-class GuestLearningGateTest extends TestCase
+class GuestLearningGateTest extends IsolatedTestCase
 {
-    use RefreshDatabase;
 
     public function test_guests_are_sent_to_sign_in_from_learning_pages(): void
     {

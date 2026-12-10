@@ -9,16 +9,18 @@ use Illuminate\Testing\TestResponse;
 use Tests\Support\AssertsModulScreen;
 use Tests\Support\CreatesAdminChallenge;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * Sub-stage 5: the Briefing screen (story and mission, the task table, the scoring and help rules).
  */
-class ModulBriefingTest extends TestCase
+class ModulBriefingTest extends IsolatedTestCase
 {
     use AssertsModulScreen;
     use CreatesAdminChallenge;
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private string $challengeId = '';
 

@@ -12,15 +12,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-18 follow-up: the YAML seeder (kancil:seed-challenges) goes through the single descriptor
  * schema and validator, so a seeded challenge is stored like an admin one and can be opened.
  */
-class ChallengeYamlSeederTest extends TestCase
+class ChallengeYamlSeederTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private string $dir = '';
 

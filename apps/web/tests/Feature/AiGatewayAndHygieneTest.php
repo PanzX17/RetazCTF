@@ -17,10 +17,12 @@ use App\Services\ChallengeScoringService;
 use App\Services\ClassService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
-class AiGatewayAndHygieneTest extends TestCase
+class AiGatewayAndHygieneTest extends IsolatedTestCase
 {
+    use SyncsBundledChallenges;
     /**
      * @return array{studentCtx: array<string, mixed>, sessionToken: string}
      */

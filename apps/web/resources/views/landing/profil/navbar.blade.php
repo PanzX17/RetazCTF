@@ -58,10 +58,17 @@
             @foreach ($tantangan as $t)
               <li>
                 <a href="/tantangan/{{ $t['id'] }}" class="v2-mega__item" data-mega-item @if (empty($sesiAdmin)) data-open-auth-modal="mahasiswa" @endif>
-                  <span class="v2-mega__title">{{ $t['judul'] }}</span>
-                  <span class="v2-mega__desc">
-                    @if ($t['kategori'] !== '') {{ $t['kategori'] }} · @endif{{ $t['tingkat'] }}
-                  </span>
+                  @php($teaser = (string) ($t['navTeaser'] ?? ''))
+                  @if ($teaser !== '' && mb_strlen($teaser) <= \App\Support\PublicChallengeCard::TEASER_LIMIT)
+                    <span class="v2-mega__badge">@if ($t['kategori'] !== '') {{ $t['kategori'] }} · @endif{{ $t['tingkat'] }}</span>
+                    <span class="v2-mega__title">{{ $t['judul'] }}</span>
+                    <span class="v2-mega__teaser">{{ $teaser }}</span>
+                  @else
+                    <span class="v2-mega__title">{{ $t['judul'] }}</span>
+                    <span class="v2-mega__desc">
+                      @if ($t['kategori'] !== '') {{ $t['kategori'] }} · @endif{{ $t['tingkat'] }}
+                    </span>
+                  @endif
                 </a>
               </li>
             @endforeach

@@ -6,12 +6,12 @@ namespace Tests\Feature;
 
 use App\Services\AuthService;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * T-13: the class leaderboard needs a session and a relation to that class.
  */
-class ClassLeaderboardAccessTest extends TestCase
+class ClassLeaderboardAccessTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
 

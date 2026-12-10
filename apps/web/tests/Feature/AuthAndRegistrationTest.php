@@ -14,10 +14,12 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
-class AuthAndRegistrationTest extends TestCase
+class AuthAndRegistrationTest extends IsolatedTestCase
 {
+    use SyncsBundledChallenges;
     public function test_rejects_login_or_registration_from_emails_outside_allowed_domains(): void
     {
         $auth = app(AuthService::class);

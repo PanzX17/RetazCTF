@@ -162,6 +162,22 @@
         </div>
       </div>
 
+      {{-- Langkah 2-3: tiga usulan skenario --}}
+      <div class="border border-slate-800 rounded p-4 space-y-3" id="scenarioPanel">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold text-slate-200">Usulan skenario (opsional)</p>
+            <p class="text-[11px] text-slate-400">AI mengusulkan tiga skenario untuk kategori dan tingkat di atas. Anda bebas memilih salah satu; tanda rekomendasi hanya saran dari data, bukan keputusan.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="btnScenarios" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded text-xs font-semibold">Usulkan 3 skenario</button>
+            <button type="button" id="btnScenariosRetry" class="hidden px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded text-xs font-semibold">Coba lagi</button>
+          </div>
+        </div>
+        <div id="scenarioStatus" class="hidden text-[11px]"></div>
+        <div id="scenarioList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+
       {{-- Tombol Generate --}}
       <div class="flex items-center justify-between pt-2">
         <span class="text-[11px] text-slate-400 italic">
@@ -209,6 +225,81 @@
 
 @push('scripts')
 <script nonce="{{ \App\Support\Csp::nonce() }}">
+  var scenarioTitles = [];
+
+  function renderScenarios(options) {
+    var list = document.getElementById('scenarioList');
+    list.textContent = '';
+    options.forEach(function (o, i) {
+      var card = document.createElement('label');
+      card.className = 'block border border-slate-700 rounded p-3 cursor-pointer hover:border-sky-600 text-xs space-y-1';
+      var radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'scenarioChoice';
+      radio.className = 'mr-2';
+      radio.addEventListener('change', function () {
+        document.getElementById('aiTechnique').value = o.judul;
+      });
+      var title = document.createElement('span');
+      title.className = 'font-semibold text-slate-100';
+      title.textContent = o.judul;
+      var meta = document.createElement('p');
+      meta.className = 'text-[11px] text-slate-400';
+      meta.textContent = 'Kesulitan ' + o.kesulitan + ' - ' + o.langkahRantai + ' langkah rantai';
+      var pola = document.createElement('p');
+      pola.className = 'text-slate-300';
+      pola.textContent = o.pola;
+      card.append(radio, title, meta, pola);
+      if (o.direkomendasikan) {
+        var rec = document.createElement('p');
+        rec.className = 'text-[11px] text-emerald-300 border-t border-slate-800 pt-1 mt-1';
+        rec.textContent = 'Direkomendasikan: ' + o.alasanRekomendasi;
+        card.append(rec);
+      }
+      list.append(card);
+    });
+  }
+
+  async function proposeScenarios() {
+    var status = document.getElementById('scenarioStatus');
+    var btn = document.getElementById('btnScenarios');
+    var retry = document.getElementById('btnScenariosRetry');
+    btn.disabled = true;
+    retry.disabled = true;
+    status.className = 'text-[11px] text-slate-400';
+    status.textContent = 'Menyusun usulan skenario...';
+    try {
+      var csrfToken = document.querySelector('input[name="_token"]')?.value || '';
+      var res = await fetch('{{ route("admin.challenges.scenarios") }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' },
+        body: JSON.stringify({
+          owaspCategory: document.getElementById('aiOwaspCategory').value,
+          skillLevel: document.getElementById('aiSkillLevel').value,
+          storyContext: document.getElementById('aiStoryContext').value,
+          sebelumnya: scenarioTitles.slice(-3)
+        })
+      });
+      var data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.message || 'Gagal menyusun usulan skenario.');
+      }
+      scenarioTitles = scenarioTitles.concat(data.options.map(function (o) { return o.judul; }));
+      renderScenarios(data.options);
+      status.textContent = data.message;
+      retry.classList.remove('hidden');
+    } catch (err) {
+      status.className = 'text-[11px] text-rose-300';
+      status.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+      retry.disabled = false;
+    }
+  }
+
+  document.getElementById('btnScenarios').addEventListener('click', proposeScenarios);
+  document.getElementById('btnScenariosRetry').addEventListener('click', proposeScenarios);
+
   async function runAiChallengeGenerator() {
     var btn = document.getElementById('btnRunAi');
     var btnText = document.getElementById('aiBtnText');
@@ -278,6 +369,16 @@
     if (draft.skill_level) document.getElementById('formSkillLevel').value = draft.skill_level;
     if (draft.estimated_minutes) document.getElementById('formMinutes').value = draft.estimated_minutes;
     if (draft.story) document.getElementById('formStory').value = draft.story;
+
+    if (draft.code_skeleton) document.getElementById('formCodeSkeleton').value = draft.code_skeleton;
+    if (draft.creator_guide && Array.isArray(draft.creator_guide.langkah)) {
+      draft.creator_guide.langkah.slice(0, 8).forEach(function (g, i) {
+        ['alat', 'keluaran', 'hampir'].forEach(function (k) {
+          var el = document.querySelector('[name="creator_guide[' + i + '][' + k + ']"]');
+          if (el && g && typeof g[k] === 'string') { el.value = g[k]; }
+        });
+      });
+    }
 
     if (draft.attack_card) {
       if (draft.attack_card.target) document.getElementById('formTarget').value = draft.attack_card.target;

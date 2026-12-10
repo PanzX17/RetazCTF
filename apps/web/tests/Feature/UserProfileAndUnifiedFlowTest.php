@@ -8,9 +8,9 @@ use App\Services\AuthService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class UserProfileAndUnifiedFlowTest extends TestCase
+class UserProfileAndUnifiedFlowTest extends IsolatedTestCase
 {
     /**
      * Helper untuk membuat mahasiswa dengan sesi valid.

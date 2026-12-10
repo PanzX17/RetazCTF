@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\SolveTimeAnomaly;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -294,44 +295,39 @@ class LecturerReportingService
             ];
         }
 
-        // 2. Abnormal solve durations (< 30 seconds from instance creation or solved without bilik)
-        $scores = DB::table('user_scores')
-            ->whereIn('user_id', $studentIds)
-            ->whereIn('challenge_id', $challengeIds)
-            ->get();
-
-        // One query for every student's instances; the newest per (user, challenge) wins.
-        $latestInstance = [];
-        foreach (DB::table('lab_instances')->whereIn('user_id', $studentIds)->orderBy('created_at', 'desc')->get() as $inst) {
-            $latestInstance[$inst->user_id.'|'.$inst->challenge_id] ??= $inst;
+        // 2. Solve times that are too short. Same source and rule as the exam panel: the first bilik opening to
+        // the correct flag, judged by SolveTimeAnomaly against everyone who solved the same challenge.
+        $scoreIds = [];
+        foreach (DB::table('user_scores')->whereIn('user_id', $studentIds)->whereIn('challenge_id', $challengeIds)->get(['id', 'user_id', 'challenge_id']) as $sc) {
+            $scoreIds[$sc->challenge_id.'|'.$sc->user_id] = (string) $sc->id;
         }
 
-        foreach ($scores as $sc) {
-            $instance = $latestInstance[$sc->user_id.'|'.$sc->challenge_id] ?? null;
-
-            $solveTime = CarbonImmutable::parse((string) $sc->solved_at);
-            $durationSeconds = null;
-
-            if ($instance !== null) {
-                $spawnTime = CarbonImmutable::parse((string) $instance->created_at);
-                $durationSeconds = $spawnTime->diffInSeconds($solveTime);
-            }
-
-            if ($durationSeconds !== null && $durationSeconds < 30) {
-                $st = $students->get((string) $sc->user_id);
+        foreach (app(SolveTimes::class)->forChallenges($challengeIds) as $chId => $times) {
+            foreach (SolveTimeAnomaly::detect(array_values(array_map(static fn (array $t): array => ['userId' => $t['userId'], 'seconds' => $t['seconds']], $times))) as $a) {
+                $scoreId = $scoreIds[$chId.'|'.$a['userId']] ?? null;
+                if ($scoreId === null) {
+                    continue; // solved by someone outside this class: only their time feeds the cohort
+                }
+                $st = $students->get($a['userId']);
                 $name = $maskPii ? 'Mahasiswa Anonim' : ($st !== null ? (string) $st->full_name : 'Mahasiswa');
+                $e = $a['evidence'];
                 $signals[] = [
-                    'id' => 'sig-dur-'.(string) $sc->id,
+                    'id' => 'sig-dur-'.$scoreId,
                     'type' => 'abnormal_duration',
                     'title' => 'Durasi Penyelesaian Tidak Wajar',
                     'studentName' => $name,
-                    'challengeId' => (string) $sc->challenge_id,
+                    'challengeId' => (string) $chId,
                     'severity' => 'medium',
+                    'method' => $a['method'],
+                    'evidence' => $e,
                     'description' => sprintf(
-                        'Tantangan diselesaikan dalam durasi sangat singkat (%d detik sejak bilik dibuka). Perlu verifikasi pemahaman mahasiswa.',
-                        $durationSeconds
+                        'Tantangan diselesaikan %d detik setelah bilik pertama dibuka (median %s detik dari %d mahasiswa, metode: %s). Bahan tinjauan, bukan kesimpulan.',
+                        $e['seconds'],
+                        rtrim(rtrim(number_format($e['median'], 1, '.', ''), '0'), '.'),
+                        $e['cohort'],
+                        $a['method']
                     ),
-                    'detectedAt' => $solveTime->toISOString(),
+                    'detectedAt' => $times[$a['userId']]['end']->toISOString(),
                 ];
             }
         }

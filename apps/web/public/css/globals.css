@@ -2484,3 +2484,42 @@ h4 {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Ajakan masuk layar penuh pada tantangan token kelas: catatan tipis di alur halaman, bukan lapisan penutup. */
+.ujian-ajakan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 16px;
+  background: var(--kertas-2);
+  border-bottom: 1px solid var(--garis);
+  color: var(--tinta);
+  font-size: 13px;
+}
+
+.ujian-ajakan-teks {
+  margin: 0;
+  flex: 1 1 320px;
+  color: var(--tinta-2);
+}
+
+.ujian-ajakan-tombol {
+  font: inherit;
+  padding: 4px 12px;
+  background: var(--aksen-dim);
+  color: var(--aksen);
+  border: 1px solid var(--aksen);
+  cursor: pointer;
+}
+
+.ujian-ajakan-tombol:hover {
+  color: var(--aksen-hover);
+  border-color: var(--aksen-hover);
+}
+
+.ujian-ajakan-nanti {
+  background: transparent;
+  color: var(--tinta-2);
+  border-color: var(--garis);
+}

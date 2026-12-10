@@ -36,5 +36,18 @@
   @yield('body')
   @include('partials.auth-modal')
   @stack('scripts')
+  @if (! empty($examMode))
+    @if ($examMode['fullscreen'])
+      {{-- Ajakan masuk layar penuh. Hanya catatan tipis di atas halaman; dua tombol, tidak menutupi apa pun. --}}
+      <template id="ajakan-layar-penuh">
+        <div class="ujian-ajakan" role="region" aria-label="Mode layar penuh">
+          <p class="ujian-ajakan-teks">Tantangan ini dikerjakan dalam layar penuh. Keluar dari layar penuh dicatat untuk ditinjau dosen, dan tidak ada yang diblokir.</p>
+          <button type="button" class="ujian-ajakan-tombol" data-ajakan-masuk>Masuk layar penuh</button>
+          <button type="button" class="ujian-ajakan-tombol ujian-ajakan-nanti" data-ajakan-nanti>Nanti</button>
+        </div>
+      </template>
+    @endif
+    <script src="/js/integritas-ujian.js" defer data-exam-challenge="{{ $examMode['challengeId'] }}" data-exam-fullscreen="{{ $examMode['fullscreen'] ? '1' : '0' }}"></script>
+  @endif
 </body>
 </html>

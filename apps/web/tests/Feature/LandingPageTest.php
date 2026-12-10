@@ -6,10 +6,10 @@ namespace Tests\Feature;
 
 use App\Services\LandingPartnerService;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /** T-36: the public landing is the tidy profile, free of unverified claims and decoration, built from partials. */
-class LandingPageTest extends TestCase
+class LandingPageTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
 

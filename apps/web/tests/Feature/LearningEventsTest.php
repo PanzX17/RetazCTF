@@ -12,15 +12,17 @@ use Tests\Support\CreatesStudentSession;
 use Tests\Support\FakeAiProvider;
 use Tests\Support\FakeOrchestrator;
 use Tests\Support\FlagHelper;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * T-16: student features write pseudonymised learning_events (docs/05-peran-ai.md section 7),
  * and an event never carries a flag, an answer or message text.
  */
-class LearningEventsTest extends TestCase
+class LearningEventsTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const CHALLENGE = '01-berkas-cadangan-terlupa';
 

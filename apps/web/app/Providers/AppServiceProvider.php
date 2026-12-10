@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Services\AuthService;
+use App\Services\ExamIntegrityService;
 use App\Support\RequiredEnv;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -28,5 +31,19 @@ class AppServiceProvider extends ServiceProvider
                 RequiredEnv::assertPresent(RequiredEnv::NON_LOCAL);
             }
         }
+
+        // The exam script is offered only on module pages of a class-token challenge the signed-in student takes.
+        View::composer('modul.*', function ($view): void {
+            $challengeId = request()->route('challengeId');
+            $exam = app(ExamIntegrityService::class);
+            if (! is_string($challengeId) || ! $exam->isExam($challengeId)) {
+                return;
+            }
+            $ctx = app(AuthService::class)->getSessionFromRequest(request());
+            if ($ctx === null || ($ctx['user']['role'] ?? '') !== 'mahasiswa' || ! $exam->studentInExam((string) $ctx['user']['id'], $challengeId)) {
+                return;
+            }
+            $view->with('examMode', ['challengeId' => $challengeId, 'fullscreen' => $exam->requiresFullscreen($challengeId)]);
+        });
     }
 }

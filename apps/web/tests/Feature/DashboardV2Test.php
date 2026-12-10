@@ -8,12 +8,14 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /** D3: the student dashboard in identity v2 shows only the signed-in user's own numbers, in three blocks. */
-class DashboardV2Test extends TestCase
+class DashboardV2Test extends IsolatedTestCase
 {
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private function home(string $token): string
     {

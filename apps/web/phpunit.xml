@@ -37,6 +37,7 @@
         <env name="ADMIN_LOGIN_PATH" value="pintu-uji-rahasia" force="true"/>
         <env name="ALLOWED_EMAIL_DOMAINS" value="mhs.kampus.ac.id,kampus.ac.id"/>
         <env name="REQUIRE_CLASS_TOKEN_FOR_SIGNUP" value="true"/>
+        <env name="JAGAIN_ENABLED" value="false" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

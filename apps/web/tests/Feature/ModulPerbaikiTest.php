@@ -11,16 +11,18 @@ use Illuminate\Testing\TestResponse;
 use Tests\Support\AssertsModulScreen;
 use Tests\Support\CreatesAdminChallenge;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * Sub-stage 7: the Perbaiki screen (edit the code, the browser builds the diff, the sandbox verifies it).
  */
-class ModulPerbaikiTest extends TestCase
+class ModulPerbaikiTest extends IsolatedTestCase
 {
     use AssertsModulScreen;
     use CreatesAdminChallenge;
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const IDOR = '03-dokumen-idor';
 

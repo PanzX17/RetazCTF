@@ -2,6 +2,7 @@ id: "00-pengenalan-http"
 version: "1.0.0"
 title: "Pengenalan: Membaca Halaman dan Mengamati Respons HTTP"
 summary: "Melatih alur kerja dasar laboratorium (amati, buat dugaan, uji) dengan memeriksa header HTTP dan komentar HTML pada portal praktikum."
+navTeaser: "Setiap halaman web ngomong lebih banyak dari yang kelihatan. Kamu bisa dengar?"
 description: |
   Selamat datang di Tantangan 0 (Pengenalan). Tantangan ini dirancang untuk melatih cara berpikir dasar dalam pengujian keamanan aplikasi web: mengamati perilaku aplikasi, menyusun dugaan, lalu mengujinya secara terukur.
 

@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /**
  * The RetazCTF intro: full variant only on the public landing, short variant only after a
  * successful sign-in, scoped CSS variables, local fonts only, and an animated wordmark with no
  * flag-like text.
  */
-class RetazIntroTest extends TestCase
+class RetazIntroTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
 

@@ -14,9 +14,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class AdminOwnerConfigTest extends TestCase
+class AdminOwnerConfigTest extends IsolatedTestCase
 {
     public function test_admin_area_is_cloaked_when_owner_email_is_not_configured(): void
     {

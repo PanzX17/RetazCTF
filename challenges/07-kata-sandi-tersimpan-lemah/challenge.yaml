@@ -2,6 +2,7 @@ id: "07-kata-sandi-tersimpan-lemah"
 version: "1.0.0"
 title: "Penyimpanan Kata Sandi dengan Algoritma Kriptografi Lemah"
 summary: "Mengidentifikasi kelemahan penyimpanan kredensial akun yang hanya menggunakan fungsi hash MD5 tanpa garam (salt) sehingga rentan terhadap serangan kamus dan tabel pelangi."
+navTeaser: "Kata sandi 'aman tersimpan' — kalau algoritmanya tahun segini."
 description: |
   Aplikasi registrasi pengguna laboratorium menyimpan kata sandi mahasiswa ke dalam basis data menggunakan fungsi hash satu arah `md5()`.
 

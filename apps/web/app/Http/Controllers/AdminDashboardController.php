@@ -104,7 +104,7 @@ class AdminDashboardController extends Controller
             'googleSub' => 'dev-admin-sub-'.strtolower($ownerEmail),
             'pendingJoinTokenId' => null,
             'correlationId' => (string) Str::uuid(),
-            'ipHash' => hash('sha256', $request->ip() ?? '127.0.0.1'),
+            'ipHash' => $this->crypto->hashClientIp($request->ip()),
         ]);
 
         if (empty($outcome['ok'])) {

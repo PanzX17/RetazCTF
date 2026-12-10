@@ -7,16 +7,16 @@ namespace Tests\Feature;
 use App\Models\AdminAudit;
 use App\Services\AuthService;
 use App\Services\ChallengeDescriptorService;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\CreatesAdminChallenge;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
-class AdminChallengeEditingTest extends TestCase
+class AdminChallengeEditingTest extends IsolatedTestCase
 {
     use CreatesAdminChallenge;
-    use RefreshDatabase;
+    use SyncsBundledChallenges;
 
     private const ID = 'soal-uji-ubah';
 

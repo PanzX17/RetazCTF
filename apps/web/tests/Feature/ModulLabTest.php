@@ -14,16 +14,18 @@ use Tests\Support\CreatesAdminChallenge;
 use Tests\Support\CreatesStudentSession;
 use Tests\Support\FakeOrchestrator;
 use Tests\Support\FlagHelper;
-use Tests\TestCase;
+use Tests\Support\SyncsBundledChallenges;
+use Tests\IsolatedTestCase;
 
 /**
  * Sub-stage 6a: the Lab screen, zones Misi and Bilik. The Bantuan zone (hints and Pemandu) is 6b.
  */
-class ModulLabTest extends TestCase
+class ModulLabTest extends IsolatedTestCase
 {
     use AssertsModulScreen;
     use CreatesAdminChallenge;
     use CreatesStudentSession;
+    use SyncsBundledChallenges;
 
     private const BUNDLED = '00-pengenalan-http';
 

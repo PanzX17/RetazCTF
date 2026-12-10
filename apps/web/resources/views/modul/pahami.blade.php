@@ -46,7 +46,7 @@
         @endif
       </section>
 
-      <section class="modul-blok" data-blok="animasi" aria-labelledby="judul-animasi"
+      <section class="modul-blok" data-blok="animasi" aria-labelledby="judul-animasi" @if ($modul['videoSimulation']) data-video-simulasi @endif
                @if (count($modul['steps']) > 0) data-animasi data-total="{{ count($modul['steps']) }}" data-url="/api/challenges/{{ rawurlencode($modul['id']) }}/modul/pahami/animasi-selesai" @endif>
         <h2 id="judul-animasi" class="modul-sub">Alur serangan</h2>
         @include('modul._animasi', ['steps' => $modul['steps'], 'actors' => $modul['actors']])

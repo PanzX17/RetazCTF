@@ -7,9 +7,9 @@ namespace Tests\Feature;
 use App\Services\RateLimitService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
-class RateLimitTest extends TestCase
+class RateLimitTest extends IsolatedTestCase
 {
     public function test_enforces_login_rate_limit_and_logs_rate_limit_exceeded(): void
     {

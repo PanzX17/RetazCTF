@@ -13,10 +13,10 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\CreatesStudentSession;
-use Tests\TestCase;
+use Tests\IsolatedTestCase;
 
 /** Maintenance mode closes the site to everyone except the owner. */
-class MaintenanceModeTest extends TestCase
+class MaintenanceModeTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
 
