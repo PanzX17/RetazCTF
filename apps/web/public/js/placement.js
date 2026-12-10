@@ -114,17 +114,63 @@
     if (result.skipped) {
       box.appendChild(el("h2", "k-kartu__judul", "Tes dilewati"));
       box.appendChild(el("p", "k-kartu__isi", "Tingkat Anda tetap Pemula. Anda bebas memilih tantangan apa pun di katalog."));
-    } else {
-      box.appendChild(el("h2", "k-kartu__judul", "Saran tingkat awal"));
-      box.appendChild(el("p", "pl-tingkat", "Tingkat " + result.suggestedLevel + ": " + result.suggestedLabel));
-      box.appendChild(el("p", "k-kartu__isi", "Anda menjawab benar " + result.correct + " dari " + result.total + " soal pilihan ganda. Ini hanya saran, bukan penilaian."));
+      var only = el("div", "pl-aksi");
+      var open = el("a", "k-btn k-btn--utama", "Buka katalog tantangan");
+      open.href = "/tantangan";
+      only.appendChild(open);
+      box.appendChild(only);
+      root.appendChild(box);
+      return;
     }
+
+    box.appendChild(el("h2", "k-kartu__judul", "Saran tingkat awal"));
+    box.appendChild(el("p", "pl-tingkat", "Tingkat " + result.suggestedLevel + ": " + result.suggestedLabel));
+    box.appendChild(el("p", "k-kartu__isi", "Anda menjawab benar " + result.correct + " dari " + result.total + " soal pilihan ganda. Ini hanya saran, bukan penilaian. Anda yang memutuskan tingkat awal."));
+
+    var form = el("form", "pl-pilih");
+    var group = el("fieldset", "pl-pilihan");
+    group.appendChild(el("legend", "pl-sub", "Pilih tingkat yang ingin Anda mulai"));
+    var current = result.chosenLevel === null ? result.suggestedLevel : result.chosenLevel;
+    result.options.forEach(function (opt) {
+      var label = el("label", "pl-opsi");
+      var input = el("input");
+      input.type = "radio";
+      input.name = "tingkat";
+      input.value = String(opt.level);
+      input.checked = opt.level === current;
+      label.appendChild(input);
+      label.appendChild(el("span", "pl-huruf", String(opt.level)));
+      label.appendChild(el("span", "", opt.label + (opt.suggested ? " (saran)" : "")));
+      group.appendChild(label);
+    });
+    form.appendChild(group);
+    form.appendChild(el("p", "k-redup", "Tantangan di tingkat lain tetap bisa dibuka kapan saja dari katalog."));
+
     var actions = el("div", "pl-aksi");
-    var go = el("a", "k-btn k-btn--utama", "Buka katalog tantangan");
-    go.href = "/tantangan";
+    var go = el("button", "k-btn k-btn--utama", "Pakai tingkat ini");
+    go.type = "submit";
     actions.appendChild(go);
-    box.appendChild(actions);
+    form.appendChild(actions);
+    box.appendChild(form);
     root.appendChild(box);
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var picked = form.querySelector("input:checked");
+      if (!picked) return;
+      go.disabled = true;
+      api("POST", "/api/placement/choose", { level: parseInt(picked.value, 10) }).then(function (r) {
+        if (!r.ok) {
+          go.disabled = false;
+          showError(r.data.message || "Tingkat belum bisa disimpan. Coba lagi.");
+          return;
+        }
+        window.location.href = "/tantangan";
+      }).catch(function () {
+        go.disabled = false;
+        showError("Koneksi gagal. Coba lagi.");
+      });
+    });
   }
 
   function load() {

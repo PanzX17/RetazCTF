@@ -130,4 +130,15 @@ class DocsInSyncTest extends IsolatedTestCase
             $this->assertDoesNotMatchRegularExpression('/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]/u', $text);
         }
     }
+
+    public function test_the_placement_decision_is_recorded_and_the_design_no_longer_forbids_choosing(): void
+    {
+        $keputusan = $this->doc('KEPUTUSAN.md');
+        $this->assertMatchesRegularExpression('/^42\. .*tes penempatan.*saran/mi', $keputusan);
+        $this->assertStringContainsString('satu tingkat di atas', $keputusan);
+
+        $perancangan = $this->doc('Perancangan.md');
+        $this->assertStringNotContainsString('bukan tombol bebas', $perancangan);
+        $this->assertStringContainsString('tingkat_dipilih', $this->doc('05-peran-ai.md'));
+    }
 }

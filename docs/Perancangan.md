@@ -95,7 +95,7 @@ Alur dirancang agar pemula tidak buntu di tantangan pertama dan mahasiswa berpen
 
 1. **Daftar lewat token kelas** dari dosen, memakai email kampus. Ini mencegah akun massal.
 2. **Setujui Aturan Main** (dua arah) dan, secara terpisah, consent penggunaan data untuk penelitian.
-3. **Placement quiz** singkat (5 sampai 8 soal). Hasilnya menentukan masuk Tingkat 0 atau langsung Tingkat 1.
+3. **Tes penempatan** singkat, satu pertanyaan per layar. Hasilnya berupa saran tingkat awal (0 sampai 3), dan mahasiswa memilih sendiri tingkat yang sama, lebih rendah, atau satu di atas saran (`KEPUTUSAN.md` butir 42).
 4. **Tingkat 0 (Pengenalan)** dengan layar terbagi: kiri Pemandu dan misi, kanan bilik. Isinya melatih cara berpikir (amati, buat dugaan, uji), dengan pola contoh lengkap, lalu contoh sebagian, lalu mandiri.
 5. **Tantangan:** buka bilik, kerjakan, minta petunjuk bertingkat bila buntu, kirim flag.
 6. **Analisis Kode** setelah flag benar: tunjuk baris rentan atau kirim patch, dan sistem menguji bahwa serangan gagal sementara aplikasi tetap berfungsi.
@@ -103,7 +103,7 @@ Alur dirancang agar pemula tidak buntu di tantangan pertama dan mahasiswa berpen
 
 ### Keputusan UX penting
 
-- **Lewati Tingkat 0** lewat placement quiz, bukan tombol bebas.
+- **Tingkat awal dipilih mahasiswa** dalam batas saran tes penempatan: sama, lebih rendah, atau satu tingkat di atasnya. Tantangan di tingkat lain tetap bisa dibuka dari katalog.
 - **Bilik bisa dibuka di tab sendiri.** Layar terbagi dengan iFrame bermasalah di cookie lintas situs dan di ponsel. Di layar sempit, tampilkan satu panel dengan penukar.
 - **Kontrol bilik terlihat:** sisa waktu, perpanjang (dengan batas), reset, dan estimasi waktu spawn.
 - **Hint ladder tiga tingkat:** konsep, arah, langkah. Tiap tingkat mengurangi sedikit poin, dan nilainya ditetapkan server.

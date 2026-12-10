@@ -289,4 +289,101 @@ class PlacementFlowTest extends IsolatedTestCase
     {
         return $this->withCredentials()->withUnencryptedCookie('kancil_session', $token)->postJson('/api/placement/start');
     }
+
+    // ---- B2: the student chooses the level
+
+    private function choose(string $token, mixed $level): TestResponse
+    {
+        return $this->withCredentials()->withUnencryptedCookie('kancil_session', $token)->postJson('/api/placement/choose', ['level' => $level]);
+    }
+
+    public function test_choosing_needs_a_signed_in_user(): void
+    {
+        $this->postJson('/api/placement/choose', ['level' => 1])->assertStatus(401);
+    }
+
+    public function test_the_result_lists_the_levels_the_student_may_pick(): void
+    {
+        $s = $this->createStudentSession('pc1');
+        $res = $this->walk($s['token'], [0, 1]);
+
+        $this->assertSame(2, $res->json('result.suggestedLevel'));
+        $this->assertSame([0, 1, 2, 3], array_column($res->json('result.options'), 'level'));
+        $suggested = array_values(array_filter($res->json('result.options'), fn ($o) => $o['suggested']));
+        $this->assertCount(1, $suggested);
+        $this->assertSame(2, $suggested[0]['level']);
+        $this->assertNull($res->json('result.chosenLevel'));
+    }
+
+    public function test_the_student_may_choose_the_suggestion_a_lower_level_or_one_above(): void
+    {
+        foreach ([2, 1, 0, 3] as $i => $level) {
+            $s = $this->createStudentSession('pc2'.$i);
+            $this->walk($s['token'], [0, 1]);
+            $this->choose($s['token'], $level)->assertOk();
+
+            $this->assertSame(\App\Services\PlacementService::LEVELS[$level], DB::table('users')->where('id', $s['userId'])->value('skill_level'));
+            $this->assertSame($level, (int) DB::table('placement_results')->where('user_id', $s['userId'])->value('chosen_level'));
+            $this->assertSame($level, $this->state($s['token'])->json('result.chosenLevel'));
+        }
+    }
+
+    public function test_a_level_more_than_one_above_the_suggestion_is_refused(): void
+    {
+        $s = $this->createStudentSession('pc3');
+        $this->walk($s['token'], []); // suggestion 0
+
+        $this->choose($s['token'], 2)->assertStatus(422);
+        $this->choose($s['token'], 3)->assertStatus(422);
+        $this->choose($s['token'], 1)->assertOk();
+        $this->assertSame('Dasar', DB::table('users')->where('id', $s['userId'])->value('skill_level'));
+    }
+
+    public function test_the_cap_holds_and_bad_values_are_refused(): void
+    {
+        $s = $this->createStudentSession('pc4');
+        $this->walk($s['token'], [0, 1, 2, 3]); // suggestion 3
+
+        $this->choose($s['token'], 4)->assertStatus(422);
+        $this->choose($s['token'], -1)->assertStatus(422);
+        $this->choose($s['token'], 'dua')->assertStatus(422);
+        $this->choose($s['token'], 1.5)->assertStatus(422);
+        $this->choose($s['token'], null)->assertStatus(422);
+        $this->assertSame('Mahir', DB::table('users')->where('id', $s['userId'])->value('skill_level'), 'a refused choice must not change the level');
+    }
+
+    public function test_choosing_is_refused_before_the_test_is_finished_and_after_a_skip(): void
+    {
+        $s = $this->createStudentSession('pc5');
+        $this->state($s['token']);
+        $this->choose($s['token'], 0)->assertStatus(409);
+
+        $this->withCredentials()->withUnencryptedCookie('kancil_session', $s['token'])->postJson('/api/placement/skip')->assertOk();
+        $this->choose($s['token'], 1)->assertStatus(409);
+        $this->assertSame('Pemula', DB::table('users')->where('id', $s['userId'])->value('skill_level'));
+    }
+
+    public function test_a_choice_can_be_changed_and_each_choice_is_recorded_without_text(): void
+    {
+        $s = $this->createStudentSession('pc6');
+        $this->walk($s['token'], [0, 1]);
+        $this->choose($s['token'], 3)->assertOk();
+        $this->choose($s['token'], 1)->assertOk();
+
+        $this->assertSame('Dasar', DB::table('users')->where('id', $s['userId'])->value('skill_level'));
+        $events = DB::table('learning_events')->where('user_id', $s['userId'])->where('event_type', 'tingkat_dipilih')->orderBy('created_at')->get();
+        $this->assertCount(2, $events);
+        $payload = json_decode((string) $events[1]->payload_json, true);
+        $this->assertSame(['suggested_level', 'chosen_level'], array_keys($payload));
+        $this->assertSame([2, 1], array_values($payload));
+    }
+
+    public function test_the_page_offers_the_choice_and_says_it_is_only_a_suggestion(): void
+    {
+        $js = (string) file_get_contents(public_path('js/placement.js'));
+
+        $this->assertStringContainsString('/api/placement/choose', $js);
+        $this->assertStringContainsString('hanya saran', $js);
+        $this->assertStringNotContainsString('Selamat', $js);
+    }
 }

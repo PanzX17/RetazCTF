@@ -67,3 +67,12 @@
   font-weight: 700;
   color: var(--mint);
 }
+[data-identitas="v2"] .pl-pilih {
+  display: grid;
+  gap: 12px;
+}
+[data-identitas="v2"] .pl-sub {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--on-dark);
+}

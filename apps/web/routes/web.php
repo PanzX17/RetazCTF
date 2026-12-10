@@ -67,6 +67,7 @@ Route::post('/api/onboarding/consent', [ApiController::class, 'saveConsent']);
 Route::get('/api/placement/state', [PlacementController::class, 'state']);
 Route::post('/api/placement/start', [PlacementController::class, 'start']);
 Route::post('/api/placement/answer', [PlacementController::class, 'answer']);
+Route::post('/api/placement/choose', [PlacementController::class, 'choose']);
 Route::post('/api/placement/skip', [PlacementController::class, 'skip']);
 Route::get('/api/classes', [ApiController::class, 'listClasses']);
 Route::post('/api/classes', [ApiController::class, 'createClass']);

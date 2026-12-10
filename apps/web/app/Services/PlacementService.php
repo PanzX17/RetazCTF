@@ -255,6 +255,37 @@ class PlacementService
         });
     }
 
+    /**
+     * The student's own decision (B2). Allowed: the suggestion, any lower level, or one level above it, never past
+     * Mahir. Only a finished (not skipped) attempt can be chosen on; the choice can be changed later.
+     *
+     * @return array{ok: bool}
+     */
+    public function choose(string $userId, int $level, ?string $correlationId = null): array
+    {
+        return DB::transaction(function () use ($userId, $level, $correlationId): array {
+            $row = $this->latest($userId, true);
+            if ($row === null || $row->status !== 'selesai') {
+                throw new AppErrorException(409, 'PLACEMENT_NOT_FINISHED', 'Selesaikan tes penempatan dulu sebelum memilih tingkat.');
+            }
+            $suggested = (int) $row->suggested_level;
+            if ($level < 0 || $level > $this->highestChoice($suggested)) {
+                throw new AppErrorException(422, 'PLACEMENT_LEVEL_NOT_ALLOWED', 'Tingkat itu belum bisa dipilih. Pilih tingkat saran, tingkat di bawahnya, atau satu tingkat di atasnya.');
+            }
+
+            DB::table('placement_results')->where('id', $row->id)->update(['chosen_level' => $level]);
+            DB::table('users')->where('id', $userId)->update(['skill_level' => self::LEVELS[$level], 'updated_at' => $this->now()]);
+            $this->logLearningEvent($userId, 'tingkat_dipilih', null, ['suggested_level' => $suggested, 'chosen_level' => $level], $correlationId);
+
+            return ['ok' => true];
+        });
+    }
+
+    private function highestChoice(int $suggested): int
+    {
+        return min($suggested + 1, self::MAX_SUGGESTED);
+    }
+
     /** @return array<string, mixed> */
     private function resultOf(object $row): array
     {
@@ -269,6 +300,11 @@ class PlacementService
             'suggestedLabel' => self::LEVELS[$level],
             'correct' => (int) $row->objective_correct,
             'total' => (int) $row->objective_total,
+            'chosenLevel' => $row->chosen_level === null ? null : (int) $row->chosen_level,
+            'options' => array_map(
+                static fn (int $l): array => ['level' => $l, 'label' => self::LEVELS[$l], 'suggested' => $l === $level],
+                range(0, $this->highestChoice($level))
+            ),
         ];
     }
 }

@@ -143,5 +143,6 @@ Setiap interaksi pengguna dicatat ke tabel `learning_events` (ter-pseudonim, UTC
 - `kuis_diajukan`: Dosen mengajukan kuis kelas (KEPUTUSAN butir 40). Properti hanya jumlah tugas, jumlah kelas, dan apakah terbit tanpa tinjauan.
 - `kuis_ditinjau`: Admin menyetujui atau menolak kuis dosen. Properti hanya keputusan; catatan penolakan tidak dicatat di sini.
 - `penempatan_selesai`: Tes penempatan selesai atau dilewati. Properti hanya tingkat saran (0 sampai 3, kosong bila dilewati), jumlah benar dan total soal pilihan ganda, dan penanda `skipped`; jawaban bebas tidak dicatat.
+- `tingkat_dipilih`: Mahasiswa memilih tingkat awal setelah tes penempatan. Properti hanya tingkat saran dan tingkat pilihan (angka 0 sampai 3).
 - `kotak_mulai`, `kotak_dibuka`, `kotak_berhenti`, `kotak_ditolak`: Kotak Serang (KEPUTUSAN butir 30). Properti hanya detik siap, durasi, dan alasan (`diakhiri`, `penuh`, `sudah_ada`, `tidak_tersedia`); tanpa alamat, tiket, atau isi layar. Penghentian karena menganggur atau waktu habis terjadi di node lab dan belum dilaporkan ke platform.
 

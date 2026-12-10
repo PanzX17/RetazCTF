@@ -54,6 +54,16 @@ class PlacementController extends Controller
         return $this->run($request, fn (string $uid, string $corr) => $this->placement->answer($uid, $id, $value, $corr));
     }
 
+    public function choose(Request $request): JsonResponse
+    {
+        $level = $request->json('level');
+        if (! is_int($level)) {
+            return response()->json(['ok' => false, 'code' => 'INVALID_INPUT', 'message' => 'Tingkat tidak valid.'], 422);
+        }
+
+        return $this->run($request, fn (string $uid, string $corr) => $this->placement->choose($uid, $level, $corr));
+    }
+
     public function skip(Request $request): JsonResponse
     {
         return $this->run($request, fn (string $uid, string $corr) => $this->placement->skip($uid, $corr));
