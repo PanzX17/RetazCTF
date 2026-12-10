@@ -781,6 +781,89 @@ class AiGatewayService
         ];
     }
 
+    /**
+     * Rates one short placement answer from 0 to 2 (B3). The answer text goes to the model only and is never stored; the
+     * caller keeps the number. Any failure (switch off, limit, provider, filter, bad output) returns ok=false and the
+     * placement falls back to the objective score.
+     *
+     * @return array{ok: bool, score?: int, reason?: string}
+     */
+    public function ratePlacementAnswer(string $userId, string $question, string $answer, ?string $correlationId = null): array
+    {
+        $corrId = $this->securityLog->ensureCorrelationId($correlationId);
+        $startedAt = hrtime(true);
+        $track = function (string $guard, ?string $reason, array $response = []) use ($userId, $corrId, $startedAt): void {
+            try {
+                $this->queryLogger->record([
+                    'role' => 'penempatan',
+                    'provider' => (string) ($response['provider'] ?? 'none'),
+                    'model' => isset($response['model']) ? (string) $response['model'] : null,
+                    'prompt_version' => ContextBuilder::PROMPT_VERSION_PENEMPATAN,
+                    'tokens_in' => (int) ($response['promptTokens'] ?? 0),
+                    'tokens_out' => (int) ($response['completionTokens'] ?? 0),
+                    'guard_result' => $guard,
+                    'guard_reason' => $reason,
+                    'user_id' => $userId,
+                    'latency_ms' => (int) round((hrtime(true) - $startedAt) / 1_000_000),
+                    'correlation_id' => $corrId,
+                ]);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        };
+
+        if ($this->isCircuitBreakerActive()) {
+            $track('blocked_circuit_breaker', 'circuit_breaker_active');
+
+            return ['ok' => false, 'reason' => 'circuit_breaker_active'];
+        }
+
+        $max = max(1, (int) (getenv('PLACEMENT_AI_DAILY_MAX') ?: 12));
+        $today = CarbonImmutable::now('UTC')->startOfDay()->format('Y-m-d H:i:s.v');
+        $used = DB::table('ai_queries')->where('user_id', $userId)->where('role', 'penempatan')->where('guard_result', '<>', 'blocked_circuit_breaker')->where('created_at', '>=', $today)->count();
+        if ($used >= $max) {
+            return ['ok' => false, 'reason' => 'quota'];
+        }
+
+        $context = $this->contextBuilder->buildPlacementContext($question, $answer);
+        $options = ['temperature' => 0.0, 'maxTokens' => 60];
+
+        try {
+            $response = $this->getPrimaryProvider()->generateResponse($context, $options);
+        } catch (\Throwable) {
+            try {
+                $response = $this->getFallbackProvider()->generateResponse($context, $options);
+            } catch (\Throwable) {
+                $track('provider_error', 'primary_and_fallback_failed');
+
+                return ['ok' => false, 'reason' => 'provider_error'];
+            }
+        }
+
+        $raw = trim((string) ($response['content'] ?? ''));
+        $guard = $this->outputSanitizer->sanitize($raw, $userId, $corrId, $this->guardTargets->forAllChallenges());
+        if ($guard['intercepted']) {
+            $track('intercepted', $guard['reason'] ?? null, $response);
+
+            return ['ok' => false, 'reason' => 'intercepted'];
+        }
+
+        // Strict: exactly one integer 0..2 under "skor", nothing else accepted.
+        if (preg_match('/```(?:json)?\s*([\s\S]*?)\s*```/', $raw, $m)) {
+            $raw = trim($m[1]);
+        }
+        $data = json_decode($raw, true);
+        $score = is_array($data) && count($data) === 1 ? ($data['skor'] ?? null) : null;
+        if (! is_int($score) || $score < 0 || $score > 2) {
+            $track('invalid_output', 'schema_mismatch', $response);
+
+            return ['ok' => false, 'reason' => 'invalid_output'];
+        }
+        $track('clean', null, $response);
+
+        return ['ok' => true, 'score' => $score];
+    }
+
     private function assertEvaluatorQuota(string $userId): void
     {
         $max = max(1, (int) (getenv('EVALUATOR_DAILY_MAX') ?: 10));

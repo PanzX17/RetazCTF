@@ -101,9 +101,13 @@ class LearningPathService
 
         $ratings = $this->ratingsFor($userId);
         if ($ratings === []) {
-            $pick = LearningPath::baseline($catalog, $finished);
+            // No history yet: start from the level the student chose after the placement test (Pemula by default).
+            $chosen = (string) (DB::table('users')->where('id', $userId)->value('skill_level') ?? 'Pemula');
+            $pick = LearningPath::forLevel($catalog, $finished, $chosen);
             $method = 'aturan';
-            $reason = 'Tantangan paling dasar yang belum Anda selesaikan. Mulai dari sini, lalu saran berikutnya menyesuaikan hasil Anda.';
+            $reason = $chosen === 'Pemula'
+                ? 'Tantangan paling dasar yang belum Anda selesaikan. Mulai dari sini, lalu saran berikutnya menyesuaikan hasil Anda.'
+                : 'Tantangan tingkat '.($pick['level'] ?? $chosen).' sesuai tingkat awal yang Anda pilih. Saran berikutnya menyesuaikan hasil Anda.';
         } else {
             $pick = LearningPath::byElo($catalog, $ratings, $finished);
             $method = 'elo';

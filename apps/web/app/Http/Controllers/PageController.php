@@ -323,11 +323,15 @@ class PageController extends Controller
         }
 
         $progress = $this->modulProgress->forUser((string) $ctx['user']['id'], array_column($challengesList, 'id'));
-        $primaryId = null;
-        foreach ($challengesList as $item) {
-            if (! ($progress[$item['id']]['done'] ?? false)) {
-                $primaryId = $item['id'];
-                break;
+        // The one primary button is the same suggestion the home page shows; without one, the first unfinished row.
+        $recommended = $this->learningPath->recommendFor((string) $ctx['user']['id']);
+        $primaryId = $recommended['challengeId'] ?? null;
+        if ($primaryId === null) {
+            foreach ($challengesList as $item) {
+                if (! ($progress[$item['id']]['done'] ?? false)) {
+                    $primaryId = $item['id'];
+                    break;
+                }
             }
         }
 
@@ -338,6 +342,7 @@ class PageController extends Controller
             'solvedCount' => $solvedCount,
             'progress' => $progress,
             'primaryId' => $primaryId,
+            'userLevel' => (string) ($ctx['user']['skillLevel'] ?? 'Pemula'),
         ]);
     }
 

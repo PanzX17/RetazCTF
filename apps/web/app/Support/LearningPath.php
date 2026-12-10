@@ -43,6 +43,32 @@ final class LearningPath
         return $open[0] ?? null;
     }
 
+    private const ORDER = ['Pemula' => 0, 'Dasar' => 1, 'Menengah' => 2, 'Mahir' => 3, 'Ahli' => 4];
+
+    /**
+     * The rule for a student who has no history yet but chose a starting level: the unfinished challenge at that level
+     * first, then the nearest level above, then the nearest below (so a level with no challenge still gets a suggestion).
+     * For Pemula it gives the same pick as baseline().
+     *
+     * @param  list<array{id: string, category: string, level: string}>  $catalog
+     * @param  list<string>  $finished
+     * @return array{id: string, category: string, level: string}|null
+     */
+    public static function forLevel(array $catalog, array $finished, string $level): ?array
+    {
+        $open = self::unfinished($catalog, $finished);
+        $target = self::ORDER[$level] ?? 0;
+        $key = static function (array $c) use ($target): array {
+            $diff = (self::ORDER[$c['level']] ?? 0) - $target;
+            $group = $diff === 0 ? 0 : ($diff > 0 ? 1 : 2);
+
+            return [$group, abs($diff), $c['id']];
+        };
+        usort($open, static fn (array $a, array $b): int => $key($a) <=> $key($b));
+
+        return $open[0] ?? null;
+    }
+
     /**
      * @param  list<array{id: string, category: string, level: string}>  $catalog
      * @param  array<string, float>  $ratings  Elo rating per category (missing = default)

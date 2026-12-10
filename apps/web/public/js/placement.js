@@ -62,6 +62,7 @@
       field.required = true;
       field.setAttribute("aria-label", q.teks);
       group.appendChild(field);
+      group.appendChild(el("p", "k-redup", "Jawaban ini dibaca layanan AI hanya untuk memberi saran tingkat, lalu tidak disimpan. Mengosongkan atau menjawab singkat tidak apa-apa."));
     } else {
       Object.keys(q.pilihan).forEach(function (key) {
         var label = el("label", "pl-opsi");

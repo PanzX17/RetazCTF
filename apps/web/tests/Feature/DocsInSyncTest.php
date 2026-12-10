@@ -141,4 +141,12 @@ class DocsInSyncTest extends IsolatedTestCase
         $this->assertStringNotContainsString('bukan tombol bebas', $perancangan);
         $this->assertStringContainsString('tingkat_dipilih', $this->doc('05-peran-ai.md'));
     }
+
+    public function test_the_placement_ai_step_is_documented_and_switched_off_by_default(): void
+    {
+        $this->assertMatchesRegularExpression('/^43\. .*jawaban singkat.*satu tingkat/mi', $this->doc('KEPUTUSAN.md'));
+        $this->assertStringContainsString('penempatan-v1', $this->doc('05-peran-ai.md'));
+        $this->assertStringContainsString('PLACEMENT_AI=false', (string) file_get_contents(base_path('../../.env.example')));
+        $this->assertFalse((bool) config('placement.ai'));
+    }
 }

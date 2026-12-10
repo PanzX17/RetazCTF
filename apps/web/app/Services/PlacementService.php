@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Services\Ai\AiGatewayService;
 use App\Services\Concerns\LogsLearningEvents;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,8 @@ class PlacementService
 
     /** @var list<array<string, mixed>>|null */
     private ?array $bank = null;
+
+    public function __construct(private readonly AiGatewayService $gateway) {}
 
     /** @return list<array<string, mixed>> */
     private function bank(): array
@@ -149,7 +152,20 @@ class PlacementService
      */
     public function answer(string $userId, string $questionId, string $value, ?string $correlationId = null): array
     {
-        return DB::transaction(function () use ($userId, $questionId, $value, $correlationId): array {
+        // A short answer is rated outside the transaction so no row stays locked during the model call. Order and
+        // validity are checked first, so a bad request never reaches the model.
+        $rating = null;
+        $row = $this->latest($userId);
+        if ($row !== null && $row->status === 'berjalan') {
+            $next = $this->nextQuestion((array) json_decode((string) $row->answers_json, true));
+            if ($next !== null && $next['id'] === $questionId && $next['jenis'] === 'singkat') {
+                $this->assertValid($next, $value);
+                $res = $this->gateway->ratePlacementAnswer($userId, (string) $next['teks'], $value, $correlationId);
+                $rating = $res['ok'] ? (int) $res['score'] : null;
+            }
+        }
+
+        return DB::transaction(function () use ($userId, $questionId, $value, $correlationId, $rating): array {
             $row = $this->latest($userId, true);
             if ($row === null || $row->status !== 'berjalan') {
                 throw new AppErrorException(409, 'PLACEMENT_NOT_RUNNING', 'Tidak ada tes penempatan yang sedang berjalan.');
@@ -161,8 +177,8 @@ class PlacementService
             }
             $this->assertValid($next, $value);
 
-            // A short answer is never kept: only a marker that it was given.
-            $answers[$questionId] = $next['jenis'] === 'singkat' ? '-' : $value;
+            // A short answer text is never kept: only its rating "ai:0..2", or "-" when no rating was possible.
+            $answers[$questionId] = $next['jenis'] === 'singkat' ? ($rating === null ? '-' : 'ai:'.$rating) : $value;
             DB::table('placement_results')->where('id', $row->id)->update(['answers_json' => json_encode($answers)]);
 
             if ($this->nextQuestion($answers) !== null) {
@@ -224,17 +240,42 @@ class PlacementService
         return ['correct' => $correct, 'total' => $total, 'level' => $suggested];
     }
 
+    /**
+     * +1 when every rated short answer was clear (average 1.5 or more), -1 when they were weak (average 0.5 or less),
+     * otherwise 0. No rated answer, for any reason, gives 0: the objective score stands alone.
+     *
+     * @param  array<string, string>  $answers
+     */
+    private function aiDelta(array $answers): int
+    {
+        $ratings = [];
+        foreach ($answers as $v) {
+            if (preg_match('/^ai:([0-2])$/', (string) $v, $m)) {
+                $ratings[] = (int) $m[1];
+            }
+        }
+        if ($ratings === []) {
+            return 0;
+        }
+        $avg = array_sum($ratings) / count($ratings);
+
+        return $avg >= 1.5 ? 1 : ($avg <= 0.5 ? -1 : 0);
+    }
+
     /** @param  array<string, string>  $answers */
     private function finish(object $row, string $userId, array $answers, ?string $correlationId): void
     {
         $s = $this->score($answers);
+        $delta = $this->aiDelta($answers);
+        // The AI may move the objective suggestion by one level at most, and never past the cap or below Pemula.
+        $s['level'] = max(0, min(self::MAX_SUGGESTED, $s['level'] + $delta));
         DB::table('placement_results')->where('id', $row->id)->update([
             'status' => 'selesai', 'objective_correct' => $s['correct'], 'objective_total' => $s['total'],
             'suggested_level' => $s['level'], 'completed_at' => $this->now(),
         ]);
         DB::table('users')->where('id', $userId)->update(['skill_level' => self::LEVELS[$s['level']], 'updated_at' => $this->now()]);
         $this->logLearningEvent($userId, 'penempatan_selesai', null, [
-            'suggested_level' => $s['level'], 'objective_correct' => $s['correct'], 'objective_total' => $s['total'], 'skipped' => false,
+            'suggested_level' => $s['level'], 'objective_correct' => $s['correct'], 'objective_total' => $s['total'], 'skipped' => false, 'ai_delta' => $delta,
         ], $correlationId);
     }
 

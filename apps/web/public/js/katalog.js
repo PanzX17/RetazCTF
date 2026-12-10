@@ -21,6 +21,15 @@
     if (empty) empty.hidden = shown !== 0;
   }
 
+  var mine = document.querySelector("[data-pl-tingkat-saya]");
+  if (mine) {
+    mine.addEventListener("click", function () {
+      var want = mine.getAttribute("data-tingkat");
+      level.value = Array.prototype.some.call(level.options, function (o) { return o.value === want; }) ? want : "ALL";
+      apply();
+    });
+  }
+
   level.addEventListener("change", apply);
   status.addEventListener("change", apply);
 })();

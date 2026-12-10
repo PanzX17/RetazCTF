@@ -75,8 +75,9 @@ Penyusun mengubah masukan singkat dosen menjadi draf tantangan lengkap:
 ---
 
 ## 5. Peran 5: ML Ringan yang Jujur
+- **Penilai Penempatan** (`ai_queries.role = penempatan`, `penempatan-v1`): menilai tiap jawaban singkat tes penempatan dengan skor 0 sampai 2 dan keluaran JSON ketat. Hanya jawaban yang masuk prompt, tanpa nama, email, flag, atau kunci soal. Teks jawaban tidak disimpan; hanya skornya. Saran tingkat dari skor objektif boleh bergeser paling banyak satu tingkat (rata-rata 1,5 ke atas naik, 0,5 ke bawah turun, tetap dalam 0 sampai 3). Bila AI mati, kena batas harian, atau keluarannya tidak sah, saran memakai skor objektif saja. Aktif dengan `PLACEMENT_AI=true`.
 - **Estimasi Kemahiran**: Elo rating per kategori OWASP atau Bayesian Knowledge Tracing.
-- **Rekomendasi Tugas**: Memilih tugas dari kategori terlemah dengan tingkat kesulitan terdekat.
+- **Rekomendasi Tugas**: Memilih tugas dari kategori terlemah dengan tingkat kesulitan terdekat. Untuk mahasiswa tanpa riwayat, saran pertama mengikuti tingkat awal yang dipilih setelah tes penempatan: tingkat itu dulu, lalu tingkat terdekat di atasnya, lalu di bawahnya (aturan murni, bukan model). Setelah ada riwayat, estimasi Elo mengambil alih. Tantangan di tingkat lain tetap terbuka dari katalog.
 - **Prediksi Buntu**: Aturan ambang (waktu tanpa progres, salah beruntun) sebagai baseline, dibandingkan dengan regresi logistik offline (scikit-learn).
 - **Deteksi Anomali**: Z-score riwayat waktu & pengiriman.
 - **Prinsip Sidang**: Selalu cantumkan aturan ambang sebagai pembanding. Jika aturan ambang menyamai model ML, laporkan secara objektif.
@@ -142,7 +143,7 @@ Setiap interaksi pengguna dicatat ke tabel `learning_events` (ter-pseudonim, UTC
 - `nilai_diunduh`: Dosen mengunduh lembar nilai kelasnya. Properti hanya id kelas dan jumlah mahasiswa.
 - `kuis_diajukan`: Dosen mengajukan kuis kelas (KEPUTUSAN butir 40). Properti hanya jumlah tugas, jumlah kelas, dan apakah terbit tanpa tinjauan.
 - `kuis_ditinjau`: Admin menyetujui atau menolak kuis dosen. Properti hanya keputusan; catatan penolakan tidak dicatat di sini.
-- `penempatan_selesai`: Tes penempatan selesai atau dilewati. Properti hanya tingkat saran (0 sampai 3, kosong bila dilewati), jumlah benar dan total soal pilihan ganda, dan penanda `skipped`; jawaban bebas tidak dicatat.
+- `penempatan_selesai`: Tes penempatan selesai atau dilewati. Properti hanya tingkat saran (0 sampai 3, kosong bila dilewati), jumlah benar dan total soal pilihan ganda, dan penanda `skipped`; jawaban bebas tidak dicatat. Bila langkah AI aktif, ada juga `ai_delta` (-1, 0, atau 1), yaitu penyesuaian saran dari penilaian jawaban singkat.
 - `tingkat_dipilih`: Mahasiswa memilih tingkat awal setelah tes penempatan. Properti hanya tingkat saran dan tingkat pilihan (angka 0 sampai 3).
 - `kotak_mulai`, `kotak_dibuka`, `kotak_berhenti`, `kotak_ditolak`: Kotak Serang (KEPUTUSAN butir 30). Properti hanya detik siap, durasi, dan alasan (`diakhiri`, `penuh`, `sudah_ada`, `tidak_tersedia`); tanpa alamat, tiket, atau isi layar. Penghentian karena menganggur atau waktu habis terjadi di node lab dan belum dilaporkan ke platform.
 

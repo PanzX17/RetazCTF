@@ -12,6 +12,11 @@
   <header class="k-halaman__kepala">
     <h1 class="k-halaman__judul">Katalog Tantangan</h1>
     <p class="k-halaman__ket">Daftar tantangan keamanan aplikasi web berdasarkan kategori OWASP Top 10 edisi 2021.</p>
+    <div class="k-baris">
+      <span class="k-lencana k-lencana--ok">Tingkat awal Anda: {{ $userLevel }}</span>
+      <button type="button" class="k-btn k-btn--kecil" data-pl-tingkat-saya data-tingkat="{{ $userLevel }}">Tampilkan tingkat saya</button>
+      <span class="k-redup">Tantangan di tingkat lain tetap bisa dibuka.</span>
+    </div>
     <div class="k-baris" data-testid="catalog-summary-badges">
       <span class="k-lencana">Tuntas: {{ $solvedCount }} / {{ count($challenges) }}</span>
       <span class="k-lencana k-lencana--ok">Total skor: {{ $totalScore }} poin</span>
@@ -78,6 +83,9 @@
             </td>
             <td data-label="Tingkat">
               <span class="k-lencana">{{ $item['skillLevel'] }}</span>
+              @if ($item['skillLevel'] === $userLevel)
+                <span class="k-lencana k-lencana--ok">Tingkat Anda</span>
+              @endif
             </td>
             <td data-label="Poin Dasar" class="k-mono">
               {{ $item['basePoints'] }} poin

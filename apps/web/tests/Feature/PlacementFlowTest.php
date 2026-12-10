@@ -10,6 +10,7 @@ use Symfony\Component\Yaml\Yaml;
 use Tests\IsolatedTestCase;
 use Tests\Support\CreatesStudentSession;
 use Tests\Support\SyncsBundledChallenges;
+use Tests\Support\WalksPlacement;
 
 /**
  * B1: the placement flow. One question per screen, the key stays on the server, the objective score gives a
@@ -19,73 +20,7 @@ class PlacementFlowTest extends IsolatedTestCase
 {
     use CreatesStudentSession;
     use SyncsBundledChallenges;
-
-    /** @return list<array<string, mixed>> */
-    private function bank(): array
-    {
-        return Yaml::parseFile(database_path('placement/soal.yaml'))['soal'];
-    }
-
-    /** @return array<string, string> question id => correct letter, for the multiple-choice questions */
-    private function key(): array
-    {
-        $key = [];
-        foreach ($this->bank() as $q) {
-            if ($q['jenis'] === 'pilihan_ganda') {
-                $key[$q['id']] = $q['kunci'];
-            }
-        }
-
-        return $key;
-    }
-
-    private function wrongFor(string $id): string
-    {
-        $correct = $this->key()[$id];
-
-        return $correct === 'A' ? 'B' : 'A';
-    }
-
-    private function state(string $token): TestResponse
-    {
-        return $this->withCredentials()->withUnencryptedCookie('kancil_session', $token)->getJson('/api/placement/state');
-    }
-
-    private function answer(string $token, string $id, string $value): TestResponse
-    {
-        return $this->withCredentials()->withUnencryptedCookie('kancil_session', $token)->postJson('/api/placement/answer', ['questionId' => $id, 'answer' => $value]);
-    }
-
-    /**
-     * Walks the whole flow. $correctLevels lists the levels whose multiple-choice questions are answered correctly.
-     *
-     * @param  list<int>  $correctLevels
-     */
-    private function walk(string $token, array $correctLevels): TestResponse
-    {
-        $levelOf = [];
-        foreach ($this->bank() as $q) {
-            if ($q['jenis'] === 'pilihan_ganda') {
-                $levelOf[$q['id']] = (int) $q['tingkat'];
-            }
-        }
-        $last = null;
-        for ($i = 0; $i < 30; $i++) {
-            $st = $this->state($token)->assertOk()->json();
-            if (($st['done'] ?? false) === true) {
-                return $this->state($token);
-            }
-            $q = $st['question'];
-            $value = match ($q['jenis']) {
-                'pilihan_ganda' => in_array($levelOf[$q['id']], $correctLevels, true) ? $this->key()[$q['id']] : $this->wrongFor($q['id']),
-                'skala' => '3',
-                default => 'jawaban singkat uji',
-            };
-            $last = $this->answer($token, $q['id'], $value);
-            $last->assertOk();
-        }
-        $this->fail('the flow did not finish');
-    }
+    use WalksPlacement;
 
     // ---- the bank
 
@@ -239,12 +174,14 @@ class PlacementFlowTest extends IsolatedTestCase
         $event = DB::table('learning_events')->where('user_id', $s['userId'])->where('event_type', 'penempatan_selesai')->first();
         $this->assertNotNull($event);
         $payload = json_decode((string) $event->payload_json, true);
-        $this->assertSame(['suggested_level', 'objective_correct', 'objective_total', 'skipped'], array_keys($payload));
+        $this->assertSame(['suggested_level', 'objective_correct', 'objective_total', 'skipped', 'ai_delta'], array_keys($payload));
+        $this->assertSame(0, $payload['ai_delta'], 'no AI step, no adjustment');
         $this->assertFalse($payload['skipped']);
     }
 
-    public function test_short_answers_are_not_part_of_the_flow_until_the_ai_step_exists(): void
+    public function test_short_answers_are_not_part_of_the_flow_when_the_ai_step_is_switched_off(): void
     {
+        config(['placement.ai' => false]);
         $s = $this->createStudentSession('pl11');
         $seen = [];
         for ($i = 0; $i < 30; $i++) {
