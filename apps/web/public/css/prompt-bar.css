@@ -11,7 +11,7 @@
   --pb-w: 100%;
   --pb-radius: 14px;
   --pb-press: 0.96;
-  --pb-spark: #a78bfa;
+  --pb-spark: #a8f0dc;
   --pb-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --pb-muted: var(--tinta-2, #94a3b8);
   --pb-hover: color-mix(in srgb, var(--pb-ink) 8%, transparent);

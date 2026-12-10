@@ -197,11 +197,11 @@
 }
 .lab-aksi .btn-primary {
   min-height: 48px;
-  background-color: #0369a1;
-  border-color: #075985;
+  background-color: #14594d;
+  border-color: #1b7a63;
 }
 .lab-aksi .btn-primary:hover:not(:disabled) {
-  background-color: #075985;
+  background-color: #1b7a63;
 }
 .lab-aksi .btn-primary:disabled {
   opacity: 1;

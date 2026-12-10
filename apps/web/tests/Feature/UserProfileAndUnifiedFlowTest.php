@@ -73,7 +73,7 @@ class UserProfileAndUnifiedFlowTest extends IsolatedTestCase
         $response->assertStatus(200);
         $response->assertViewIs('landing');
         $response->assertSee('Selamat Datang Kembali, Ahmad Praktikan');
-        $response->assertSee('Masuk Token Kelas');
+        $response->assertSee('Masuk token kelas');
         $response->assertSee('/profil');
     }
 

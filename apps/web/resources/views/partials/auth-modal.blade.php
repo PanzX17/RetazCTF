@@ -22,7 +22,7 @@
       </button>
 
       <div style="margin-bottom: 20px;">
-        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 999px; margin-bottom: 10px;">
+        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: var(--aksen-dim); border: 1px solid var(--garis); border-radius: 999px; margin-bottom: 10px;">
           <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--aksen); display: inline-block;"></span>
           <span class="font-mono" style="font-size: 11px; color: var(--aksen); font-weight: 600;">AKSES RESMI {{ strtoupper((string) config('identitas.nama')) }}</span>
         </div>

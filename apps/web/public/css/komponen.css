@@ -217,3 +217,8 @@
 [data-identitas="v2"] [hidden] {
   display: none !important;
 }
+
+[data-identitas="v2"] .k-btn--bahaya {
+  border-color: var(--danger-line);
+  color: var(--danger-text);
+}

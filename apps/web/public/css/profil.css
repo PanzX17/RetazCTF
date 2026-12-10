@@ -1,0 +1,166 @@
+/* Profil: tab, formulir, dan tabel rekam belajar. Komponen umum ada di komponen.css. */
+[data-identitas="v2"] .pf-tab {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line-soft);
+}
+[data-identitas="v2"] .pf-tab__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+[data-identitas="v2"] .pf-tab__btn:hover {
+  color: var(--on-dark);
+}
+[data-identitas="v2"] .pf-tab__btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+[data-identitas="v2"] .pf-tab__btn.active {
+  color: var(--mint);
+  border-bottom-color: var(--mint);
+}
+[data-identitas="v2"] .pf-dua {
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  align-items: start;
+}
+[data-identitas="v2"] .pf-dua-kecil {
+  grid-template-columns: 1fr 1fr;
+}
+[data-identitas="v2"] .pf-kartu-id {
+  justify-items: center;
+  text-align: center;
+}
+[data-identitas="v2"] .pf-kartu-id__kartu {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+[data-identitas="v2"] .pf-form {
+  display: grid;
+  gap: 16px;
+}
+[data-identitas="v2"] .pf-medan {
+  display: grid;
+  gap: 6px;
+}
+[data-identitas="v2"] .pf-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-dark);
+}
+[data-identitas="v2"] .pf-nilai {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--line-soft);
+  background: var(--thead);
+  color: var(--mint);
+  font-weight: 700;
+}
+[data-identitas="v2"] .pf-kotak {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line-soft);
+  background: var(--thead);
+}
+[data-identitas="v2"] .pf-sebaris {
+  justify-content: space-between;
+}
+[data-identitas="v2"] .pf-blok {
+  display: block;
+}
+[data-identitas="v2"] .pf-kelas {
+  color: var(--on-dark);
+}
+[data-identitas="v2"] .pf-centang {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+[data-identitas="v2"] .pf-aksi {
+  display: flex;
+  justify-content: flex-end;
+}
+[data-identitas="v2"] .pf-umpan {
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--ok-line);
+  background: var(--ok-soft);
+  color: var(--mint);
+}
+[data-identitas="v2"] .pf-umpan--galat {
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+[data-identitas="v2"] .pf-angka {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--on-dark);
+}
+[data-identitas="v2"] .pf-angka--aksen {
+  color: var(--mint);
+}
+[data-identitas="v2"] .pf-kosong {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 32px 16px;
+  text-align: center;
+  border: 1px dashed var(--line-soft);
+  border-radius: var(--radius-control);
+}
+[data-identitas="v2"] .pf-kosong p {
+  margin: 0;
+  max-width: 460px;
+}
+[data-identitas="v2"] .pf-kanan {
+  text-align: right !important;
+}
+[data-identitas="v2"] .pf-tengah {
+  text-align: center !important;
+}
+[data-identitas="v2"] .pf-tebal {
+  font-weight: 700;
+  color: var(--on-dark);
+}
+[data-identitas="v2"] .pf-tautan {
+  color: var(--on-dark);
+  font-weight: 600;
+  text-decoration: none;
+}
+[data-identitas="v2"] .pf-tautan:hover {
+  text-decoration: underline;
+}
+[data-identitas="v2"] .pf-baris-saya {
+  background: var(--ok-soft);
+}
+[data-identitas="v2"] .pf-sesi {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  [data-identitas="v2"] .pf-dua-kecil,
+  [data-identitas="v2"] .pf-sesi {
+    grid-template-columns: 1fr;
+  }
+}

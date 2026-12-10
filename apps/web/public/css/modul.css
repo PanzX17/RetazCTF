@@ -215,13 +215,13 @@
   min-height: 44px;
   text-decoration: none;
 }
-/* Tombol utama global (#0284c7) hanya 4,10:1 dengan teks putih; di layar modul dipakai biru yang lebih gelap (5,9:1). */
+/* Tombol utama global (#14594d) hanya 4,10:1 dengan teks putih; di layar modul dipakai hijau tua (kontras teks putih di atas 7:1). */
 .modul-aksi .btn-primary {
-  background-color: #0369a1;
-  border-color: #075985;
+  background-color: #14594d;
+  border-color: #1b7a63;
 }
 .modul-aksi .btn-primary:hover:not(:disabled) {
-  background-color: #075985;
+  background-color: #1b7a63;
 }
 
 @media (max-width: 600px) {

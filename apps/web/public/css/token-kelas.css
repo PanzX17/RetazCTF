@@ -1,0 +1,92 @@
+/* Dialog "Masuk token kelas". Memakai token globals.css supaya tampil sama di semua halaman. */
+.tk-dialog {
+  max-width: 420px;
+  padding: 24px;
+}
+.tk-kepala {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.tk-ikon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: var(--aksen-dim);
+  border: 1px solid var(--aksen);
+  color: var(--aksen);
+}
+.tk-judul {
+  margin: 0;
+  font-size: 17px;
+}
+.tk-redup {
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+.tk-teks {
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+.tk-kode {
+  font-family: var(--font-mono);
+  color: var(--aksen);
+}
+.tk-umpan {
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  border: 1px solid var(--lumut);
+  background: var(--aksen-dim);
+  color: var(--aksen);
+}
+.tk-umpan[hidden] {
+  display: none;
+}
+.tk-umpan--galat {
+  border-color: var(--bata);
+  background: rgba(248, 113, 113, 0.12);
+  color: var(--bata);
+}
+.tk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tk-medan {
+  display: grid;
+  gap: 6px;
+}
+.tk-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+.tk-isian {
+  width: 100%;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  background: var(--kertas);
+  border: 1px solid var(--garis);
+  border-radius: 6px;
+  color: var(--tinta);
+}
+.tk-isian:focus {
+  outline: 2px solid var(--aksen);
+  outline-offset: 1px;
+}
+.tk-aksi {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}

@@ -77,9 +77,22 @@ class StudentShellTest extends TestCase
         $this->assertGreaterThan((int) strpos($html, '/css/komponen.css'), (int) strpos($html, '/css/halaman-uji.css'));
     }
 
-    public function test_the_global_stylesheet_has_no_blue_accent(): void
+    /** @return array<string, array{0: string}> */
+    public static function studentStylesheets(): array
     {
-        $css = (string) file_get_contents(public_path('css/globals.css'));
+        $files = ['globals', 'katalog', 'belajar', 'profil', 'ruang-tanya', 'token-kelas', 'komponen', 'lab', 'modul', 'prompt-bar', 'reflective-card', 'thought-line', 'auth', 'identitas-v2', 'dashboard-v2'];
+
+        return array_combine($files, array_map(static fn (string $f): array => [$f], $files));
+    }
+
+    /**
+     * retaz-intro.css (the brand loader) and admin.css (A3) are not student pages and are checked separately.
+     *
+     * @dataProvider studentStylesheets
+     */
+    public function test_a_student_stylesheet_has_no_blue_accent(string $file): void
+    {
+        $css = (string) file_get_contents(public_path("css/{$file}.css"));
         $found = [];
 
         preg_match_all('/#([0-9a-fA-F]{6})\b|rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/', $css, $m, PREG_SET_ORDER);
@@ -92,7 +105,7 @@ class StudentShellTest extends TestCase
             }
         }
 
-        $this->assertSame([], array_values(array_unique($found)), 'globals.css still contains blue colours');
+        $this->assertSame([], array_values(array_unique($found)), "{$file}.css still contains blue colours");
     }
 
     public function test_the_component_stylesheet_exists_and_uses_only_palette_tokens(): void

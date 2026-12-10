@@ -28,7 +28,7 @@
   position: absolute;
   inset: 0;
   background-image: 
-    radial-gradient(rgba(59, 130, 246, 0.12) 1px, transparent 1px),
+    radial-gradient(rgba(168, 240, 220, 0.12) 1px, transparent 1px),
     radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px);
   background-size: 32px 32px;
   background-position: 0 0, 16px 16px;
@@ -53,7 +53,7 @@
   top: -100px;
   left: 50%;
   margin-left: -250px;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.45) 0%, rgba(99, 102, 241, 0.2) 50%, transparent 70%);
+  background: radial-gradient(circle, rgba(168, 240, 220, 0.45) 0%, rgba(20, 89, 77, 0.2) 50%, transparent 70%);
   animation: authOrbPulse 9s ease-in-out infinite alternate;
 }
 
@@ -71,7 +71,7 @@
   height: 380px;
   top: 30%;
   right: 12%;
-  background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(20, 89, 77, 0.25) 0%, transparent 70%);
   animation: authOrbDrift 12s ease-in-out infinite alternate-reverse;
 }
 
@@ -129,7 +129,7 @@
   left: 10%;
   right: 10%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.7), rgba(16, 185, 129, 0.7), transparent);
+  background: linear-gradient(90deg, transparent, rgba(168, 240, 220, 0.7), rgba(16, 185, 129, 0.7), transparent);
   border-radius: 2px;
 }
 
@@ -171,8 +171,8 @@
 
 .launch-btn-google:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px -4px rgba(66, 133, 244, 0.25);
-  border-color: rgba(66, 133, 244, 0.4);
+  box-shadow: 0 8px 20px -4px rgba(168, 240, 220, 0.25);
+  border-color: rgba(168, 240, 220, 0.4);
 }
 
 .launch-btn-google:active {
@@ -214,14 +214,14 @@
   margin-top: 24px;
   padding: 22px 20px;
   border-radius: 10px;
-  border: 1px dashed rgba(59, 130, 246, 0.35);
-  background: rgba(59, 130, 246, 0.03);
+  border: 1px dashed rgba(168, 240, 220, 0.35);
+  background: rgba(168, 240, 220, 0.03);
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .auth-dev-box:hover {
-  border-color: rgba(59, 130, 246, 0.5);
-  background: rgba(59, 130, 246, 0.05);
+  border-color: rgba(168, 240, 220, 0.5);
+  background: rgba(168, 240, 220, 0.05);
 }
 
 .dev-role-pills {
@@ -254,16 +254,16 @@
 }
 
 .dev-role-btn.active-role {
-  background: rgba(59, 130, 246, 0.14);
+  background: rgba(168, 240, 220, 0.14);
   color: var(--aksen);
   border-color: var(--aksen);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 0 2px rgba(168, 240, 220, 0.2);
 }
 
 /* Flash animation for input when preset role is filled */
 @keyframes inputFlashPulse {
   0% {
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+    box-shadow: 0 0 0 3px rgba(168, 240, 220, 0.5);
     border-color: var(--aksen);
   }
   100% {
@@ -398,9 +398,9 @@
 }
 
 .auth-role-tab.active {
-  background: var(--aksen, #3b82f6);
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
+  background: var(--aksen, #a8f0dc);
+  color: var(--kertas, #05120f);
+  box-shadow: 0 2px 8px rgba(168, 240, 220, 0.25);
 }
 
 .auth-role-tab:not(.active):hover {
