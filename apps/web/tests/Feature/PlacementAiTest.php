@@ -92,6 +92,48 @@ class PlacementAiTest extends IsolatedTestCase
         $this->assertSame(2, $this->suggested($b['userId']));
     }
 
+    public function test_a_single_unrated_answer_or_a_split_verdict_changes_nothing(): void
+    {
+        // First answer rated 2, second fails to parse: no move.
+        $primary = $this->provider('{"skor":2}');
+        $primary->setReply('{"skor":2}');
+        $s = $this->createStudentSession('pf1');
+        for ($i = 0; $i < 30; $i++) {
+            $st = $this->state($s['token'])->json();
+            if ($st['done']) {
+                break;
+            }
+            $q = $st['question'];
+            if ($q['id'] === 'j02') {
+                $primary->setReply('bukan json');
+            }
+            $this->answer($s['token'], $q['id'], match ($q['jenis']) {
+                'pilihan_ganda' => in_array($q['id'], ['n01', 'n02', 'n03', 'n04', 'n05', 'n06'], true) ? $this->key()[$q['id']] : $this->wrongFor($q['id']),
+                'skala' => '2', default => 'jawaban singkat uji',
+            })->assertOk();
+        }
+        $this->assertSame(2, $this->suggested($s['userId']), 'one unrated answer: the objective score stands');
+
+        // 2 and 1 (average 1.5) used to raise the level; now both must be clear.
+        $primary = $this->provider('{"skor":2}');
+        $t = $this->createStudentSession('pf2');
+        for ($i = 0; $i < 30; $i++) {
+            $st = $this->state($t['token'])->json();
+            if ($st['done']) {
+                break;
+            }
+            $q = $st['question'];
+            if ($q['id'] === 'j02') {
+                $primary->setReply('{"skor":1}');
+            }
+            $this->answer($t['token'], $q['id'], match ($q['jenis']) {
+                'pilihan_ganda' => in_array($q['id'], ['n01', 'n02', 'n03', 'n04', 'n05', 'n06'], true) ? $this->key()[$q['id']] : $this->wrongFor($q['id']),
+                'skala' => '2', default => 'jawaban singkat uji',
+            })->assertOk();
+        }
+        $this->assertSame(2, $this->suggested($t['userId']), '2 and 1 is not unanimous');
+    }
+
     public function test_the_answer_text_is_never_stored_only_its_rating(): void
     {
         $this->provider('{"skor":1}');
@@ -207,7 +249,7 @@ class PlacementAiTest extends IsolatedTestCase
         $id = $st['question']['id'];
         $this->answer($s['token'], $id, '')->assertStatus(422);
         $this->answer($s['token'], $id, str_repeat('a', 401))->assertStatus(422);
-        $this->answer($s['token'], 'q01', 'A')->assertStatus(422);
+        $this->answer($s['token'], 'n01', 'A')->assertStatus(422);
 
         $this->assertSame([], $primary->payloads);
     }

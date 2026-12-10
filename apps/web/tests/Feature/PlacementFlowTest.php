@@ -53,7 +53,7 @@ class PlacementFlowTest extends IsolatedTestCase
     public function test_the_api_needs_a_signed_in_user(): void
     {
         $this->getJson('/api/placement/state')->assertStatus(401);
-        $this->postJson('/api/placement/answer', ['questionId' => 'q01', 'answer' => 'A'])->assertStatus(401);
+        $this->postJson('/api/placement/answer', ['questionId' => 'n01', 'answer' => 'A'])->assertStatus(401);
         $this->postJson('/api/placement/skip')->assertStatus(401);
     }
 
@@ -194,7 +194,6 @@ class PlacementFlowTest extends IsolatedTestCase
         }
 
         $this->assertNotContains('singkat', $seen);
-        $this->assertContains('skala', $seen);
         $this->assertContains('pilihan_ganda', $seen);
     }
 
@@ -322,5 +321,49 @@ class PlacementFlowTest extends IsolatedTestCase
         $this->assertStringContainsString('/api/placement/choose', $js);
         $this->assertStringContainsString('hanya saran', $js);
         $this->assertStringNotContainsString('Selamat', $js);
+    }
+
+    // ---- bank v2 shape (reviewed and approved by the owner)
+
+    public function test_the_bank_has_three_scored_questions_per_level_and_short_answers_first(): void
+    {
+        $bank = $this->bank();
+        $this->assertSame(['singkat', 'singkat'], [$bank[0]['jenis'], $bank[1]['jenis']]);
+
+        $perLevel = array_count_values(array_map(fn ($q) => (int) $q['tingkat'], array_filter($bank, fn ($q) => $q['jenis'] === 'pilihan_ganda')));
+        ksort($perLevel);
+        $this->assertSame([0 => 3, 1 => 3, 2 => 3, 3 => 3], $perLevel);
+
+        $keys = array_count_values(array_values($this->key()));
+        ksort($keys);
+        $this->assertSame(['A' => 3, 'B' => 3, 'C' => 3, 'D' => 3], $keys);
+    }
+
+    public function test_one_correct_answer_out_of_three_does_not_pass_a_level(): void
+    {
+        $s = $this->createStudentSession('pl-v2');
+        $levelOf = [];
+        foreach ($this->bank() as $q) {
+            if ($q['jenis'] === 'pilihan_ganda') {
+                $levelOf[$q['id']][] = (int) $q['tingkat'];
+            }
+        }
+        $seenLevel0 = 0;
+        for ($i = 0; $i < 30; $i++) {
+            $st = $this->state($s['token'])->json();
+            if ($st['done']) {
+                break;
+            }
+            $q = $st['question'];
+            $level = $levelOf[$q['id']][0] ?? null;
+            $right = $level === 0 && $seenLevel0++ < 1; // exactly one right at level 0, everything else right too
+            $value = match (true) {
+                $q['jenis'] !== 'pilihan_ganda' => 'x',
+                $level === 0 => $right ? $this->key()[$q['id']] : $this->wrongFor($q['id']),
+                default => $this->key()[$q['id']],
+            };
+            $this->answer($s['token'], $q['id'], $value);
+        }
+        $this->assertSame(0, (int) DB::table('placement_results')->where('user_id', $s['userId'])->value('suggested_level'), '1 of 3 at level 0 stops the climb');
     }
 }

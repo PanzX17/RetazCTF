@@ -241,25 +241,27 @@ class PlacementService
     }
 
     /**
-     * +1 when every rated short answer was clear (average 1.5 or more), -1 when they were weak (average 0.5 or less),
-     * otherwise 0. No rated answer, for any reason, gives 0: the objective score stands alone.
+     * The AI moves the suggestion only when it rated every short question and agreed on all of them: +1 when all were
+     * clear (2), -1 when all were empty or wrong (0), otherwise 0. A missing rating, for any reason, gives 0, so the
+     * objective score stands alone.
      *
      * @param  array<string, string>  $answers
      */
     private function aiDelta(array $answers): int
     {
-        $ratings = [];
-        foreach ($answers as $v) {
-            if (preg_match('/^ai:([0-2])$/', (string) $v, $m)) {
-                $ratings[] = (int) $m[1];
-            }
-        }
-        if ($ratings === []) {
+        $short = array_filter($this->served(), static fn (array $q): bool => $q['jenis'] === 'singkat');
+        if ($short === []) {
             return 0;
         }
-        $avg = array_sum($ratings) / count($ratings);
+        $ratings = [];
+        foreach ($short as $q) {
+            if (! preg_match('/^ai:([0-2])$/', (string) ($answers[$q['id']] ?? ''), $m)) {
+                return 0;
+            }
+            $ratings[] = (int) $m[1];
+        }
 
-        return $avg >= 1.5 ? 1 : ($avg <= 0.5 ? -1 : 0);
+        return min($ratings) === 2 ? 1 : (max($ratings) === 0 ? -1 : 0);
     }
 
     /** @param  array<string, string>  $answers */
