@@ -114,7 +114,7 @@ class CsrfAndCookieTest extends IsolatedTestCase
 
     public function test_every_logout_form_carries_a_csrf_field(): void
     {
-        foreach (['partials/app-shell.blade.php', 'profil.blade.php'] as $view) {
+        foreach (['dashboard/v2/sidebar.blade.php', 'profil.blade.php'] as $view) {
             $src = (string) file_get_contents(resource_path('views/'.$view));
             preg_match_all('#<form[^>]*action="/api/[^"]*"[^>]*>.*?</form>#s', $src, $forms);
             $this->assertNotEmpty($forms[0], "{$view}: form ke /api tidak ditemukan");

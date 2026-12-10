@@ -29,9 +29,9 @@
     border: 1px solid rgba(234, 179, 8, 0.4);
   }
   .soc-badge-low {
-    background-color: rgba(59, 130, 246, 0.15);
-    color: #60a5fa;
-    border: 1px solid rgba(59, 130, 246, 0.4);
+    background-color: rgba(168, 240, 220, 0.15);
+    color: #8be3ca;
+    border: 1px solid rgba(168, 240, 220, 0.4);
   }
   .soc-badge-open {
     background-color: rgba(239, 68, 68, 0.12);
@@ -49,9 +49,9 @@
     border: 1px solid #22c55e;
   }
   .soc-badge-banned {
-    background-color: rgba(168, 85, 247, 0.15);
+    background-color: rgba(168, 240, 220, 0.15);
     color: #d8b4fe;
-    border: 1px solid #a855f7;
+    border: 1px solid #8be3ca;
   }
 </style>
 @endpush

@@ -1,16 +1,13 @@
-@extends('layouts.base')
+@extends('layouts.peserta')
 
 @section('title', 'Kuis Kelas - '.config('identitas.nama'))
+@section('aktif', 'dosen-kuis')
 
 @push('styles')
   <link rel="stylesheet" href="/css/modul.css" />
 @endpush
 
-@section('body')
-<div class="modul-halaman">
-  @include('partials.universal-navbar', ['activeNav' => 'dosen'])
-
-  <main id="main-content" class="modul-utama">
+@section('konten')
     <div class="modul-wadah">
       <header class="modul-kepala">
         <p class="modul-label"><a href="/dosen">Kembali ke Dasbor Dosen</a></p>
@@ -58,6 +55,4 @@
         @endforelse
       </section>
     </div>
-  </main>
-</div>
 @endsection

@@ -55,11 +55,11 @@ class CatalogPageTest extends IsolatedTestCase
         $this->assertDoesNotMatchRegularExpression('/#0[0-9a-f]{2}[5-9a-f][0-9a-f]{2}/i', $css);
     }
 
-    public function test_the_sidebar_offers_the_lecturer_portal_to_a_lecturer_only(): void
+    public function test_the_sidebar_offers_the_lecturer_menu_to_a_lecturer_only(): void
     {
         $s = $this->createStudentSession('kat4');
 
-        $this->assertStringNotContainsString('Portal Dosen', $this->visit($s['token'])->getContent());
-        $this->assertStringContainsString('Portal Dosen', $this->visit($s['lecturerToken'])->assertOk()->getContent());
+        $this->assertStringNotContainsString('Kelas dan evaluasi', $this->visit($s['token'])->getContent());
+        $this->assertStringContainsString('Kelas dan evaluasi', $this->visit($s['lecturerToken'])->assertOk()->getContent());
     }
 }

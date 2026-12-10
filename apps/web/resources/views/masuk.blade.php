@@ -34,7 +34,7 @@
     <main id="main-content" class="auth-main" style="position: relative; z-index: 1;">
       <!-- Title & Category Badge -->
       <div class="auth-anim-entry-1" style="text-align: center; margin-bottom: 28px;">
-        <div style="display: inline-flex; align-items: center; gap: 7px; padding: 5px 14px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 999px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08);">
+        <div style="display: inline-flex; align-items: center; gap: 7px; padding: 5px 14px; background: rgba(168, 240, 220, 0.08); border: 1px solid rgba(168, 240, 220, 0.25); border-radius: 999px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(168, 240, 220, 0.08);">
           <span style="width: 7px; height: 7px; border-radius: 50%; background: var(--aksen); display: inline-block; box-shadow: 0 0 6px var(--aksen);"></span>
           <span class="font-mono" style="font-size: 11.5px; color: var(--aksen); font-weight: 600; letter-spacing: 0.8px;">LABORATORIUM KEAMANAN SIBER</span>
         </div>

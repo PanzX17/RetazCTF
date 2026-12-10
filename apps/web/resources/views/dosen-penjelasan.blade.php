@@ -1,16 +1,13 @@
-@extends('layouts.base')
+@extends('layouts.peserta')
 
 @section('title', 'Penjelasan Mahasiswa - '.config('identitas.nama'))
+@section('aktif', 'dosen')
 
 @push('styles')
   <link rel="stylesheet" href="/css/modul.css" />
 @endpush
 
-@section('body')
-<div class="modul-halaman">
-  @include('partials.universal-navbar', ['activeNav' => 'dosen'])
-
-  <main id="main-content" class="modul-utama">
+@section('konten')
     <div class="modul-wadah" data-dosen-penjelasan data-class-id="{{ $classId }}">
       <header class="modul-kepala">
         <p class="modul-label"><a href="/dosen">Kembali ke Dasbor Dosen</a></p>
@@ -29,8 +26,6 @@
         <div data-daftar></div>
       </section>
     </div>
-  </main>
-</div>
 @endsection
 
 @push('scripts')

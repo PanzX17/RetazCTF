@@ -666,7 +666,7 @@
           <div
             id="patch-verifying-loader-box"
             class="notice-box"
-            style="display: none; margin-top: 16px; background: rgba(59, 130, 246, 0.08); border-left: 4px solid var(--aksen);"
+            style="display: none; margin-top: 16px; background: rgba(168, 240, 220, 0.08); border-left: 4px solid var(--aksen);"
           >
             @include('partials.lattice-loader', [
               'id' => 'patch-lattice-loader',
@@ -1118,7 +1118,7 @@
       var thinkingBubble = document.createElement("div");
       thinkingBubble.className = "message-row message-assistant";
       thinkingBubble.innerHTML =
-        '<div class="message-bubble font-sans" style="display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-color: rgba(59, 130, 246, 0.3); background: rgba(59, 130, 246, 0.05); border-radius: var(--radius-sm);">' +
+        '<div class="message-bubble font-sans" style="display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-color: rgba(168, 240, 220, 0.3); background: rgba(168, 240, 220, 0.05); border-radius: var(--radius-sm);">' +
           '<div class="thought-line" data-working data-open="true">' +
             '<button type="button" class="thought-line__head" data-toggle="true" aria-expanded="true">' +
               '<span class="thought-line__glyph" aria-hidden="true">' +

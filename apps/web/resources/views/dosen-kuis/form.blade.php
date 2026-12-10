@@ -1,6 +1,7 @@
-@extends('layouts.base')
+@extends('layouts.peserta')
 
 @section('title', ($quiz ? 'Ubah Kuis' : 'Kuis Baru').' - '.config('identitas.nama'))
+@section('aktif', 'dosen-kuis')
 
 @push('styles')
   <link rel="stylesheet" href="/css/modul.css" />
@@ -14,11 +15,7 @@
   $stored = $quiz['tasks'] ?? [];
 @endphp
 
-@section('body')
-<div class="modul-halaman">
-  @include('partials.universal-navbar', ['activeNav' => 'dosen'])
-
-  <main id="main-content" class="modul-utama">
+@section('konten')
     <div class="modul-wadah">
       <header class="modul-kepala">
         <p class="modul-label"><a href="/dosen/kuis">Kembali ke daftar kuis</a></p>
@@ -127,8 +124,6 @@
         </form>
       @endif
     </div>
-  </main>
-</div>
 @endsection
 
 @push('scripts')

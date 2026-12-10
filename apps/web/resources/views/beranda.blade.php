@@ -87,10 +87,10 @@
   @endif
 
   <!-- Widget Gabung Kelas Praktikum ala PIN Kahoot -->
-  <section class="panel" style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%); border: 1px solid var(--garis); padding: 20px 24px; border-radius: 8px;">
+  <section class="panel" style="background: linear-gradient(135deg, rgba(168, 240, 220, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%); border: 1px solid var(--garis); padding: 20px 24px; border-radius: 8px;">
     <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
       <div style="max-width: 580px;">
-        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 4px; margin-bottom: 8px;">
+        <div style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; background: rgba(168, 240, 220, 0.1); border: 1px solid rgba(168, 240, 220, 0.25); border-radius: 4px; margin-bottom: 8px;">
           <span style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--aksen); letter-spacing: 0.5px;">GABUNG RUANG KELAS PRAKTIKUM</span>
         </div>
         <h3 class="heading-md" style="margin: 0 0 6px; font-size: 18px;">

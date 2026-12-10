@@ -144,3 +144,4 @@ Statistik, testimoni, dan logo klien palsu; lorem ipsum dan nama contoh; emoji s
 - Komponen bersama ada di `public/css/komponen.css` dan hanya membaca token `identitas-v2.css` (tanpa nilai warna mentah): `k-halaman`, `k-btn` (`--utama`, `--kecil`), `k-lencana` (`--ok`, `--peringatan`, `--bahaya`), `k-kartu`, `k-kisi`, `k-tabel`, `k-langkah`, `k-isian`.
 - Tidak ada warna biru. `globals.css` dijaga oleh `StudentShellTest`; berkas CSS lain dibersihkan saat halamannya dimigrasikan (A2, A3). Aksi utama memakai `--primario` (`#14594d`).
 - Gaya satu kali pakai tidak ditulis lewat atribut `style=""`; pakai kelas komponen.
+- Halaman dosen dan akun (`partials/app-shell`) memakai sidebar yang sama dengan peserta; menunya mengikuti peran (dosen: Kelas dan evaluasi, Kuis kelas, Tantangan; admin: Dashboard Admin, Tantangan). Tombol keluar ada di dasar sidebar. Berkas admin memakai palet yang sama (`StaffStylesTest` menjaga tidak ada biru atau ungu di CSS dan tampilan).

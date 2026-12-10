@@ -14,11 +14,11 @@
   .soc-badge-critical { background-color: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
   .soc-badge-high { background-color: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.4); }
   .soc-badge-medium { background-color: rgba(234, 179, 8, 0.15); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.4); }
-  .soc-badge-low { background-color: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+  .soc-badge-low { background-color: rgba(168, 240, 220, 0.15); color: #8be3ca; border: 1px solid rgba(168, 240, 220, 0.4); }
   .soc-badge-open { background-color: rgba(239, 68, 68, 0.12); color: #fca5a5; border: 1px solid #ef4444; }
   .soc-badge-investigating { background-color: rgba(234, 179, 8, 0.12); color: #fde047; border: 1px solid #eab308; }
   .soc-badge-resolved { background-color: rgba(34, 197, 94, 0.12); color: #86efac; border: 1px solid #22c55e; }
-  .soc-badge-banned { background-color: rgba(168, 85, 247, 0.15); color: #d8b4fe; border: 1px solid #a855f7; }
+  .soc-badge-banned { background-color: rgba(168, 240, 220, 0.15); color: #d8b4fe; border: 1px solid #8be3ca; }
 </style>
 @endpush
 

@@ -29,7 +29,7 @@
         </div>
 
         @if (!empty($allowDevMock) && !empty($devTotpCode))
-          <div class="panel" style="margin-bottom: 24px; padding: 20px 24px; border-left: 4px solid var(--aksen); background: rgba(59, 130, 246, 0.08);">
+          <div class="panel" style="margin-bottom: 24px; padding: 20px 24px; border-left: 4px solid var(--aksen); background: rgba(168, 240, 220, 0.08);">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
               <div>
                 <span class="stamp-badge font-mono" style="font-size: 11px; margin-bottom: 6px; display: inline-block;">Simulasi Mode Lokal</span>
