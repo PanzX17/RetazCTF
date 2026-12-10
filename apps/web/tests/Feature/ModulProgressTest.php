@@ -195,7 +195,7 @@ class ModulProgressTest extends IsolatedTestCase
 
         // No row links straight to the old page any more, and exactly one row carries the primary action.
         $this->assertDoesNotMatchRegularExpression('#href="/tantangan/[a-z0-9-]+"#', $html);
-        $this->assertSame(1, preg_match_all('/class="btn-primary/', (string) preg_replace('/^.*?<main/s', '<main', $html)));
+        $this->assertSame(1, preg_match_all('/class="k-btn k-btn--utama/', (string) preg_replace('/^.*?<main/s', '<main', $html)));
     }
 
     public function test_the_catalog_only_shows_the_students_own_progress(): void

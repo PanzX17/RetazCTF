@@ -15,10 +15,10 @@
       var okLevel = level.value === "ALL" || row.getAttribute("data-skill-level") === level.value;
       var okStatus = status.value === "ALL" || row.getAttribute("data-status") === status.value;
       var visible = okLevel && okStatus;
-      row.style.display = visible ? "" : "none";
+      row.hidden = !visible;
       if (visible) shown++;
     });
-    if (empty) empty.style.display = shown === 0 ? "block" : "none";
+    if (empty) empty.hidden = shown !== 0;
   }
 
   level.addEventListener("change", apply);

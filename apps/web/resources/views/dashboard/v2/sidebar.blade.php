@@ -10,6 +10,12 @@
     ['href' => '/ruang-tanya', 'label' => 'Ruang Tanya', 'key' => 'ruang-tanya', 'icon' => 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'],
     ['href' => '/profil', 'label' => 'Profil dan Progres', 'key' => 'profil', 'icon' => 'M20 21a8 8 0 1 0-16 0M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
   ];
+  // Staff keep a way back to their own portal, which the old top bar used to offer.
+  if (($user['role'] ?? '') === 'dosen') {
+    $akun[] = ['href' => '/dosen', 'label' => 'Portal Dosen', 'key' => 'dosen', 'icon' => 'M22 10l-10-5-10 5 10 5zM6 12v5c3 3 9 3 12 0v-5'];
+  } elseif (($user['role'] ?? '') === 'admin') {
+    $akun[] = ['href' => \App\Support\AdminLoginPath::to(), 'label' => 'Dashboard Admin', 'key' => 'admin', 'icon' => 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'];
+  }
   $aktif = $aktif ?? 'dashboard';
   $inisial = mb_strtoupper(mb_substr(trim($user['fullName']), 0, 1));
 @endphp

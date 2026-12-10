@@ -1,14 +1,23 @@
-/* Katalog tantangan. Tombol utama global (#0284c7) hanya 4,10:1 dengan teks putih; di sini dipakai biru yang lebih gelap (5,9:1). */
-.data-table .btn-primary {
-  background-color: #0369a1;
-  border-color: #075985;
+/* Katalog tantangan: hanya kelas khusus tabel; komponen umum ada di komponen.css. */
+[data-identitas="v2"] .k-tabel th[scope="row"] {
+  min-width: 260px;
+  font-weight: 400;
+  color: var(--text);
 }
-.data-table .btn-primary:hover:not(:disabled) {
-  background-color: #075985;
+[data-identitas="v2"] .k-sel__judul {
+  display: block;
+  font-weight: 600;
+  color: var(--on-dark);
 }
-
-/* Badge "Tuntas" dan "Total Skor": teks hijau hanya 2,4:1 di atas putih. Teks memakai warna tinta, hijau dipindah ke garis tepi. */
-.stamp-badge-success {
-  color: var(--tinta);
-  border-color: var(--lumut);
+[data-identitas="v2"] .k-sel__ket {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-dim);
+}
+[data-identitas="v2"] .k-sel__id {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-dim);
 }
