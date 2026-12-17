@@ -169,6 +169,41 @@ class UserProfileAndUnifiedFlowTest extends IsolatedTestCase
     }
 
     /**
+     * Peran pengguna di luar daftar putih ditolak dan nilai tersimpan tidak berubah.
+     */
+    public function test_profile_update_rejects_unknown_profession(): void
+    {
+        $student = $this->authenticateStudent();
+
+        $response = $this->withCredentials()
+            ->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $student['token'])
+            ->postJson('/api/profile/update', [
+                'fullName' => 'Ahmad Praktikan',
+                'profession' => 'Administrator',
+            ]);
+
+        $response->assertStatus(400);
+        $response->assertJson(['ok' => false, 'code' => 'INVALID_PROFESSION']);
+        $this->assertSame('Mahasiswa', DB::table('users')->where('id', $student['id'])->value('profession'));
+    }
+
+    /**
+     * Nilai tersimpan di luar daftar tidak dipilih diam-diam sebagai "Mahasiswa" di dropdown.
+     */
+    public function test_profile_dropdown_shows_unset_for_unknown_stored_profession(): void
+    {
+        $student = $this->authenticateStudent();
+        DB::table('users')->where('id', $student['id'])->update(['profession' => 'Admin lama']);
+
+        $html = $this->withCredentials()
+            ->withUnencryptedCookie(AuthService::SESSION_COOKIE_NAME, $student['token'])
+            ->get('/profil')->assertStatus(200)->getContent();
+
+        $this->assertMatchesRegularExpression('/<option value="" selected>Belum diatur<\/option>/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<option value="Mahasiswa"\s+selected/', $html);
+    }
+
+    /**
      * 7. Rute lama /progres dan /leaderboard mengalihkan ke tab yang sesuai di /profil.
      */
     public function test_legacy_routes_redirect_to_profile_tabs(): void

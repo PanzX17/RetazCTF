@@ -14,6 +14,21 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * The only values accepted for the self-declared profession (registration and profile edit).
+     * It is display and research metadata, never an access level; that is `role`.
+     *
+     * @var list<string>
+     */
+    public const PROFESSIONS = [
+        'Mahasiswa',
+        'Siswa SMA/SMK',
+        'Guru/Dosen',
+        'Praktisi Keamanan Siber',
+        'Penggiat Umum',
+        'Umum',
+    ];
+
+    /**
      * Indicates if the model's ID is auto-incrementing.
      *
      * @var bool

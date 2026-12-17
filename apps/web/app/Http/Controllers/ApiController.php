@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\AdminAuditService;
 use App\Services\AdminTrustedDevice;
 use App\Services\Ai\AiGatewayService;
@@ -343,6 +344,13 @@ class ApiController extends Controller
         if ($fullName === '' || mb_strlen($fullName) < 2 || mb_strlen($fullName) > 100) {
             return $this->jsonError(
                 new AppErrorException(400, 'INVALID_NAME', 'Nama lengkap wajib diisi antara 2 sampai 100 karakter.'),
+                $correlationId
+            );
+        }
+
+        if ($profession !== '' && ! in_array($profession, User::PROFESSIONS, true)) {
+            return $this->jsonError(
+                new AppErrorException(400, 'INVALID_PROFESSION', 'Peran pengguna tidak dikenali.'),
                 $correlationId
             );
         }

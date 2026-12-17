@@ -78,10 +78,14 @@
           <div class="k-kisi pf-dua-kecil">
             <div class="pf-medan">
               <label for="prof-profession" class="pf-label">Peran pengguna</label>
+              @php $currentProfession = (string) ($userRow->profession ?? ''); @endphp
               <select id="prof-profession" name="profession" class="k-isian">
-                <option value="Mahasiswa" {{ ($userRow->profession ?? '') === 'Mahasiswa' ? 'selected' : '' }}>Mahasiswa perguruan tinggi</option>
-                <option value="Siswa" {{ ($userRow->profession ?? '') === 'Siswa' ? 'selected' : '' }}>Siswa sekolah menengah atau kejuruan</option>
-                <option value="Umum" {{ ($userRow->profession ?? '') === 'Umum' ? 'selected' : '' }}>Praktisi atau umum</option>
+                @unless (in_array($currentProfession, \App\Models\User::PROFESSIONS, true))
+                  <option value="" selected>Belum diatur</option>
+                @endunless
+                @foreach (\App\Models\User::PROFESSIONS as $option)
+                  <option value="{{ $option }}" {{ $currentProfession === $option ? 'selected' : '' }}>{{ $option }}</option>
+                @endforeach
               </select>
             </div>
             <div class="pf-medan">

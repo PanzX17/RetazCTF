@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Mail\EmailVerificationMail;
+use App\Models\User;
 use App\Support\AdminOwner;
 use App\Support\SafeMail;
 use Carbon\CarbonImmutable;
@@ -833,15 +834,7 @@ class AuthService
             ];
         }
 
-        $allowedProfessions = [
-            'Mahasiswa',
-            'Siswa SMA/SMK',
-            'Guru/Dosen',
-            'Praktisi Keamanan Siber',
-            'Penggiat Umum',
-            'Umum',
-        ];
-        if (! in_array($profession, $allowedProfessions, true)) {
+        if (! in_array($profession, User::PROFESSIONS, true)) {
             $profession = 'Umum';
         }
 
