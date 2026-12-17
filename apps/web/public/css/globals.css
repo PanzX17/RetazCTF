@@ -24,6 +24,42 @@
   --kunyit: #f59e0b;
   --bg: radial-gradient(circle at 50% 0%, #0f4a42 0%, #0a2e29 32%, #05120f 65%, #030908 100%);
 
+  /* Kanal RGB untuk Tailwind admin (rgb(var(--x-rgb) / <alpha-value>)). Nilainya salinan token di atas
+     dan tidak menggantikannya; ubah keduanya bersama. Dipetakan di apps/web/tailwind.config.js. */
+  --kertas-rgb: 5 18 15;
+  --kertas-2-rgb: 11 47 42;
+  --kertas-3-rgb: 15 58 52;
+  --garis-rgb: 31 74 66;
+  --tinta-rgb: 234 246 241;
+  --tinta-2-rgb: 169 189 181;
+  --tinta-redup-rgb: 120 138 131;
+  /* Peran status: inti, tint latar, garis, tengah (isian), terang (teks). */
+  --ok-rgb: 168 240 220;
+  --ok-tint-rgb: 26 47 42;
+  --ok-garis-rgb: 67 102 93;
+  --ok-tengah-rgb: 127 184 169;
+  --ok-terang-rgb: 185 243 227;
+  --peringatan-rgb: 245 192 107;
+  --peringatan-tint-rgb: 36 41 27;
+  --peringatan-garis-rgb: 96 84 50;
+  --peringatan-tengah-rgb: 185 148 84;
+  --peringatan-terang-rgb: 247 205 137;
+  --darurat-rgb: 255 122 122;
+  --darurat-tint-rgb: 38 32 29;
+  --darurat-garis-rgb: 100 58 56;
+  --darurat-tengah-rgb: 192 96 95;
+  --darurat-terang-rgb: 255 149 149;
+  --info-rgb: 114 211 230;
+  --info-tint-rgb: 19 43 43;
+  --info-garis-rgb: 46 91 97;
+  --info-tengah-rgb: 87 163 176;
+  --info-terang-rgb: 142 220 235;
+  --netral-rgb: 169 189 181;
+  --netral-tint-rgb: 26 40 37;
+  --netral-garis-rgb: 67 83 78;
+  --netral-tengah-rgb: 128 146 140;
+  --netral-terang-rgb: 186 202 196;
+
   --font-serif: "Inter", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;

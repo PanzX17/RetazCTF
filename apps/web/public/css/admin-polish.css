@@ -18,6 +18,8 @@
   --darurat-bg: rgba(255, 122, 122, 0.13);
   --netral: #a9bdb5;
   --netral-bg: rgba(169, 189, 181, 0.1);
+  --info: #72d3e6;
+  --info-bg: rgba(114, 211, 230, 0.12);
 
   font-family: var(--admin-sans);
 }
