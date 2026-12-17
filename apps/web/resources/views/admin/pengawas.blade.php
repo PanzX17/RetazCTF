@@ -41,7 +41,7 @@
   <section class="panel" style="padding: 18px 20px;" aria-labelledby="judul-usulan">
     <h2 id="judul-usulan" style="font-size: 16px; margin: 0 0 12px;">Usulan untuk ditinjau</h2>
     @forelse ($overview['proposals'] as $p)
-      <article style="border-top: 1px solid var(--garis, #ddd); padding: 12px 0;" data-usulan="{{ $p['id'] }}">
+      <article style="border-top: 1px solid var(--garis); padding: 12px 0;" data-usulan="{{ $p['id'] }}">
         <h3 style="font-size: 14.5px; margin: 0 0 4px;">{{ $kindLabel[$p['kind']] ?? $p['kind'] }} <span class="text-xs text-muted">({{ $statusLabel[$p['status']] ?? $p['status'] }})</span></h3>
         <p class="text-body" style="margin: 0 0 6px; font-size: 13.5px;">
           Pseudonim <span class="font-mono">{{ $p['pseudonym'] }}</span>.

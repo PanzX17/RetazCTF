@@ -5,15 +5,15 @@
 @push('styles')
 <style nonce="{{ \App\Support\Csp::nonce() }}">
   .generator-box {
-    background: linear-gradient(145deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%);
-    border: 1px solid rgba(244, 63, 94, 0.35);
+    background: linear-gradient(145deg, rgb(var(--kertas-3-rgb) / 0.7) 0%, rgb(var(--kertas-2-rgb) / 0.9) 100%);
+    border: 1px solid rgb(var(--ok-rgb) / 0.35);
     border-radius: 10px;
     padding: 24px;
     box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.5);
   }
   .form-panel {
-    background-color: #0b0f19;
-    border: 1px solid #1e293b;
+    background-color: var(--kertas-2);
+    border: 1px solid var(--garis);
     border-radius: 8px;
     padding: 24px;
   }

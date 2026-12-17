@@ -5,22 +5,22 @@
 @push('styles')
 <style nonce="{{ \App\Support\Csp::nonce() }}">
   .soc-cockpit {
-    background-color: #0b0f19; /* Ultra dark cockpit */
-    color: #f1f5f9;
+    background-color: var(--kertas-2); /* Ultra dark cockpit */
+    color: var(--tinta);
     border-radius: 8px;
     padding: 24px;
-    border: 1px solid #1e293b;
+    border: 1px solid var(--garis);
   }
   .soc-card {
-    background-color: rgba(15, 23, 42, 0.85); /* slate-900 */
-    border: 1px solid #1e293b;
+    background-color: rgb(var(--kertas-3-rgb) / 0.85); /* slate-900 */
+    border: 1px solid var(--garis);
     border-radius: 8px;
   }
   .soc-card:hover {
-    border-color: #334155;
+    border-color: var(--primario-hover);
   }
   .soc-terminal-box {
-    background-color: #030712; /* gray-950 / black */
+    background-color: var(--kertas); /* gray-950 / black */
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   }
   .soc-terminal-scroll::-webkit-scrollbar {
@@ -28,14 +28,14 @@
     height: 6px;
   }
   .soc-terminal-scroll::-webkit-scrollbar-track {
-    background: #030712;
+    background: var(--kertas);
   }
   .soc-terminal-scroll::-webkit-scrollbar-thumb {
-    background: #1e293b;
+    background: var(--garis);
     border-radius: 3px;
   }
   .soc-terminal-scroll::-webkit-scrollbar-thumb:hover {
-    background: #334155;
+    background: var(--primario-hover);
   }
 </style>
 @endpush

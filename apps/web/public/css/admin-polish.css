@@ -73,22 +73,22 @@
 .admin-app-wrapper :is(.mode-badge-harian, .soc-badge-resolved, .soc-badge-low) {
   color: var(--ok);
   background: var(--ok-bg);
-  border: 1px solid rgba(168, 240, 220, 0.45);
+  border: 1px solid rgb(var(--ok-rgb) / 0.45);
 }
 .admin-app-wrapper :is(.mode-badge-darurat, .soc-badge-critical, .soc-badge-open) {
   color: var(--darurat);
   background: var(--darurat-bg);
-  border: 1px solid rgba(255, 122, 122, 0.5);
+  border: 1px solid rgb(var(--darurat-rgb) / 0.5);
 }
 .admin-app-wrapper :is(.soc-badge-high, .soc-badge-medium, .soc-badge-investigating) {
   color: var(--peringatan);
   background: var(--peringatan-bg);
-  border: 1px solid rgba(245, 192, 107, 0.45);
+  border: 1px solid rgb(var(--peringatan-rgb) / 0.45);
 }
 .admin-app-wrapper :is(.soc-badge-banned, .stamp-badge) {
   color: var(--netral);
   background: var(--netral-bg);
-  border: 1px solid rgba(169, 189, 181, 0.35);
+  border: 1px solid rgb(var(--netral-rgb) / 0.35);
 }
 
 /* ---------- Tombol: naik 2 px saat hover ---------- */
@@ -106,7 +106,7 @@
 .admin-btn-danger:hover {
   background: var(--darurat);
   border-color: var(--darurat);
-  color: #05120f;
+  color: var(--kertas);
 }
 
 /* ---------- Sidebar: ciut 268 <-> 72 px ---------- */
@@ -128,16 +128,16 @@
     color 0.2s var(--admin-ease);
 }
 .admin-sidebar-link:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgb(var(--tinta-rgb) / 0.1);
   color: var(--tinta);
 }
 .admin-sidebar-link.active {
-  background: #ffffff;
-  color: #05120f;
+  background: var(--tinta);
+  color: var(--kertas);
   font-weight: 600;
 }
 .admin-sidebar-link.active svg {
-  color: #05120f;
+  color: var(--kertas);
 }
 .admin-sidebar-link span,
 .admin-nav-section-title,

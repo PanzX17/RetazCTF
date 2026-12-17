@@ -161,7 +161,7 @@
           aria-label="Lihat Profil Reflektif"
           style="padding: 6px; margin-bottom: 6px;"
         >
-          <div class="reflective-avatar-trigger-badge" style="width: 34px; height: 34px; font-size: 14px; background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);">
+          <div class="reflective-avatar-trigger-badge" style="width: 34px; height: 34px; font-size: 14px; background: linear-gradient(135deg, var(--primario) 0%, var(--primario-hover) 100%);">
             A
           </div>
           <div class="admin-side-teks" style="min-width: 0; flex: 1;">
@@ -319,7 +319,7 @@
         'idLabel' => 'KODE IDENTITAS ADMIN',
         'idValue' => 'KCL-SOC-SEC01',
         'status' => 'MFA Aktif',
-        'statusColor' => '#22c55e',
+        'statusColor' => 'var(--aksen)',
         'width' => 320,
         'height' => 480,
         'tint' => '#ffffff',

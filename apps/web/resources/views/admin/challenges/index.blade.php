@@ -5,11 +5,11 @@
 @push('styles')
 <style nonce="{{ \App\Support\Csp::nonce() }}">
   .challenge-panel {
-    background-color: #0b0f19;
-    color: #f1f5f9;
+    background-color: var(--kertas-2);
+    color: var(--tinta);
     border-radius: 8px;
     padding: 24px;
-    border: 1px solid #1e293b;
+    border: 1px solid var(--garis);
   }
 </style>
 @endpush

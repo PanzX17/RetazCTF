@@ -5,20 +5,20 @@
 @push('styles')
 <style nonce="{{ \App\Support\Csp::nonce() }}">
   .soc-root {
-    background-color: #0f172a;
-    color: #f1f5f9;
+    background-color: var(--kertas-2);
+    color: var(--tinta);
     border-radius: 8px;
     padding: 24px;
-    border: 1px solid #1e293b;
+    border: 1px solid var(--garis);
   }
-  .soc-badge-critical { background-color: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
-  .soc-badge-high { background-color: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.4); }
-  .soc-badge-medium { background-color: rgba(234, 179, 8, 0.15); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.4); }
-  .soc-badge-low { background-color: rgba(168, 240, 220, 0.15); color: #8be3ca; border: 1px solid rgba(168, 240, 220, 0.4); }
-  .soc-badge-open { background-color: rgba(239, 68, 68, 0.12); color: #fca5a5; border: 1px solid #ef4444; }
-  .soc-badge-investigating { background-color: rgba(234, 179, 8, 0.12); color: #fde047; border: 1px solid #eab308; }
-  .soc-badge-resolved { background-color: rgba(34, 197, 94, 0.12); color: #86efac; border: 1px solid #22c55e; }
-  .soc-badge-banned { background-color: rgba(168, 240, 220, 0.15); color: #d8b4fe; border: 1px solid #8be3ca; }
+  .soc-badge-critical { background-color: rgb(var(--darurat-rgb) / 0.15); color: rgb(var(--darurat-rgb)); border: 1px solid rgb(var(--darurat-rgb) / 0.4); }
+  .soc-badge-high { background-color: rgb(var(--peringatan-rgb) / 0.15); color: rgb(var(--peringatan-rgb)); border: 1px solid rgb(var(--peringatan-rgb) / 0.4); }
+  .soc-badge-medium { background-color: rgb(var(--peringatan-rgb) / 0.15); color: rgb(var(--peringatan-rgb)); border: 1px solid rgb(var(--peringatan-rgb) / 0.4); }
+  .soc-badge-low { background-color: rgb(var(--ok-rgb) / 0.15); color: rgb(var(--ok-rgb)); border: 1px solid rgb(var(--ok-rgb) / 0.4); }
+  .soc-badge-open { background-color: rgb(var(--darurat-rgb) / 0.12); color: rgb(var(--darurat-terang-rgb)); border: 1px solid rgb(var(--darurat-rgb)); }
+  .soc-badge-investigating { background-color: rgb(var(--peringatan-rgb) / 0.12); color: rgb(var(--peringatan-terang-rgb)); border: 1px solid rgb(var(--peringatan-rgb)); }
+  .soc-badge-resolved { background-color: rgb(var(--ok-rgb) / 0.12); color: rgb(var(--ok-terang-rgb)); border: 1px solid rgb(var(--ok-rgb)); }
+  .soc-badge-banned { background-color: rgb(var(--netral-rgb) / 0.15); color: rgb(var(--netral-terang-rgb)); border: 1px solid rgb(var(--netral-rgb)); }
 </style>
 @endpush
 

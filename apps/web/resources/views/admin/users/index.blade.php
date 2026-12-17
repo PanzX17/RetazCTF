@@ -5,19 +5,19 @@
 @push('styles')
 <style nonce="{{ \App\Support\Csp::nonce() }}">
   .user-panel {
-    background-color: #0b0f19;
-    color: #f1f5f9;
+    background-color: var(--kertas-2);
+    color: var(--tinta);
     border-radius: 8px;
     padding: 24px;
-    border: 1px solid #1e293b;
+    border: 1px solid var(--garis);
   }
   .user-card {
-    background-color: rgba(15, 23, 42, 0.85);
-    border: 1px solid #1e293b;
+    background-color: rgb(var(--kertas-3-rgb) / 0.85);
+    border: 1px solid var(--garis);
     border-radius: 8px;
   }
   .user-card:hover {
-    border-color: #334155;
+    border-color: var(--primario-hover);
   }
 </style>
 @endpush
