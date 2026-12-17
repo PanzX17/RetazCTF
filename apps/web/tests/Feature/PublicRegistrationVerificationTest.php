@@ -182,6 +182,39 @@ class PublicRegistrationVerificationTest extends IsolatedTestCase
         Mail::assertSent(EmailVerificationMail::class, 1);
     }
 
+    public function test_registration_answers_503_and_creates_no_account_when_the_mail_cannot_be_sent(): void
+    {
+        Mail::shouldReceive('to')->andThrow(new \RuntimeException('Connection refused 127.0.0.1:2525'));
+        $email = $this->email('gagalkirim');
+        $tokens = DB::table('email_verification_tokens')->count();
+
+        $res = $this->register($email, '203.0.113.150');
+
+        $res->assertStatus(503);
+        $res->assertJsonPath('ok', false);
+        $res->assertJsonPath('code', 'EMAIL_UNAVAILABLE');
+        $this->assertStringContainsString('Email verifikasi belum dapat dikirim', (string) $res->json('message'));
+        $this->assertStringNotContainsString('2525', (string) $res->getContent());
+        $res->assertCookieMissing(AuthService::SESSION_COOKIE_NAME);
+        $this->assertSame(0, DB::table('users')->where('email', $email)->count());
+        $this->assertSame($tokens, DB::table('email_verification_tokens')->count());
+    }
+
+    public function test_resend_keeps_the_same_answer_when_the_mail_cannot_be_sent(): void
+    {
+        Mail::fake();
+        $pending = $this->email('pending');
+        $this->register($pending, '203.0.113.151');
+
+        Mail::shouldReceive('to')->andThrow(new \RuntimeException('Connection refused'));
+        $shape = fn (TestResponse $r) => [$r->getStatusCode(), collect($r->json())->except('correlationId')->all()];
+        $known = $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.152'])->postJson('/api/auth/resend-verification', ['email' => $pending]);
+        $unknown = $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.153'])->postJson('/api/auth/resend-verification', ['email' => $this->email('nouser')]);
+
+        $this->assertSame(202, $known->getStatusCode());
+        $this->assertSame($shape($known), $shape($unknown));
+    }
+
     public function test_verification_endpoints_are_rate_limited(): void
     {
         Mail::fake();

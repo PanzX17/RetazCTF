@@ -11,6 +11,7 @@ use App\Support\SafeMail;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Cookie;
 
@@ -1095,10 +1096,23 @@ class AuthService
             'created_at' => $now->format('Y-m-d H:i:s.v'),
         ]);
 
-        SafeMail::sendToken(
-            $email,
-            new EmailVerificationMail(url('/verifikasi-email?token='.$rawToken), self::EMAIL_VERIFICATION_VALID_MINUTES)
-        );
+        try {
+            SafeMail::sendToken(
+                $email,
+                new EmailVerificationMail(url('/verifikasi-email?token='.$rawToken), self::EMAIL_VERIFICATION_VALID_MINUTES)
+            );
+        } catch (\Throwable $e) {
+            // Only the class is logged: the message can carry the mail host, and nothing here may carry the token.
+            Log::warning('Email verification could not be sent', ['exception' => $e::class]);
+
+            // Inside the registration transaction this rolls the new account back, so nobody is left
+            // with an account they cannot verify.
+            throw new AppErrorException(
+                503,
+                'EMAIL_UNAVAILABLE',
+                'Email verifikasi belum dapat dikirim saat ini, sehingga akun belum dibuat. Coba lagi beberapa saat lagi, atau hubungi dosen atau admin bila masalah berlanjut.'
+            );
+        }
     }
 
     /** Consumes a verification token exactly once and marks the address verified. */
@@ -1134,7 +1148,14 @@ class AuthService
             return;
         }
 
-        $this->issueEmailVerification((string) $user->id, $email);
+        try {
+            $this->issueEmailVerification((string) $user->id, $email);
+        } catch (AppErrorException $e) {
+            // The answer must stay the same for every address, so a mail outage is not reported here.
+            if ($e->errorCode !== 'EMAIL_UNAVAILABLE') {
+                throw $e;
+            }
+        }
     }
 
     /**
