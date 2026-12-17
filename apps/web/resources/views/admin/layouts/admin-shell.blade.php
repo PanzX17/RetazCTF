@@ -183,7 +183,7 @@
 
           <form action="{{ \App\Support\AdminLoginPath::base() }}/logout" method="POST" style="margin: 0;">
             @csrf
-            <button type="submit" class="admin-btn admin-btn-danger" style="padding: 4px 10px; font-size: 12px;">
+            <button type="submit" class="admin-btn" style="padding: 4px 10px; font-size: 12px;">
               Keluar
             </button>
           </form>
