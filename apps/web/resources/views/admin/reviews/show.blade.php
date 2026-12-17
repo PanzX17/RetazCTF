@@ -49,7 +49,7 @@
         <textarea id="catatan" name="catatan" rows="2" maxlength="500" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2">{{ old('catatan') }}</textarea>
       </div>
       <div class="flex gap-3">
-        <button type="submit" name="keputusan" value="setujui" class="px-4 py-2 text-xs font-bold text-white bg-emerald-600 rounded">Setujui dan terbitkan</button>
+        <button type="submit" name="keputusan" value="setujui" class="px-4 py-2 text-xs font-bold text-slate-950 bg-emerald-400 rounded">Setujui dan terbitkan</button>
         <button type="submit" name="keputusan" value="tolak" class="px-4 py-2 text-xs font-semibold text-slate-200 bg-slate-800 border border-slate-700 rounded">Tolak</button>
       </div>
     </form>

@@ -109,7 +109,7 @@
 
       {{-- Kartu Serangan (5 Komponen) --}}
       <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-4 space-y-3">
-        <div class="text-xs font-bold text-rose-300 uppercase tracking-wider font-mono">
+        <div class="text-xs font-bold text-emerald-300 uppercase tracking-wider font-mono">
           Kartu Serangan (Attack Card - 5 Komponen)
         </div>
 
@@ -233,7 +233,7 @@
           Batal
         </a>
 
-        <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs font-bold transition-all shadow-md">
+        <button type="submit" class="px-5 py-2.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded text-xs font-bold transition-all shadow-md">
           {{ $edit ? 'Simpan Perubahan' : 'Simpan Tantangan ke Katalog' }}
         </button>
       </div>

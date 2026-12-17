@@ -345,7 +345,7 @@
         <button type="button" data-click="closeDecisionModal" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs font-medium transition-colors">
           Batal
         </button>
-        <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded text-xs font-bold transition-colors">
+        <button type="submit" class="px-4 py-2 bg-red-400 hover:bg-red-300 text-slate-950 rounded text-xs font-bold transition-colors">
           Simpan Keputusan & Catat ke Audit
         </button>
       </div>

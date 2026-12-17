@@ -27,12 +27,12 @@
   <div class="flex items-center justify-between border-b border-slate-800 pb-4">
     <div>
       <div class="flex items-center gap-2 text-xs font-mono text-slate-400 mb-1">
-        <a href="{{ route('admin.challenges.index') }}" class="hover:text-rose-400">&larr; Kembali ke Katalog</a>
+        <a href="{{ route('admin.challenges.index') }}" class="hover:text-emerald-400">&larr; Kembali ke Katalog</a>
         <span>/</span>
         <span class="text-slate-200">Generator &amp; Form Pembuatan</span>
       </div>
       <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2.5">
-        <svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
         </svg>
         Penyusun Tantangan Praktikum (AI Generator)
@@ -47,7 +47,7 @@
   <div class="generator-box space-y-5">
     <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-7 h-7 rounded-md bg-rose-950/80 border border-rose-800 flex items-center justify-center text-rose-400">
+        <div class="w-7 h-7 rounded-md bg-emerald-950/80 border border-emerald-800 flex items-center justify-center text-emerald-400">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
@@ -58,7 +58,7 @@
         </div>
       </div>
 
-      <span class="px-2.5 py-1 rounded text-[11px] font-mono font-semibold bg-rose-950/60 text-rose-300 border border-rose-800">
+      <span class="px-2.5 py-1 rounded text-[11px] font-mono font-semibold bg-emerald-950/60 text-emerald-300 border border-emerald-800">
         Peran: AI Penyusun
       </span>
     </div>
@@ -71,7 +71,7 @@
             1. Kategori Kerentanan (OWASP Top 10) <span class="text-rose-400">*</span>
           </label>
           <select id="aiOwaspCategory" name="owaspCategory" required
-                  class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-rose-500 focus:outline-none">
+                  class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-emerald-400 focus:outline-none">
             <option value="A01:2021-Broken Access Control">A01:2021 - Broken Access Control</option>
             <option value="A02:2021-Cryptographic Failures">A02:2021 - Cryptographic Failures</option>
             <option value="A03:2021-Injection" selected>A03:2021 - Injection (SQLi, Command Injection, LDAP)</option>
@@ -91,7 +91,7 @@
             2. Tingkat Kesulitan <span class="text-rose-400">*</span>
           </label>
           <select id="aiSkillLevel" name="skillLevel" required
-                  class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-rose-500 focus:outline-none">
+                  class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-emerald-400 focus:outline-none">
             <option value="Pemula">Tingkat 0: Pemula (Observasi HTTP &amp; Header)</option>
             <option value="Dasar" selected>Tingkat 1: Dasar (Celah Masukan Langsung / Teks Biasa)</option>
             <option value="Menengah">Tingkat 2: Menengah (Blind Injeksi / IDOR Kompleks)</option>
@@ -110,7 +110,7 @@
           <input type="text" id="aiSystemTarget" name="systemTarget" required
                  value="Linux Alpine + Node.js Express &amp; SQLite"
                  placeholder="contoh: Ubuntu PHP LAMP, FastAPI Python, Go Gin"
-                 class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-rose-500 focus:outline-none" />
+                 class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-emerald-400 focus:outline-none" />
         </div>
 
         {{-- Teknik & Bentuk Rintangan --}}
@@ -121,7 +121,7 @@
           <input type="text" id="aiTechnique" name="technique" required
                  value="SQL Injection UNION-based pada formulir login"
                  placeholder="contoh: IDOR parameter tampering, JWT None Alg, LFI"
-                 class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-rose-500 focus:outline-none" />
+                 class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-emerald-400 focus:outline-none" />
         </div>
 
         {{-- Apa yang Didapat (Target Perolehan) --}}
@@ -132,7 +132,7 @@
           <input type="text" id="aiWhatToGet" name="whatToGet" required
                  value="Flag dinamis format KANCIL{...} di dashboard admin"
                  placeholder="contoh: Token JWT rahasia, kredensial db, data sensitif"
-                 class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-rose-500 focus:outline-none" />
+                 class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-emerald-400 focus:outline-none" />
         </div>
       </div>
 
@@ -145,7 +145,7 @@
           <input type="text" id="aiStoryContext" name="storyContext"
                  value="Portal internal perpustakaan kampus yang mengalami kebocoran data anggota"
                  placeholder="Cerita singkat atau konteks skenario dunia nyata"
-                 class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-rose-500 focus:outline-none" />
+                 class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-emerald-400 focus:outline-none" />
         </div>
 
         {{-- Jumlah Tugas --}}
@@ -154,7 +154,7 @@
             7. Jumlah Tugas Berjenjang
           </label>
           <select id="aiTaskCount" name="taskCount"
-                  class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-rose-500 focus:outline-none">
+                  class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded px-3 py-2.5 focus:border-emerald-400 focus:outline-none">
             <option value="1">1 Tugas (Langsung Eksploitasi)</option>
             <option value="2" selected>2 Tugas (Observasi Celah + Eksploitasi Flag)</option>
             <option value="3">3 Tugas (Observasi + Eksploitasi + Ekstraksi Lanjut)</option>
@@ -185,7 +185,7 @@
         </span>
 
         <button type="submit" id="btnRunAi"
-                class="px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded text-xs font-bold transition-all flex items-center gap-2 shadow-lg shadow-rose-950/40">
+                class="px-5 py-2.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded text-xs font-bold transition-all flex items-center gap-2">
           <svg id="aiIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
@@ -310,7 +310,7 @@
     btnText.textContent = 'Menyusun draf skenario...';
 
     statusBox.className = 'p-3 rounded text-xs bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-2';
-    statusBox.innerHTML = '<span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-rose-500 border-t-transparent rounded-full"></span> AI Penyusun sedang merancang Kartu Serangan dan petunjuk bertingkat...';
+    statusBox.innerHTML = '<span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-emerald-400 border-t-transparent rounded-full"></span> AI Penyusun sedang merancang Kartu Serangan dan petunjuk bertingkat...';
     statusBox.classList.remove('hidden');
 
     var payload = {

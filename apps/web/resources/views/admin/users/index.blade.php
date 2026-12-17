@@ -60,7 +60,7 @@
       </button>
 
       <button type="button" data-click="openAddUserModal" 
-              class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs font-semibold transition-colors flex items-center gap-2 shadow-sm">
+              class="px-3.5 py-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded text-xs font-semibold transition-colors flex items-center gap-2 shadow-sm">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
@@ -323,7 +323,7 @@
         <button type="button" data-click="closePurgeDummyModal" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs font-semibold">
           Batal
         </button>
-        <button type="submit" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded text-xs font-semibold flex items-center gap-2">
+        <button type="submit" class="px-4 py-2 bg-rose-400 hover:bg-rose-300 text-slate-950 rounded text-xs font-semibold flex items-center gap-2">
           <span>Ya, Bersihkan Sekarang</span>
         </button>
       </div>
@@ -400,7 +400,7 @@
         <button type="button" data-click="closeAddUserModal" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition-colors">
           Batal
         </button>
-        <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs font-bold transition-colors">
+        <button type="submit" class="px-4 py-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded text-xs font-bold transition-colors">
           Simpan Akun
         </button>
       </div>
@@ -449,7 +449,7 @@ Dr. Siti Aminah,siti@dosen.kampus.ac.id,dosen,DosenKancil@2026</pre>
         <button type="button" data-click="closeImportModal" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition-colors">
           Batal
         </button>
-        <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded text-xs font-bold transition-colors">
+        <button type="submit" class="px-4 py-2 bg-sky-400 hover:bg-sky-300 text-slate-950 rounded text-xs font-bold transition-colors">
           Mulai Impor Akun
         </button>
       </div>
@@ -512,7 +512,7 @@ Dr. Siti Aminah,siti@dosen.kampus.ac.id,dosen,DosenKancil@2026</pre>
         <button type="button" data-click="closeEditUserModal" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition-colors">
           Batal
         </button>
-        <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded text-xs font-bold transition-colors">
+        <button type="submit" class="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded text-xs font-bold transition-colors">
           Simpan Perubahan
         </button>
       </div>
@@ -560,7 +560,7 @@ Dr. Siti Aminah,siti@dosen.kampus.ac.id,dosen,DosenKancil@2026</pre>
         <button type="button" data-click="closeStatusModal" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition-colors">
           Batal
         </button>
-        <button type="submit" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded text-xs font-bold transition-colors">
+        <button type="submit" class="px-4 py-2 bg-rose-400 hover:bg-rose-300 text-slate-950 rounded text-xs font-bold transition-colors">
           Terapkan Status
         </button>
       </div>
@@ -598,7 +598,7 @@ Dr. Siti Aminah,siti@dosen.kampus.ac.id,dosen,DosenKancil@2026</pre>
         <button type="button" data-click="closeResetPasswordModal" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition-colors">
           Batal
         </button>
-        <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded text-xs font-bold transition-colors">
+        <button type="submit" class="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded text-xs font-bold transition-colors">
           Reset Kata Sandi
         </button>
       </div>

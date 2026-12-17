@@ -18,7 +18,7 @@ const role = (name) => ({
   200: c(`${name}-terang`),
   300: c(`${name}-terang`),
   400: c(name),
-  500: c(`${name}-tengah`),
+  500: c(name),
   600: c(`${name}-tengah`),
   700: c(`${name}-garis`),
   800: c(`${name}-garis`),

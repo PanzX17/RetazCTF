@@ -41,7 +41,7 @@
             <div class="space-y-2 pt-2 border-t border-slate-800/80">
               <div class="text-[11px] font-semibold text-slate-400">Petunjuk Bertingkat (Potongan 10%, 25%, 40%):</div>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-                @foreach ([[10, 'Konsep', 'text-emerald-400'], [25, 'Arah', 'text-sky-400'], [40, 'Langkah', 'text-rose-400']] as $h => [$cut, $label, $color])
+                @foreach ([[10, 'Konsep', 'text-emerald-400'], [25, 'Arah', 'text-sky-400'], [40, 'Langkah', 'text-amber-400']] as $h => [$cut, $label, $color])
                   <div>
                     <label for="task{{ $n }}H{{ $h + 1 }}" class="text-[10px] {{ $color }} font-mono">Petunjuk {{ $h + 1 }} ({{ $cut }}% - {{ $label }})</label>
                     <input type="hidden" name="tasks[{{ $i }}][hints][{{ $h }}][deduction_percent]" value="{{ $cut }}" />

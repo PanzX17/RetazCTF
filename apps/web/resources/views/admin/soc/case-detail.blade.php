@@ -127,7 +127,7 @@
             <textarea id="detailNotes" name="admin_notes" rows="3" required minlength="5" placeholder="Alasan keputusan teknis..." class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-100 rounded p-2 focus:outline-none">{{ $case->admin_notes }}</textarea>
           </div>
 
-          <button type="submit" class="w-full py-2 bg-red-600 hover:bg-red-500 text-white rounded text-xs font-bold transition-colors">
+          <button type="submit" class="w-full py-2 bg-red-400 hover:bg-red-300 text-slate-950 rounded text-xs font-bold transition-colors">
             Perbarui Status & Rekam Audit
           </button>
         </form>

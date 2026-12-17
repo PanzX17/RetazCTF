@@ -43,7 +43,7 @@
 
     <div>
       <button type="button" data-click="openAddModal" 
-              class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs font-semibold transition-colors flex items-center gap-2">
+              class="px-3.5 py-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded text-xs font-semibold transition-colors flex items-center gap-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
@@ -305,7 +305,7 @@
         <button type="button" data-click="closeAddModal" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition-colors">
           Batal
         </button>
-        <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs font-bold transition-colors">
+        <button type="submit" class="px-4 py-2 bg-emerald-400 hover:bg-emerald-300 text-slate-950 rounded text-xs font-bold transition-colors">
           Simpan Mitra
         </button>
       </div>
@@ -376,7 +376,7 @@
         <button type="button" data-click="closeEditModal" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition-colors">
           Batal
         </button>
-        <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded text-xs font-bold transition-colors">
+        <button type="submit" class="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-950 rounded text-xs font-bold transition-colors">
           Perbarui Mitra
         </button>
       </div>
