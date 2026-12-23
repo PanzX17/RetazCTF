@@ -1,0 +1,21 @@
+[Unit]
+Description=RetazCTF: terowongan SSH dari host platform ke orchestrator di VM lab
+After=network-online.target libvirtd.service
+Wants=network-online.target
+
+[Service]
+User=retaz-tunnel
+ExecStart=/usr/bin/ssh -N -i /var/lib/retaz-tunnel/id_ed25519 \
+  -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+  -o UserKnownHostsFile=/var/lib/retaz-tunnel/known_hosts -o StrictHostKeyChecking=yes \
+  -L 127.0.0.1:4100:127.0.0.1:4100 -L 127.0.0.1:4200:127.0.0.1:4200 -L 127.0.0.1:4300:127.0.0.1:4300 \
+  lab-tunnel@192.168.150.10
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

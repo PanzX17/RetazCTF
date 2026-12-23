@@ -23,6 +23,8 @@ class RateLimitService
         // Email verification: token submissions per IP, link requests per IP and per address.
         'email_verify' => ['limit' => 10, 'windowSeconds' => 900],
         'verification_resend' => ['limit' => 5, 'windowSeconds' => 900],
+        // Messages to the guide, per user. Failed calls cost no quota, so this is what stops flooding.
+        'ai_chat' => ['limit' => 8, 'windowSeconds' => 60],
         'verification_resend_email' => ['limit' => 3, 'windowSeconds' => 3600],
         // Password login: tight per address, looser per IP because a classroom shares one address.
         'password_login_ip' => ['limit' => 30, 'windowSeconds' => 900],
@@ -43,7 +45,7 @@ class RateLimitService
 
     /**
      * @param array{
-     *   action: 'login'|'register'|'create_token'|'admin_mfa'|'admin_reauth'|'appeal_request'|'appeal_request_email'|'appeal_token'|'email_verify'|'verification_resend'|'verification_resend_email'|'password_login_ip'|'login_email'|'flag_submit'|'code_line_guess'|'code_patch_submit'|'modul_event'|'modul_explain',
+     *   action: 'login'|'register'|'create_token'|'admin_mfa'|'admin_reauth'|'appeal_request'|'appeal_request_email'|'appeal_token'|'email_verify'|'verification_resend'|'verification_resend_email'|'password_login_ip'|'login_email'|'flag_submit'|'code_line_guess'|'code_patch_submit'|'modul_event'|'modul_explain'|'ai_chat',
      *   subjectKey: string,
      *   correlationId?: ?string,
      *   userId?: ?string,
@@ -183,6 +185,7 @@ class RateLimitService
             'register' => "Terlalu banyak percobaan verifikasi token kelas. Coba lagi dalam {$minutes} menit.",
             'email_verify', 'verification_resend', 'verification_resend_email' => "Terlalu banyak percobaan verifikasi email. Coba lagi dalam {$minutes} menit.",
             'appeal_request', 'appeal_request_email', 'appeal_token' => "Terlalu banyak permintaan banding. Coba lagi dalam {$minutes} menit.",
+            'ai_chat' => "Terlalu banyak pesan ke Pemandu. Coba lagi dalam {$minutes} menit.",
             'admin_mfa', 'admin_reauth' => "Terlalu banyak percobaan kode verifikasi. Coba lagi dalam {$minutes} menit.",
             default => "Batas pembuatan token kelas tercapai. Coba lagi dalam {$minutes} menit.",
         };

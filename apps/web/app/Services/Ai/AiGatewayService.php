@@ -29,6 +29,8 @@ class AiGatewayService
     use LogsLearningEvents;
 
     /** Shown to the user when the answer comes from the built-in simulator instead of a real model. */
+    public const UNAVAILABLE_MESSAGE = 'Pemandu sedang tidak tersedia. Coba lagi nanti. Kuota pesan Anda tidak berkurang.';
+
     public const MOCK_LABEL = '(Jawaban simulasi: layanan AI sungguhan sedang tidak aktif.)';
 
     private ?AiProviderInterface $primaryProvider = null;
@@ -356,6 +358,14 @@ class AiGatewayService
             }
         }
 
+        // Simulated answers are a development aid only. Anywhere else the student is told the guide is
+        // unavailable, and nothing is stored or counted against the quota.
+        $servedBy = (string) ($response['provider'] ?? $primary->getName());
+        if (str_contains(strtolower($servedBy), 'mock') && ! app()->environment(['local', 'testing'])) {
+            $track('provider_error', 'unavailable', $servedBy);
+            throw new AppErrorException(503, 'AI_UNAVAILABLE', self::UNAVAILABLE_MESSAGE);
+        }
+
         $replyContent = (string) ($response['content'] ?? '');
         $tokensUsed = (int) ($response['totalTokens'] ?? 100);
 
@@ -438,12 +448,20 @@ class AiGatewayService
 
         $prompt = "Tolong berikan bimbingan untuk Petunjuk {$levelTitle} pada tantangan ini dengan kata-kata Anda sendiri.";
 
-        $sendResult = $this->sendMessage($ctx, [
-            'prompt' => $prompt,
-            'challengeId' => $challengeId,
-            'mode' => 'tantangan',
-            'category' => "petunjuk_tingkat_{$level}",
-        ], $corrId);
+        // The hint is already unlocked and scored, so an unavailable guide must not hide its text.
+        try {
+            $sendResult = $this->sendMessage($ctx, [
+                'prompt' => $prompt,
+                'challengeId' => $challengeId,
+                'mode' => 'tantangan',
+                'category' => "petunjuk_tingkat_{$level}",
+            ], $corrId);
+        } catch (AppErrorException $e) {
+            if ($e->errorCode !== 'AI_UNAVAILABLE') {
+                throw $e;
+            }
+            $sendResult = ['reply' => $e->getMessage(), 'remainingMessages' => null];
+        }
 
         return [
             'ok' => true,

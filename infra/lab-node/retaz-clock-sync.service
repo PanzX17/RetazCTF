@@ -1,0 +1,11 @@
+[Unit]
+Description=RetazCTF: set the lab VM clock from the host
+[Service]
+Type=oneshot
+User=retaz-clock
+ExecStart=/usr/local/sbin/retaz-clock-sync
+TimeoutStartSec=30
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

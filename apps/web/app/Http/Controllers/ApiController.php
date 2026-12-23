@@ -1444,6 +1444,7 @@ class ApiController extends Controller
                 $this->auth->getSessionFromRequest($request),
                 ['mahasiswa', 'dosen', 'asisten', 'admin']
             );
+            $this->assertAiChatRateLimit((string) $ctx['user']['id'], $correlationId);
             $input = $this->validated($request, ['prompt' => ['required', 'string', 'max:'.ContextBuilder::MAX_PROMPT_CHARS], 'untrustedBilikContent' => ['nullable', 'string', 'max:'.ContextBuilder::MAX_UNTRUSTED_CHARS]]);
             $prompt = (string) $input['prompt'];
             $untrusted = $input['untrustedBilikContent'] ?? null;
@@ -1473,6 +1474,7 @@ class ApiController extends Controller
                 $this->auth->getSessionFromRequest($request),
                 ['mahasiswa', 'dosen', 'asisten', 'admin']
             );
+            $this->assertAiChatRateLimit((string) $ctx['user']['id'], $correlationId);
             $level = (int) $this->validated($request, ['level' => ['required', 'integer', 'in:1,2,3']])['level'];
 
             $result = $this->aiGateway->requestHintGuidance($ctx, $challengeId, $level, $correlationId);
@@ -1508,6 +1510,19 @@ class ApiController extends Controller
         }
     }
 
+    private function assertAiChatRateLimit(string $userId, string $correlationId): void
+    {
+        $rl = $this->rateLimit->consumeRateLimit([
+            'action' => 'ai_chat',
+            'subjectKey' => $userId,
+            'userId' => $userId,
+            'correlationId' => $correlationId,
+        ]);
+        if (! $rl['allowed']) {
+            throw new AppErrorException(429, 'RATE_LIMIT_EXCEEDED', $this->rateLimit->formatRateLimitErrorMessage('ai_chat', $rl['retryAfterSeconds']));
+        }
+    }
+
     public function sendRuangTanyaChatMessage(Request $request): JsonResponse
     {
         $correlationId = $this->getCorrelationId($request);
@@ -1516,6 +1531,7 @@ class ApiController extends Controller
                 $this->auth->getSessionFromRequest($request),
                 ['mahasiswa', 'dosen', 'asisten', 'admin']
             );
+            $this->assertAiChatRateLimit((string) $ctx['user']['id'], $correlationId);
             $input = $this->validated($request, ['prompt' => ['required', 'string', 'max:'.ContextBuilder::MAX_PROMPT_CHARS], 'untrustedBilikContent' => ['nullable', 'string', 'max:'.ContextBuilder::MAX_UNTRUSTED_CHARS]]);
             $prompt = (string) $input['prompt'];
             $untrusted = $input['untrustedBilikContent'] ?? null;

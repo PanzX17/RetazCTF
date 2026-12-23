@@ -1,0 +1,28 @@
+[Unit]
+Description=RetazCTF orchestrator, Lab Proxy and Kotak Serang proxy (lab node)
+After=docker.service network.target
+Requires=docker.service
+
+[Service]
+User=retaz-orch
+Group=retaz-orch
+WorkingDirectory=/opt/retaz/services/orchestrator
+EnvironmentFile=/etc/retaz/orchestrator.env
+ExecStart=/usr/local/bin/node dist/server.mjs
+Restart=on-failure
+RestartSec=3
+MemoryMax=300M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+# /tmp tidak dibuat privat: runner patch memasangnya ke kontainer lewat Docker.
+ReadWritePaths=/tmp
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+RestrictRealtime=yes
+
+[Install]
+WantedBy=multi-user.target

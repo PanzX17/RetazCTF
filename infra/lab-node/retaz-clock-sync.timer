@@ -1,0 +1,8 @@
+[Unit]
+Description=RetazCTF: lab VM clock sync every 15 minutes
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=15min
+AccuracySec=10s
+[Install]
+WantedBy=timers.target

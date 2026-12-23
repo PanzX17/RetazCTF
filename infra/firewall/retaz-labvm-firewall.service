@@ -1,0 +1,13 @@
+[Unit]
+Description=RetazCTF: tolak koneksi baru dari VM lab ke host
+After=libvirtd.service network-online.target
+Wants=libvirtd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/retaz-block-labvm.sh apply
+ExecStop=/usr/local/sbin/retaz-block-labvm.sh remove
+
+[Install]
+WantedBy=multi-user.target

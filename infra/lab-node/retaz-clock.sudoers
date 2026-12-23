@@ -1,0 +1,1 @@
+retaz-clock ALL=(root) NOPASSWD: /usr/local/sbin/retaz-set-clock

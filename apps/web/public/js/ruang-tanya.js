@@ -57,6 +57,9 @@
     bubble.appendChild(header);
     bubble.appendChild(body);
     messagesBox.appendChild(bubble);
+    if (countLabel) {
+      countLabel.textContent = messagesBox.querySelectorAll(".rt-gelembung--user, .rt-gelembung--asisten").length + " pesan";
+    }
 
     scrollToBottom();
   }

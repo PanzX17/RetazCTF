@@ -1,0 +1,13 @@
+[Unit]
+Description=RetazCTF: tolak koneksi baru dari bilik ke VM lab
+After=docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/retaz/infra/block-booth-to-host.sh apply
+ExecStop=/opt/retaz/infra/block-booth-to-host.sh remove
+
+[Install]
+WantedBy=multi-user.target
