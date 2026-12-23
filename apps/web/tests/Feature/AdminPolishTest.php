@@ -27,8 +27,8 @@ class AdminPolishTest extends IsolatedTestCase
     public function test_the_shell_loads_the_polish_and_motion_assets(): void
     {
         $shell = (string) file_get_contents(resource_path('views/admin/layouts/admin-shell.blade.php'));
-        $this->assertStringContainsString('href="/css/admin-polish.css"', $shell);
-        $this->assertStringContainsString('src="/js/admin-motion.js"', $shell);
+        $this->assertStringContainsString('href="@aset(\'/css/admin-polish.css\')"', $shell);
+        $this->assertStringContainsString('src="@aset(\'/js/admin-motion.js\')"', $shell);
         $this->assertStringContainsString('data-admin-side-toggle', $shell);
         $this->assertFileExists(public_path('css/admin-polish.css'));
         $this->assertFileExists(public_path('js/admin-motion.js'));

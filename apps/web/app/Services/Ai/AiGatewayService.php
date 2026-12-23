@@ -148,7 +148,7 @@ class AiGatewayService
             'SELECT id, role, content, tokens_used, created_at
              FROM ai_messages
              WHERE conversation_id = ?
-             ORDER BY created_at ASC',
+             ORDER BY created_at ASC, (role = "assistant") ASC',
             [$conv['id']]
         );
 
@@ -317,7 +317,8 @@ class AiGatewayService
 
         // 4. Pembentukan Konteks Bersih
         $historyRows = DB::select(
-            'SELECT role, content FROM ai_messages WHERE conversation_id = ? AND rejected_by_guardrail = 0 ORDER BY created_at ASC LIMIT 10',
+            // The ten newest messages, handed to the model oldest first.
+            'SELECT role, content FROM (SELECT role, content, created_at FROM ai_messages WHERE conversation_id = ? AND rejected_by_guardrail = 0 ORDER BY created_at DESC, (role = "assistant") DESC LIMIT 10) recent ORDER BY created_at ASC, (role = "assistant") ASC',
             [$convId]
         );
         $history = array_map(static fn ($r) => ['role' => (string) $r->role, 'content' => (string) $r->content], $historyRows);

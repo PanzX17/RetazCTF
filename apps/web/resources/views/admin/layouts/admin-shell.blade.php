@@ -10,17 +10,17 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png" />
-  <script src="/js/csrf.js"></script>
-  <script src="/js/admin-actions.js"></script>
-  <link rel="stylesheet" href="/css/fonts.css" />
-  <link rel="stylesheet" href="/css/globals.css" />
-  <link rel="stylesheet" href="/css/reflective-card.css" />
-  <script src="/js/reflective-card.js"></script>
-  <link rel="stylesheet" href="/css/admin-shell.css" />
+  <script src="@aset('/js/csrf.js')"></script>
+  <script src="@aset('/js/admin-actions.js')"></script>
+  <link rel="stylesheet" href="@aset('/css/fonts.css')" />
+  <link rel="stylesheet" href="@aset('/css/globals.css')" />
+  <link rel="stylesheet" href="@aset('/css/reflective-card.css')" />
+  <script src="@aset('/js/reflective-card.js')"></script>
+  <link rel="stylesheet" href="@aset('/css/admin-shell.css')" />
   @stack('styles')
-  <link rel="stylesheet" href="/css/admin.css" />
-  <link rel="stylesheet" href="/css/retaz-intro.css" />
-  <link rel="stylesheet" href="/css/admin-polish.css" />
+  <link rel="stylesheet" href="@aset('/css/admin.css')" />
+  <link rel="stylesheet" href="@aset('/css/retaz-intro.css')" />
+  <link rel="stylesheet" href="@aset('/css/admin-polish.css')" />
   <script nonce="{{ \App\Support\Csp::nonce() }}">
     // Sebelum render: keadaan sidebar ciut dan penanda animasi masuk (admin-motion.js).
     (function () {
@@ -40,7 +40,7 @@
 </head>
 <body>
   {{-- Varian singkat setelah login admin berhasil; tidak ada intro pada navigasi biasa. --}}
-  <script src="/js/retaz-intro.js" data-retaz-masuk="{{ session('retaz_masuk') ? '1' : '' }}"></script>
+  <script src="@aset('/js/retaz-intro.js')" data-retaz-masuk="{{ session('retaz_masuk') ? '1' : '' }}"></script>
   <div class="admin-app-wrapper">
 
     {{-- Bilah Sisi Kiri (Sidebar Navigasi) --}}
@@ -329,7 +329,7 @@
     </div>
   </div>
 
-  <script src="/js/admin-motion.js"></script>
+  <script src="@aset('/js/admin-motion.js')"></script>
   @stack('scripts')
 </body>
 </html>

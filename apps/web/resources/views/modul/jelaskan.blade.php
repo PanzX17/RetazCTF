@@ -3,7 +3,7 @@
 @section('title', 'Jelaskan: ' . $jl['title'] . ' - '.config('identitas.nama'))
 
 @push('styles')
-  <link rel="stylesheet" href="/css/modul.css" />
+  <link rel="stylesheet" href="@aset('/css/modul.css')" />
 @endpush
 
 @php
@@ -88,7 +88,7 @@
 @endsection
 
 @push('scripts')
-  <script src="/js/kalimat.js" defer></script>
-  <script src="/js/modul-pahami.js" defer></script>
-  <script src="/js/jelaskan.js" defer></script>
+  <script src="@aset('/js/kalimat.js')" defer></script>
+  <script src="@aset('/js/modul-pahami.js')" defer></script>
+  <script src="@aset('/js/jelaskan.js')" defer></script>
 @endpush

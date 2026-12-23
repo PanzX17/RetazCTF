@@ -1,9 +1,9 @@
 {{-- Quick "join class" dialog. Styles and script live in files so the markup carries no inline styling. --}}
 @push('styles')
-  <link rel="stylesheet" href="/css/token-kelas.css" />
+  <link rel="stylesheet" href="@aset('/css/token-kelas.css')" />
 @endpush
 @push('scripts')
-  <script src="/js/token-kelas.js" defer></script>
+  <script src="@aset('/js/token-kelas.js')" defer></script>
 @endpush
 
 <div id="quick-join-token-modal" class="auth-modal-backdrop tk-latar" aria-hidden="true" data-tutup-latar>

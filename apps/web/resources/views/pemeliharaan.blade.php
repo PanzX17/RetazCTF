@@ -7,8 +7,8 @@
   <meta name="robots" content="noindex" />
   <title>Sedang dalam pemeliharaan - {{ config('identitas.nama') }}</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32x32.png" />
-  <link rel="stylesheet" href="/css/fonts.css" />
-  <link rel="stylesheet" href="/css/globals.css" />
+  <link rel="stylesheet" href="@aset('/css/fonts.css')" />
+  <link rel="stylesheet" href="@aset('/css/globals.css')" />
 </head>
 <body>
   <main style="min-height: 100vh; display: grid; place-content: center; text-align: center; padding: 24px;">

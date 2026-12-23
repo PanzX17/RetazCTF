@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Support\AssetVersion;
 use Tests\Support\CreatesStudentSession;
 use Tests\IsolatedTestCase;
 
@@ -19,11 +20,11 @@ class RetazIntroTest extends IsolatedTestCase
     public function test_only_the_public_landing_asks_for_the_full_intro(): void
     {
         $guest = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('src="/js/retaz-intro.js" data-intro="penuh" data-retaz-masuk=""', $guest);
+        $this->assertStringContainsString('src="'.AssetVersion::url('/js/retaz-intro.js').'" data-intro="penuh" data-retaz-masuk=""', $guest);
 
         $s = $this->createStudentSession('intro1');
         $dashboard = (string) $this->withCredentials()->withUnencryptedCookie('kancil_session', $s['token'])->get('/')->getContent();
-        $this->assertStringContainsString('src="/js/retaz-intro.js" data-intro="" data-retaz-masuk=""', $dashboard);
+        $this->assertStringContainsString('src="'.AssetVersion::url('/js/retaz-intro.js').'" data-intro="" data-retaz-masuk=""', $dashboard);
 
         $other = (string) $this->get('/aturan-main')->getContent();
         $this->assertStringNotContainsString('data-intro="penuh"', $other);

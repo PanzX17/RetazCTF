@@ -4,7 +4,7 @@
 @section('aktif', 'ruang-tanya')
 
 @push('styles')
-  <link rel="stylesheet" href="/css/ruang-tanya.css" />
+  <link rel="stylesheet" href="@aset('/css/ruang-tanya.css')" />
 @endpush
 
 @section('konten')
@@ -69,5 +69,5 @@
 @endsection
 
 @push('scripts')
-<script src="/js/ruang-tanya.js" defer></script>
+<script src="@aset('/js/ruang-tanya.js')" defer></script>
 @endpush

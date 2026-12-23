@@ -14,24 +14,24 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png" />
-  <script src="/js/csrf.js"></script>
-  <link rel="stylesheet" href="/css/fonts.css" />
-  <link rel="stylesheet" href="/css/retaz-intro.css" />
-  <link rel="stylesheet" href="/css/globals.css" />
-  <link rel="stylesheet" href="/css/lattice-loader.css" />
-  <link rel="stylesheet" href="/css/prompt-bar.css" />
-  <link rel="stylesheet" href="/css/thought-line.css" />
-  <link rel="stylesheet" href="/css/reflective-card.css" />
-  <link rel="stylesheet" href="/css/auth.css" />
-  <script src="/js/lattice-loader.js"></script>
-  <script src="/js/prompt-bar.js"></script>
-  <script src="/js/thought-line.js"></script>
-  <script src="/js/reflective-card.js"></script>
+  <script src="@aset('/js/csrf.js')"></script>
+  <link rel="stylesheet" href="@aset('/css/fonts.css')" />
+  <link rel="stylesheet" href="@aset('/css/retaz-intro.css')" />
+  <link rel="stylesheet" href="@aset('/css/globals.css')" />
+  <link rel="stylesheet" href="@aset('/css/lattice-loader.css')" />
+  <link rel="stylesheet" href="@aset('/css/prompt-bar.css')" />
+  <link rel="stylesheet" href="@aset('/css/thought-line.css')" />
+  <link rel="stylesheet" href="@aset('/css/reflective-card.css')" />
+  <link rel="stylesheet" href="@aset('/css/auth.css')" />
+  <script src="@aset('/js/lattice-loader.js')"></script>
+  <script src="@aset('/js/prompt-bar.js')"></script>
+  <script src="@aset('/js/thought-line.js')"></script>
+  <script src="@aset('/js/reflective-card.js')"></script>
   @stack('styles')
 </head>
 <body>
   {{-- Intro RetazCTF: "penuh" hanya di landing (sekali per sesi), "singkat" hanya setelah login berhasil. --}}
-  <script src="/js/retaz-intro.js" data-intro="@yield('intro')" data-retaz-masuk="{{ session('retaz_masuk') ? '1' : '' }}"></script>
+  <script src="@aset('/js/retaz-intro.js')" data-intro="@yield('intro')" data-retaz-masuk="{{ session('retaz_masuk') ? '1' : '' }}"></script>
   <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
   @yield('body')
   @include('partials.auth-modal')
@@ -47,7 +47,7 @@
         </div>
       </template>
     @endif
-    <script src="/js/integritas-ujian.js" defer data-exam-challenge="{{ $examMode['challengeId'] }}" data-exam-fullscreen="{{ $examMode['fullscreen'] ? '1' : '0' }}"></script>
+    <script src="@aset('/js/integritas-ujian.js')" defer data-exam-challenge="{{ $examMode['challengeId'] }}" data-exam-fullscreen="{{ $examMode['fullscreen'] ? '1' : '0' }}"></script>
   @endif
 </body>
 </html>

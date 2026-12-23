@@ -170,7 +170,7 @@
   </div>
 </div>
 
-<script src="/js/kirim-ulang-verifikasi.js"></script>
+<script src="@aset('/js/kirim-ulang-verifikasi.js')"></script>
 <script>
   (function() {
     var modal = document.getElementById('auth-modal');

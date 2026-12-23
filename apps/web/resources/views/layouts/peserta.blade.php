@@ -19,11 +19,11 @@
 @endsection
 
 @prepend('styles')
-  <link rel="stylesheet" href="/css/identitas-v2.css" />
-  <link rel="stylesheet" href="/css/dashboard-v2.css" />
-  <link rel="stylesheet" href="/css/komponen.css" />
+  <link rel="stylesheet" href="@aset('/css/identitas-v2.css')" />
+  <link rel="stylesheet" href="@aset('/css/dashboard-v2.css')" />
+  <link rel="stylesheet" href="@aset('/css/komponen.css')" />
 @endprepend
 
 @push('scripts')
-  <script src="/js/dashboard-v2.js" defer></script>
+  <script src="@aset('/js/dashboard-v2.js')" defer></script>
 @endpush

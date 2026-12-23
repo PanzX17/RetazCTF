@@ -3,7 +3,7 @@
 @section('title', 'Pahami: ' . $modul['title'] . ' - '.config('identitas.nama'))
 
 @push('styles')
-  <link rel="stylesheet" href="/css/modul.css" />
+  <link rel="stylesheet" href="@aset('/css/modul.css')" />
 @endpush
 
 @section('body')
@@ -61,5 +61,5 @@
 @endsection
 
 @push('scripts')
-  <script src="/js/modul-pahami.js" defer></script>
+  <script src="@aset('/js/modul-pahami.js')" defer></script>
 @endpush

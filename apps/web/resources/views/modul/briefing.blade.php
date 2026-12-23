@@ -3,7 +3,7 @@
 @section('title', 'Briefing: ' . $modul['title'] . ' - '.config('identitas.nama'))
 
 @push('styles')
-  <link rel="stylesheet" href="/css/modul.css" />
+  <link rel="stylesheet" href="@aset('/css/modul.css')" />
 @endpush
 
 @section('body')

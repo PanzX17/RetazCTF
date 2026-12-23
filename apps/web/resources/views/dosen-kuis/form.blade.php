@@ -4,7 +4,7 @@
 @section('aktif', 'dosen-kuis')
 
 @push('styles')
-  <link rel="stylesheet" href="/css/modul.css" />
+  <link rel="stylesheet" href="@aset('/css/modul.css')" />
 @endpush
 
 @php
@@ -127,5 +127,5 @@
 @endsection
 
 @push('scripts')
-  <script src="/js/task-rows.js" defer></script>
+  <script src="@aset('/js/task-rows.js')" defer></script>
 @endpush

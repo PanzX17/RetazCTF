@@ -4,7 +4,7 @@
 @section('aktif', 'tantangan')
 
 @push('styles')
-  <link rel="stylesheet" href="/css/katalog.css" />
+  <link rel="stylesheet" href="@aset('/css/katalog.css')" />
 @endpush
 
 @section('konten')
@@ -130,5 +130,5 @@
 @endsection
 
 @push('scripts')
-<script src="/js/katalog.js" defer></script>
+<script src="@aset('/js/katalog.js')" defer></script>
 @endpush

@@ -3,7 +3,7 @@
 @section('title', 'Daftar Akun Baru - '.config('identitas.nama'))
 
 @push('styles')
-<link rel="stylesheet" href="/css/auth.css" />
+<link rel="stylesheet" href="@aset('/css/auth.css')" />
 @endpush
 
 @section('body')

@@ -3,8 +3,8 @@
 @section('title', 'Lab: ' . $lab['title'] . ' - '.config('identitas.nama'))
 
 @push('styles')
-  <link rel="stylesheet" href="/css/modul.css" />
-  <link rel="stylesheet" href="/css/lab.css" />
+  <link rel="stylesheet" href="@aset('/css/modul.css')" />
+  <link rel="stylesheet" href="@aset('/css/lab.css')" />
 @endpush
 
 @php
@@ -188,6 +188,6 @@
 @endsection
 
 @push('scripts')
-  <script src="/js/lab.js" defer></script>
-  <script src="/js/lab-bantuan.js" defer></script>
+  <script src="@aset('/js/lab.js')" defer></script>
+  <script src="@aset('/js/lab-bantuan.js')" defer></script>
 @endpush

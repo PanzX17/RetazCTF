@@ -4,7 +4,7 @@
 @section('aktif', 'dosen')
 
 @push('styles')
-  <link rel="stylesheet" href="/css/modul.css" />
+  <link rel="stylesheet" href="@aset('/css/modul.css')" />
 @endpush
 
 @section('konten')
@@ -29,5 +29,5 @@
 @endsection
 
 @push('scripts')
-  <script src="/js/dosen-penjelasan.js" defer></script>
+  <script src="@aset('/js/dosen-penjelasan.js')" defer></script>
 @endpush

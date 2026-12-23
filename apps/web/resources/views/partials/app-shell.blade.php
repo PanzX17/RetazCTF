@@ -1,12 +1,12 @@
 {{-- Shell for staff and account-state pages: the same glass sidebar as the student pages, with a menu that fits the role.
      Pass `user`, `currentPath` (menu key) and `slotContent`. --}}
 @prepend('styles')
-  <link rel="stylesheet" href="/css/identitas-v2.css" />
-  <link rel="stylesheet" href="/css/dashboard-v2.css" />
-  <link rel="stylesheet" href="/css/komponen.css" />
+  <link rel="stylesheet" href="@aset('/css/identitas-v2.css')" />
+  <link rel="stylesheet" href="@aset('/css/dashboard-v2.css')" />
+  <link rel="stylesheet" href="@aset('/css/komponen.css')" />
 @endprepend
 @push('scripts')
-  <script src="/js/dashboard-v2.js" defer></script>
+  <script src="@aset('/js/dashboard-v2.js')" defer></script>
 @endpush
 
 <div data-identitas="v2">

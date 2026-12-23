@@ -3,9 +3,9 @@
 @section('title', 'Perbaiki: ' . $pb['title'] . ' - '.config('identitas.nama'))
 
 @push('styles')
-  <link rel="stylesheet" href="/css/modul.css" />
-  <link rel="stylesheet" href="/css/lab.css" />
-  <link rel="stylesheet" href="/css/perbaiki.css" />
+  <link rel="stylesheet" href="@aset('/css/modul.css')" />
+  <link rel="stylesheet" href="@aset('/css/lab.css')" />
+  <link rel="stylesheet" href="@aset('/css/perbaiki.css')" />
 @endpush
 
 @php
@@ -103,6 +103,6 @@
 @endsection
 
 @push('scripts')
-  <script src="/js/diff.js" defer></script>
-  <script src="/js/perbaiki.js" defer></script>
+  <script src="@aset('/js/diff.js')" defer></script>
+  <script src="@aset('/js/perbaiki.js')" defer></script>
 @endpush

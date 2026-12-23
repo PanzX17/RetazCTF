@@ -238,7 +238,7 @@
         </button>
       </div>
     </form>
-    <script src="/js/task-rows.js" defer nonce="{{ \App\Support\Csp::nonce() }}"></script>
+    <script src="@aset('/js/task-rows.js')" defer nonce="{{ \App\Support\Csp::nonce() }}"></script>
     <script nonce="{{ \App\Support\Csp::nonce() }}">
       // Mirrors the server rule: simulation video only for Pemula or Dasar, and never for a class-token challenge.
       (function () {

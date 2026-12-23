@@ -3,7 +3,7 @@
 @section('title', 'Masuk - '.config('identitas.nama'))
 
 @push('styles')
-<link rel="stylesheet" href="/css/auth.css" />
+<link rel="stylesheet" href="@aset('/css/auth.css')" />
 @endpush
 
 @section('body')
@@ -169,7 +169,7 @@
 @endsection
 
 @push('scripts')
-<script src="/js/kirim-ulang-verifikasi.js"></script>
+<script src="@aset('/js/kirim-ulang-verifikasi.js')"></script>
 <script>
   (function() {
     var form = document.getElementById("login-form");

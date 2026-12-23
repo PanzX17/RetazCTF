@@ -175,7 +175,7 @@ class LabService
         }
 
         $rows = DB::select(
-            'SELECT role, content FROM (SELECT role, content, created_at FROM ai_messages WHERE conversation_id = ? ORDER BY created_at DESC LIMIT 30) recent ORDER BY created_at ASC',
+            'SELECT role, content FROM (SELECT role, content, created_at FROM ai_messages WHERE conversation_id = ? ORDER BY created_at DESC, (role = "assistant") DESC LIMIT 30) recent ORDER BY created_at ASC, (role = "assistant") ASC',
             [(string) $conv->id]
         );
 

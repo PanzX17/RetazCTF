@@ -4,7 +4,7 @@
 @section('aktif', 'belajar')
 
 @push('styles')
-  <link rel="stylesheet" href="/css/placement.css" />
+  <link rel="stylesheet" href="@aset('/css/placement.css')" />
 @endpush
 
 @section('konten')
@@ -26,5 +26,5 @@
 @endsection
 
 @push('scripts')
-<script src="/js/placement.js" defer></script>
+<script src="@aset('/js/placement.js')" defer></script>
 @endpush

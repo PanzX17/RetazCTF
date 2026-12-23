@@ -195,7 +195,7 @@ class SupervisorService
         $p = $this->proposal($proposalId);
         // Checked last so a mistyped reason does not burn the one-time code.
         $reauthenticate();
-        $messages = DB::table('ai_messages')->where('user_id', $p->user_id)->orderByDesc('created_at')->limit(self::MAX_MESSAGES)->get(['role', 'content', 'created_at']);
+        $messages = DB::table('ai_messages')->where('user_id', $p->user_id)->orderByDesc('created_at')->orderByRaw("(role = 'assistant') DESC")->limit(self::MAX_MESSAGES)->get(['role', 'content', 'created_at']);
 
         $this->auditAccess('supervisor_read_conversation', $proposalId, $reason, ['message_count' => $messages->count()], $actor, $ctx);
 

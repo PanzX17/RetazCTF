@@ -4,7 +4,7 @@
 @section('aktif', 'profil')
 
 @push('styles')
-  <link rel="stylesheet" href="/css/profil.css" />
+  <link rel="stylesheet" href="@aset('/css/profil.css')" />
 @endpush
 
 @section('konten')
@@ -279,5 +279,5 @@
 @endsection
 
 @push('scripts')
-<script src="/js/profil.js" defer></script>
+<script src="@aset('/js/profil.js')" defer></script>
 @endpush

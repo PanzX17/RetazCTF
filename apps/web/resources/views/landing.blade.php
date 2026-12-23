@@ -50,22 +50,22 @@
 @endsection
 
 @push('styles')
-  <link rel="stylesheet" href="/css/identitas-v2.css" />
+  <link rel="stylesheet" href="@aset('/css/identitas-v2.css')" />
 @if (empty($user))
-  <link rel="stylesheet" href="/css/landing-v2.css" />
+  <link rel="stylesheet" href="@aset('/css/landing-v2.css')" />
 @else
-  <link rel="stylesheet" href="/css/dashboard-v2.css" />
+  <link rel="stylesheet" href="@aset('/css/dashboard-v2.css')" />
 @endif
 @endpush
 
 @push('scripts')
 @if (!empty($user))
   @if (!empty($recommendation))
-    <script src="/js/rekomendasi.js" defer></script>
+    <script src="@aset('/js/rekomendasi.js')" defer></script>
   @endif
   @include('landing.ancaman-script')
-  <script src="/js/dashboard-v2.js" defer></script>
+  <script src="@aset('/js/dashboard-v2.js')" defer></script>
 @else
-  <script src="/js/landing-v2.js" defer></script>
+  <script src="@aset('/js/landing-v2.js')" defer></script>
 @endif
 @endpush

@@ -4,7 +4,7 @@
 @section('aktif', 'belajar')
 
 @push('styles')
-  <link rel="stylesheet" href="/css/belajar.css" />
+  <link rel="stylesheet" href="@aset('/css/belajar.css')" />
 @endpush
 
 @php
@@ -132,5 +132,5 @@
 @endsection
 
 @push('scripts')
-<script src="/js/belajar.js" defer></script>
+<script src="@aset('/js/belajar.js')" defer></script>
 @endpush
