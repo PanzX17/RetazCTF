@@ -148,6 +148,7 @@
 @endsection
 
 @push('scripts')
+<script src="/js/kirim-ulang-verifikasi.js"></script>
 <script>
   (function() {
     var form = document.getElementById("dosen-login-form");
@@ -194,7 +195,10 @@
         });
         var data = await res.json();
         if (!res.ok || !data.ok) {
-          if (errText) errText.textContent = data.message || "Gagal masuk. Periksa kembali alamat email Anda.";
+          if (errText) {
+            if (data.code === "EMAIL_NOT_VERIFIED" && window.RetazVerifikasi) window.RetazVerifikasi.render(errText, data, email);
+            else errText.textContent = data.message || "Gagal masuk. Periksa kembali alamat email Anda.";
+          }
           if (errNotice) errNotice.style.display = "block";
           return;
         }

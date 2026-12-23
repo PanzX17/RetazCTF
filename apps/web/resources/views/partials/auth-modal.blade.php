@@ -170,6 +170,7 @@
   </div>
 </div>
 
+<script src="/js/kirim-ulang-verifikasi.js"></script>
 <script>
   (function() {
     var modal = document.getElementById('auth-modal');
@@ -288,7 +289,10 @@
           });
           var data = await res.json();
           if (!res.ok || !data.ok) {
-            if (errorText) errorText.textContent = data.message || 'Gagal memverifikasi identitas. Periksa kembali alamat email Anda.';
+            if (errorText) {
+              if (data.code === 'EMAIL_NOT_VERIFIED' && window.RetazVerifikasi) window.RetazVerifikasi.render(errorText, data, email);
+              else errorText.textContent = data.message || 'Gagal memverifikasi identitas. Periksa kembali alamat email Anda.';
+            }
             if (errorNotice) errorNotice.style.display = 'block';
             return;
           }
