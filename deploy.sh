@@ -342,6 +342,20 @@ jagain.$DOMAIN {
 }
 CADDY
   fi
+  # Public front doors of the lab node (Lab Proxy and Kotak Serang proxy). They are reached through
+  # the SSH tunnel on 127.0.0.1 and only emitted when the matching domain is set in the platform .env,
+  # so a deploy without a lab node leaves the Caddyfile as it was. Each lives on its own origin.
+  for pair in "LAB_PROXY_DOMAIN:4200" "KOTAK_PROXY_DOMAIN:4300"; do
+    LAB_SITE="$(env_get "${pair%%:*}")"
+    if [[ "$LAB_SITE" == *".$DOMAIN" && "$LAB_SITE" =~ ^[A-Za-z0-9.-]+$ ]]; then
+      cat >> "$NEW_CADDYFILE" <<CADDY
+
+$LAB_SITE {
+	reverse_proxy 127.0.0.1:${pair##*:}
+}
+CADDY
+    fi
+  done
   # Validate before replacing, so a bad file never overwrites a working one.
   # The module echoes a malformed token in its error message, so redact before printing.
   if ! VALIDATION="$(CLOUDFLARE_API_TOKEN="$CF_TOKEN" caddy validate --config "$NEW_CADDYFILE" \
