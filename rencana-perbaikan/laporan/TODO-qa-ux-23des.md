@@ -32,3 +32,7 @@ Dicatat dari laporan QA. Belum dikerjakan; bukan blocker.
   pesan. Layar Lab yang baru tidak terdampak. Asal: catatan HOTFIX-caddy-bilik, 9 Desember.
 - [ ] Penolakan guardrail (dual-use, di luar topik) mengembalikan sisa kuota penuh, sehingga lencana kuota di Ruang
   Tanya bisa menampilkan angka yang lebih besar dari sisa sebenarnya sampai halaman dimuat ulang.
+- [ ] Riwayat Ruang Tanya bisa menampilkan jawaban di atas pertanyaannya: keduanya disimpan dengan `created_at` yang
+  sama, jadi urutannya tidak pasti. Terlihat di produksi setelah deploy 23 Desember.
+- [ ] Berkas JS dan CSS statis tidak berversi dan tanpa `Cache-Control`, sehingga peramban bisa memakai salinan lama
+  setelah deploy (penghitung pesan baru berfungsi setelah muat ulang paksa).
