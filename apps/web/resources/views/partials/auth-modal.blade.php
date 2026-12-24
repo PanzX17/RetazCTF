@@ -65,6 +65,15 @@
       </div>
 
       <div
+        id="modal-verify-notice"
+        class="notice-box notice-success"
+        role="status"
+        style="display: none; margin-bottom: 16px;"
+      >
+        Akun berhasil dibuat. Kami mengirim tautan verifikasi ke email Anda, buka tautan itu untuk mengaktifkan akun. Periksa juga folder Spam bila tidak kunjung muncul.
+      </div>
+
+      <div
         id="modal-auth-error-notice"
         class="notice-box notice-error"
         role="alert"
@@ -186,12 +195,14 @@
     var footerDosen = document.getElementById('modal-footer-dosen');
     var errorNotice = document.getElementById('modal-auth-error-notice');
     var errorText = document.getElementById('modal-auth-error-text');
+    var verifyNotice = document.getElementById('modal-verify-notice');
     var form = document.getElementById('modal-login-form');
     var submitBtn = document.getElementById('modal-login-submit');
 
     // Switch Role Function
     function setRole(role) {
       if (errorNotice) errorNotice.style.display = 'none';
+      if (verifyNotice) verifyNotice.style.display = 'none';
       if (role === 'dosen') {
         if (tabDosen) tabDosen.classList.add('active');
         if (tabMhs) tabMhs.classList.remove('active');
@@ -335,6 +346,7 @@
           window.openAuthModal(role);
           // Opening the modal clears notices; bring back the one the server sent.
           if (errorNotice && errorNotice.getAttribute('data-pesan-awal')) errorNotice.style.display = 'block';
+          if (verifyNotice && params.get('verifikasi') === '1') verifyNotice.style.display = 'block';
         }
       } catch (e) {
         // Fallback for older browsers

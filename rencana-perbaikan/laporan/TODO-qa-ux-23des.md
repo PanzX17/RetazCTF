@@ -45,3 +45,8 @@ Dicatat dari laporan QA. Belum dikerjakan; bukan blocker.
   2026), lalu nyalakan `KOTAK_SERANG_ENABLED`. Kaji kapasitas VM lab dulu: RAM 1.979 MB (1.608 MB tersedia saat
   tidak ada bilik) melawan batas desktop 1.536 MB, dan batas tunggu platform ke orchestrator 12 detik mungkin tidak
   cukup untuk menyalakan desktop.
+- [ ] Observability: orchestrator tidak mencatat kegagalan spawn sama sekali (ditemukan saat menelusuri Kotak Serang,
+  24 Desember 2026; di log VM hanya ada baris start dan stop). Bukan bug fungsional, tetapi menyulitkan penelusuran.
+  Saran: catat level error setiap kali pembuatan jaringan, pembuatan atau penyalaan kontainer, atau penyuntikan berkas
+  gagal, berisi id bilik, challenge_id, nama image, status HTTP dan pesan galat Docker. Jangan catat flag, tiket,
+  isi berkas suntikan, atau variabel lingkungan.

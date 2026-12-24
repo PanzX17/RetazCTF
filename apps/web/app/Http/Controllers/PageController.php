@@ -175,6 +175,11 @@ class PageController extends Controller
         }
 
         $querySuffix = $request->has('error') ? '&error='.rawurlencode((string) $request->query('error')) : '';
+        // Carried over from the sign-up redirect (/masuk?verifikasi=1) so the landing page can
+        // tell the student their account was created and a verification link was emailed.
+        if ($request->query('verifikasi') === '1') {
+            $querySuffix .= '&verifikasi=1';
+        }
 
         return redirect('/?masuk=1'.$querySuffix);
     }
