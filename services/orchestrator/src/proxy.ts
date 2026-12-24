@@ -34,6 +34,13 @@ export function createLabProxyHandler(params: {
     }
 
     const instanceId = match[1]!;
+    // Booth pages use relative paths. Without the trailing slash the browser would resolve
+    // "login.php" to /lab/login.php and leave the booth. The query (and ticket) is kept.
+    if (!match[2]) {
+      res.writeHead(307, { location: `/lab/${instanceId}/${urlObj.search}` });
+      res.end();
+      return;
+    }
     // Bersihkan parameter ticket agar tidak diteruskan ke kontainer sasaran
     const targetSearch = new URLSearchParams(urlObj.searchParams);
     targetSearch.delete("ticket");
@@ -113,7 +120,9 @@ export function createLabProxyHandler(params: {
 
     const proxyHeaders = { ...req.headers };
     proxyHeaders.host = `${targetHost}:${targetPort}`;
-    delete proxyHeaders["cookie"]; // Jangan teruskan cookie sesi proxy ke dalam aplikasi rentan
+    // Jangan teruskan cookie sesi proxy ke dalam aplikasi rentan. Akibatnya semua cookie peramban
+    // ikut terbuang, sehingga sesi aplikasi bilik tidak bertahan: docs/catatan-teknis-bilik.md.
+    delete proxyHeaders["cookie"];
 
     const proxyReq = http.request(
       {

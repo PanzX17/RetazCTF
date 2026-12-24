@@ -35,7 +35,7 @@ $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
 if ($path === '/') {
     kancil_page('Arsip Dokumen Evaluasi Praktikum', '<p>Masuk sebagai: <strong>Mahasiswa peserta praktikum (ID 204)</strong></p>'
-        . '<h2>Dokumen saya</h2><ul><li><a href="/dokumen.php?doc_id=104">Lembar Evaluasi Mahasiswa</a></li></ul>'
+        . '<h2>Dokumen saya</h2><ul><li><a href="dokumen.php?doc_id=104">Lembar Evaluasi Mahasiswa</a></li></ul>'
         . '<p class="catatan">Dokumen lain hanya bisa dibuka oleh pemiliknya.</p>');
     exit;
 }

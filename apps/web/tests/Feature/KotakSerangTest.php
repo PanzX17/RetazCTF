@@ -31,6 +31,12 @@ class KotakSerangTest extends IsolatedTestCase
 
     private int $statusCalls = 0;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['kotak.aktif' => true]);
+    }
+
     /** Fake orchestrator: spawn (with or without desktop), status with a fresh desktop link, kill. */
     private function fakeOrchestrator(?array $spawnError = null): void
     {
@@ -103,6 +109,28 @@ class KotakSerangTest extends IsolatedTestCase
             ->get('/tantangan/'.self::NOT_OFFERED.'/lab')->assertOk()->getContent();
         $this->assertStringNotContainsString('data-pakai-kotak', $notOffered);
         $this->assertStringNotContainsString('/kotak', $notOffered);
+    }
+
+    public function test_the_desktop_is_off_by_default(): void
+    {
+        $this->assertFalse((require config_path('kotak.php'))['aktif']);
+
+        config(['kotak.aktif' => false]);
+        $this->fakeOrchestrator();
+        $s = $this->createStudentSession('ks0');
+
+        $page = $this->withCredentials()->withUnencryptedCookie('kancil_session', $s['token'])
+            ->get('/tantangan/'.self::OFFERED.'/lab')->assertOk()->getContent();
+        $this->assertStringNotContainsString('data-pakai-kotak', $page);
+        $this->assertStringNotContainsString('/tantangan/'.self::OFFERED.'/kotak', $page);
+
+        $this->spawn($s['token'], self::OFFERED, ['kotak' => true])
+            ->assertStatus(422)->assertJsonFragment(['KOTAK_TIDAK_TERSEDIA']);
+        $this->assertSame([], $this->spawnBodies);
+
+        // The booth itself still starts.
+        $this->spawn($s['token'], self::OFFERED, ['kotak' => false])->assertOk();
+        $this->assertCount(1, $this->spawnBodies);
     }
 
     public function test_spawning_with_the_desktop_asks_the_orchestrator_and_records_it(): void

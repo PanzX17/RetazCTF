@@ -37,17 +37,17 @@ function kancil_db(): PDO
 $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
 if ($path === '/') {
-    kancil_page('Layanan Akun Praktikum', '<h2>Daftar akun</h2><form action="/auth.php" method="post">'
+    kancil_page('Layanan Akun Praktikum', '<h2>Daftar akun</h2><form action="auth.php" method="post">'
         . '<input type="hidden" name="action" value="register">'
         . '<label for="ru">Nama pengguna</label><input id="ru" name="username" autocomplete="off">'
         . '<label for="rp">Kata sandi (minimal 6 karakter)</label><input id="rp" name="password" type="password">'
         . '<button type="submit">Daftar</button></form>'
-        . '<h2>Masuk</h2><form action="/auth.php" method="post">'
+        . '<h2>Masuk</h2><form action="auth.php" method="post">'
         . '<input type="hidden" name="action" value="login">'
         . '<label for="lu">Nama pengguna</label><input id="lu" name="username" autocomplete="off">'
         . '<label for="lp">Kata sandi</label><input id="lp" name="password" type="password">'
         . '<button type="submit">Masuk</button></form>'
-        . '<!-- TODO hapus sebelum rilis: halaman pemeriksaan akun di /debug/akun -->');
+        . '<!-- TODO hapus sebelum rilis: halaman pemeriksaan akun di debug/akun -->');
     exit;
 }
 

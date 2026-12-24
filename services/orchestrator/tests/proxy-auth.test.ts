@@ -90,6 +90,24 @@ describe("Lab Proxy Owner Authentication and Anti-IDOR", () => {
     expect(setCookie).toContain("kancil_lab_session=");
   });
 
+  it("adds the trailing slash so relative paths stay inside the booth, keeping the ticket", async () => {
+    const instance = await createMockActiveInstance("user-student-a", "inst-student-a");
+    const ticket = signLabTicket({
+      userId: "user-student-a",
+      instanceId: instance.id,
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+    const query = `?ticket=${encodeURIComponent(ticket)}`;
+
+    const res = await fetch(`${proxyBaseUrl}/lab/${instance.id}${query}`, { redirect: "manual" });
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe(`/lab/${instance.id}/${query}`);
+    expect(new URL("login.php", `${proxyBaseUrl}${res.headers.get("location")}`).pathname).toBe(
+      `/lab/${instance.id}/login.php`,
+    );
+  });
+
   it("strictly forbids Student B from accessing Student A instance (Anti-IDOR)", async () => {
     // 1. Siapkan bilik milik Mahasiswa A dan bilik milik Mahasiswa B
     const instanceA = await createMockActiveInstance("user-student-a", "inst-student-a");

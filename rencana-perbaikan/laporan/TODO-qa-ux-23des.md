@@ -38,3 +38,10 @@ Dicatat dari laporan QA. Belum dikerjakan; bukan blocker.
   setelah deploy (penghitung pesan baru berfungsi setelah muat ulang paksa).
 - [x] Konteks percakapan yang dikirim ke AI mengambil 10 pesan **tertua**, bukan terbaru (`AiGatewayService::sendMessage`,
   `ORDER BY created_at ASC LIMIT 10`). Setelah lima tanya jawab, Pemandu tidak lagi melihat percakapan terakhir.
+- [ ] Centang Kotak Serang tetap tampil di tantangan yang sudah diselesaikan mahasiswa, padahal tidak ada tombol
+  "Jalankan bilik" di situ. Centang seharusnya ikut disembunyikan bila tombol jalankan tidak muncul
+  (`resources/views/modul/lab.blade.php`). Selama `KOTAK_SERANG_ENABLED` mati, centang tidak tampil sama sekali.
+- [ ] Ditunda: bangun image Kotak Serang (`kancil/kotak-serang:1.0.0`), yang belum ada di VM lab (diperiksa 24 Desember
+  2026), lalu nyalakan `KOTAK_SERANG_ENABLED`. Kaji kapasitas VM lab dulu: RAM 1.979 MB (1.608 MB tersedia saat
+  tidak ada bilik) melawan batas desktop 1.536 MB, dan batas tunggu platform ke orchestrator 12 detik mungkin tidak
+  cukup untuk menyalakan desktop.

@@ -628,7 +628,7 @@ class ChallengeDescriptorService
     public function kotakOffer(array $descriptor): array
     {
         $kotak = $descriptor['kotakSerang'] ?? null;
-        if (! is_array($kotak) || ($kotak['tersedia'] ?? false) !== true || ($descriptor['mode'] ?? 'lab') !== 'lab') {
+        if (! config('kotak.aktif') || ! is_array($kotak) || ($kotak['tersedia'] ?? false) !== true || ($descriptor['mode'] ?? 'lab') !== 'lab') {
             return ['tersedia' => false, 'alat' => []];
         }
         $tools = array_values(array_filter((array) ($kotak['alatDisarankan'] ?? []), 'is_string'));

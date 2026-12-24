@@ -25,7 +25,7 @@ if ($path === '/bilik.js') {
 }
 
 if ($path === '/') {
-    kancil_page('Pencarian Pengumuman Jurusan', '<form action="/cari.php" method="get">'
+    kancil_page('Pencarian Pengumuman Jurusan', '<form action="cari.php" method="get">'
         . '<label for="q">Kata kunci pengumuman</label><input id="q" name="q" placeholder="misalnya: perwalian">'
         . '<button type="submit">Cari</button></form>');
     exit;
@@ -40,4 +40,4 @@ ob_start();
 require __DIR__ . '/src/cari.php';
 $html = (string) ob_get_clean();
 // Load the booth script in <head> so it is defined before the reflected content runs.
-echo preg_replace('/<head>/i', '<head><script src="/bilik.js"></script>', $html, 1);
+echo preg_replace('/<head>/i', '<head><script src="bilik.js"></script>', $html, 1);

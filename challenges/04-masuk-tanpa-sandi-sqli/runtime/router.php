@@ -28,7 +28,7 @@ function kancil_db(): PDO
 $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 
 if ($path === '/') {
-    kancil_page('Portal Pengelola Inventaris Laboratorium', '<form action="/login.php" method="post">'
+    kancil_page('Portal Pengelola Inventaris Laboratorium', '<form action="login.php" method="post">'
         . '<label for="username">Nama pengguna</label><input id="username" name="username" autocomplete="off">'
         . '<label for="password">Kata sandi</label><input id="password" name="password" type="password">'
         . '<button type="submit">Masuk</button></form>'
